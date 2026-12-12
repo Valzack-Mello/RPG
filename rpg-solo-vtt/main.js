@@ -1,0 +1,286 @@
+// Processo principal do Electron: cria a janela e cuida de ler/gravar arquivos.
+const { app, BrowserWindow, ipcMain, dialog, shell } = require('electron');
+const path = require('path');
+const fs = require('fs');
+
+// Evita os avisos "Unable to move the cache / Acesso negado" no Windows:
+// 1) só uma janela do programa por vez (a segunda apenas traz a primeira para a frente);
+// 2) sem o cache de GPU em disco (ele não faz falta e é o que costuma travar).
+app.commandLine.appendSwitch('disable-gpu-shader-disk-cache');
+app.commandLine.appendSwitch('disk-cache-size', '1');
+if (!app.requestSingleInstanceLock()) {
+  app.quit();
+} else {
+  app.on('second-instance', () => {
+    const w = BrowserWindow.getAllWindows()[0];
+    if (w) {
+      if (w.isMinimized()) w.restore();
+      w.focus();
+    }
+  });
+}
+
+// Seus dados ficam numa pasta visivel: Documentos/RPG Solo
+const PASTA = path.join(app.getPath('documents'), 'RPG Solo');
+const ARQUIVO = path.join(PASTA, 'campanha.json');
+const BACKUP = path.join(PASTA, 'campanha.backup.json');
+// várias campanhas: a primeira ('principal') continua em campanha.json; as outras ficam em campanhas/<id>.json
+const PASTA_CAMP = path.join(PASTA, 'campanhas');
+const LIXEIRA = path.join(PASTA, 'lixeira');
+const CONFIG = path.join(PASTA, 'config.json');
+const idOk = (id) => typeof id === 'string' && /^[\w-]{1,40}$/.test(id);
+const arq = (id) => (id === 'principal' ? ARQUIVO : path.join(PASTA_CAMP, id + '.json'));
+const pastaBkp = (id) => (id === 'principal' ? path.join(PASTA, 'backups') : path.join(PASTA, 'backups', id));
+
+
+// ---------- registro de erros: Documentos/RPG Solo/registro-de-erros.log ----------
+const LOG = path.join(PASTA, 'registro-de-erros.log');
+function registrar(tipo, msg) {
+  try {
+    fs.mkdirSync(PASTA, { recursive: true });
+    try {
+      if (fs.statSync(LOG).size > 500 * 1024) fs.renameSync(LOG, LOG.replace('.log', '.antigo.log')); // não cresce sem fim
+    } catch (e) {}
+    const d = new Date();
+    const p = (n) => String(n).padStart(2, '0');
+    const hora = `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`;
+    fs.appendFileSync(LOG, `[${hora}] [${tipo}] ${String((msg && msg.stack) || msg)}\n`, 'utf8');
+  } catch (e) {}
+}
+process.on('uncaughtException', (e) => registrar('erro no programa', e));
+process.on('unhandledRejection', (e) => registrar('promessa recusada', e));
+
+function garantirPasta() {
+  fs.mkdirSync(PASTA, { recursive: true });
+}
+
+// A interface manda o texto JSON já pronto (compacto); aceitamos objeto também, por segurança.
+const comoTexto = (dados) => (typeof dados === 'string' ? dados : JSON.stringify(dados));
+const geracao = {}; // sobe a cada gravação síncrona (ao fechar), para uma gravação assíncrona atrasada não sobrescrever a mais nova
+
+// gravação síncrona: usada ao fechar a janela
+function gravar(id, dados) {
+  if (!idOk(id)) throw new Error('id inválido');
+  garantirPasta();
+  fs.mkdirSync(path.dirname(arq(id)), { recursive: true });
+  geracao[id] = (geracao[id] || 0) + 1;
+  const tmp = arq(id) + '.tmp';
+  fs.writeFileSync(tmp, comoTexto(dados), 'utf8');
+  fs.renameSync(tmp, arq(id)); // troca atomica: nunca deixa arquivo pela metade
+  fazerBackup(id, false);
+}
+
+// gravação normal: não trava a janela enquanto escreve no disco; uma de cada vez
+let filaGravar = Promise.resolve();
+function gravarAsync(id, dados) {
+  if (!idOk(id)) return Promise.reject(new Error('id inválido'));
+  const minha = geracao[id] || 0; // a geração é lida na hora do pedido, não quando a fila chega nele
+  const tarefa = filaGravar.then(async () => {
+    await fs.promises.mkdir(path.dirname(arq(id)), { recursive: true });
+    const tmp = arq(id) + '.tmp';
+    await fs.promises.writeFile(tmp, comoTexto(dados), 'utf8');
+    if ((geracao[id] || 0) !== minha) { await fs.promises.unlink(tmp).catch(() => {}); return; } // já houve uma gravação mais nova
+    await fs.promises.rename(tmp, arq(id));
+    fazerBackup(id, false);
+  });
+  filaGravar = tarefa.catch(() => {});
+  return tarefa;
+}
+
+// ---------- backups datados (ultimos 10 de cada campanha) ----------
+const MAX_BKP = 10;
+const INTERVALO_BKP = 10 * 60 * 1000; // no maximo 1 copia a cada 10 min
+const ultimoBkp = {};
+
+function carimbo() {
+  const d = new Date();
+  const p = (n) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}_${p(d.getHours())}-${p(d.getMinutes())}-${p(d.getSeconds())}`;
+}
+function listarBackups(id) {
+  try {
+    return fs
+      .readdirSync(pastaBkp(id))
+      .filter((n) => /^campanha_.*\.json$/.test(n))
+      .sort()
+      .reverse()
+      .map((n) => {
+        const st = fs.statSync(path.join(pastaBkp(id), n));
+        return { nome: n, tamanho: st.size, data: st.mtimeMs };
+      });
+  } catch (e) {
+    return [];
+  }
+}
+function fazerBackup(id, forcar) {
+  try {
+    if (!fs.existsSync(arq(id))) return;
+    if (!forcar && Date.now() - (ultimoBkp[id] || 0) < INTERVALO_BKP) return;
+    fs.mkdirSync(pastaBkp(id), { recursive: true });
+    fs.copyFileSync(arq(id), path.join(pastaBkp(id), `campanha_${carimbo()}.json`));
+    ultimoBkp[id] = Date.now();
+    for (const b of listarBackups(id).slice(MAX_BKP)) fs.unlinkSync(path.join(pastaBkp(id), b.nome));
+  } catch (e) {
+    console.error('Falha no backup:', e);
+  }
+}
+function lerConfig() {
+  try {
+    return JSON.parse(fs.readFileSync(CONFIG, 'utf8'));
+  } catch (e) {
+    return {};
+  }
+}
+
+function criarJanela() {
+  const win = new BrowserWindow({
+    width: 1360,
+    height: 860,
+    minWidth: 1000,
+    minHeight: 640,
+    backgroundColor: '#14161b',
+    title: 'RPG Solo VTT',
+    autoHideMenuBar: true, // tecla Alt mostra o menu (View > Toggle Developer Tools = F12)
+    webPreferences: {
+      preload: path.join(__dirname, 'preload.js'),
+      contextIsolation: true,
+      nodeIntegration: false,
+    },
+  });
+  // tudo que der errado na tela vai para o arquivo de registro
+  win.webContents.on('console-message', (ev, level, message, line, source) => {
+    const d = ev && ev.message !== undefined ? ev : { level, message, lineNumber: line, sourceId: source };
+    const nivel = typeof d.level === 'string' ? d.level : ['info', 'aviso', 'erro'][Math.min(2, Math.max(0, Number(d.level) - 1))] || 'info';
+    if (nivel === 'error' || nivel === 'erro' || Number(d.level) === 3) registrar('erro na tela', `${d.message} (${String(d.sourceId || '').split('/').pop()}:${d.lineNumber})`);
+  });
+  win.webContents.on('render-process-gone', (_e, det) => registrar('tela travou', det && det.reason));
+  win.webContents.on('did-fail-load', (_e, cod, desc) => registrar('falha ao carregar', `${cod} ${desc}`));
+  win.on('unresponsive', () => registrar('janela sem resposta', ''));
+  win.loadFile(path.join(__dirname, 'src', 'index.html'));
+}
+
+app.whenReady().then(() => {
+  ipcMain.handle('carregar', (_e, id) => {
+    try {
+      if (!idOk(id)) return null;
+      if (!fs.existsSync(arq(id))) return null;
+      const dados = JSON.parse(fs.readFileSync(arq(id), 'utf8'));
+      if (id === 'principal') fs.copyFileSync(ARQUIVO, BACKUP); // copia de seguranca a cada abertura
+      fazerBackup(id, true);
+      return dados;
+    } catch (e) {
+      console.error('Falha ao carregar campanha:', e);
+      return { __erro: String(e.message || e) }; // o programa avisa e oferece os backups
+    }
+  });
+
+  ipcMain.handle('salvar', async (_e, id, dados) => {
+    await gravarAsync(id, dados);
+    return true;
+  });
+
+  // usado ao fechar a janela, para nao perder a ultima edicao
+  ipcMain.on('salvar-sync', (e, id, dados) => {
+    try {
+      gravar(id, dados);
+      e.returnValue = true;
+    } catch (err) {
+      e.returnValue = false;
+    }
+  });
+
+  ipcMain.handle('obter-atual', () => {
+    const id = lerConfig().atual;
+    return idOk(id) && fs.existsSync(arq(id)) ? id : 'principal';
+  });
+  ipcMain.handle('definir-atual', (_e, id) => {
+    if (!idOk(id)) return false;
+    garantirPasta();
+    fs.writeFileSync(CONFIG, JSON.stringify({ ...lerConfig(), atual: id }), 'utf8');
+    return true;
+  });
+  ipcMain.handle('listar-campanhas', () => {
+    const ids = [];
+    if (fs.existsSync(ARQUIVO)) ids.push('principal');
+    try {
+      for (const n of fs.readdirSync(PASTA_CAMP)) if (/^[\w-]{1,40}\.json$/.test(n)) ids.push(n.replace(/\.json$/, ''));
+    } catch (e) {}
+    return ids.map((id) => {
+      let nome = id;
+      let tema = '';
+      try {
+        const d = JSON.parse(fs.readFileSync(arq(id), 'utf8'));
+        nome = d.nome || id;
+        tema = (d.config && d.config.tema) || '';
+      } catch (e) {}
+      return { id, nome, tema, data: fs.statSync(arq(id)).mtimeMs };
+    });
+  });
+  // não apaga de verdade: move para a pasta "lixeira"
+  ipcMain.handle('excluir-campanha', (_e, id) => {
+    try {
+      if (!idOk(id) || !fs.existsSync(arq(id))) return false;
+      fs.mkdirSync(LIXEIRA, { recursive: true });
+      fs.renameSync(arq(id), path.join(LIXEIRA, `${id}_${carimbo()}.json`));
+      return true;
+    } catch (e) {
+      return false;
+    }
+  });
+
+  ipcMain.handle('exportar-ficha', async (e, ficha, opc = {}) => {
+    const win = BrowserWindow.fromWebContents(e.sender);
+    const nome = String(opc.nome || ficha.nome || 'ficha').replace(/[\\/:*?"<>|]/g, '_');
+    const r = await dialog.showSaveDialog(win, {
+      title: opc.titulo || 'Exportar ficha',
+      defaultPath: path.join(PASTA, nome + '.' + (opc.sufixo || 'ficha') + '.json'),
+      filters: [{ name: opc.sufixo === 'wiki' ? 'Wiki (JSON)' : opc.sufixo === 'campanha' ? 'Campanha (JSON)' : 'Ficha (JSON)', extensions: ['json'] }],
+    });
+    if (r.canceled || !r.filePath) return false;
+    fs.writeFileSync(r.filePath, JSON.stringify(ficha, null, 2), 'utf8');
+    return true;
+  });
+
+  ipcMain.handle('importar-ficha', async (e, opc = {}) => {
+    const win = BrowserWindow.fromWebContents(e.sender);
+    garantirPasta();
+    const r = await dialog.showOpenDialog(win, {
+      title: opc.titulo || 'Importar ficha',
+      defaultPath: PASTA,
+      properties: ['openFile'],
+      filters: [{ name: opc.sufixo === 'campanha' ? 'Campanha (JSON)' : 'Ficha (JSON)', extensions: ['json'] }],
+    });
+    if (r.canceled || !r.filePaths[0]) return null;
+    try {
+      return JSON.parse(fs.readFileSync(r.filePaths[0], 'utf8'));
+    } catch (err) {
+      return { __erro: 'Arquivo inválido' };
+    }
+  });
+
+  ipcMain.handle('listar-backups', (_e, id) => (idOk(id) ? listarBackups(id) : []));
+  ipcMain.handle('ler-backup', (_e, id, nome) => {
+    try {
+      if (!idOk(id) || !/^campanha_[\w-]+\.json$/.test(nome)) return null;
+      return JSON.parse(fs.readFileSync(path.join(pastaBkp(id), nome), 'utf8'));
+    } catch (e) {
+      return null;
+    }
+  });
+
+  ipcMain.handle('versao', () => app.getVersion());
+  ipcMain.handle('abrir-pasta', () => {
+    garantirPasta();
+    return shell.openPath(PASTA);
+  });
+
+  registrar('início', 'RPG Solo VTT aberto');
+  criarJanela();
+  app.on('activate', () => {
+    if (BrowserWindow.getAllWindows().length === 0) criarJanela();
+  });
+});
+
+app.on('window-all-closed', () => {
+  if (process.platform !== 'darwin') app.quit();
+});

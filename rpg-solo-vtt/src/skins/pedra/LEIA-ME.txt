@@ -1,0 +1,2 @@
+Desde a 1.73 as molduras são feitas em CSS (cristal puro e entalhe), em src/css/estilo.css.
+Esta pasta não tem mais imagens em uso; ela pode ser apagada.

@@ -1,0 +1,4 @@
+Fontes embutidas no programa (licença SIL Open Font License):
+- Lora (títulos) — Cyreal
+- Source Sans 3 (texto) — Adobe
+Versões reduzidas (só caracteres latinos). Licença completa de Source Sans 3 em OFL-SourceSans3.txt.
