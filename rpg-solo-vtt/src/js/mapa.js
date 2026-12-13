@@ -1259,7 +1259,7 @@
       const esc = mp.escondidos[chave];
       const escEnt = esc ? RPG.wiki.achaEntrada(esc.ref) : null;
       const lista = [h('div', { class: 'menu-ctx-sep' }), h('div', { class: 'menu-ctx-tit' }, 'Viagem')];
-      if (aqui) lista.push(item('🔍 Explorar este hexágono (1h)', () => explorar(chave)), item('🗺️ Explorar a região', () => explorarRegiao(chave)), item('⛺ Acampar aqui (8h)', () => acampar(chave)));
+      if (aqui) lista.push(item('🔍 Explorar este hexágono (1h)', () => explorar(chave)), item('🗺️ Explorar a região', () => explorarRegiao(chave)), item('😴 Descansar aqui (8h)', () => acampar(chave)), item('⛺ Montar acampamento' + (RPG.acampamento.impedimento() ? ' (falta o kit)' : ''), () => RPG.acampamento.montar()));
       lista.push(item('☠ Perigo deste hexágono…' + (mp.perigo[chave] != null ? ` (${RPG.viagem.NIVEIS[mp.perigo[chave]]})` : ''), () => definirPerigo(chave)));
       lista.push(item(mp.estradas[chave] ? '🛤️ Remover estrada/ponte' : '🛤️ Marcar estrada/ponte', () => {
         mp.estradas[chave] ? delete mp.estradas[chave] : (mp.estradas[chave] = 1);
@@ -2093,7 +2093,8 @@
     };
     const nomesRot = () => ({ todos: 'todos', hover: 'só ao passar o mouse', off: 'ocultos' }[vis.nom]);
     const menuViagem = menuSusp('🧭 Viagem', () => [
-      { t: '⛺ Acampar / descansar…', tit: 'Escolher por quantas horas descansar', f: () => (mp.grupo ? acampar(mp.grupo) : semGrupo()) },
+      { t: '⛺ Montar acampamento', tit: 'Precisa do Kit de acampamento', f: () => RPG.acampamento.montar() },
+      { t: '😴 Descansar…', tit: 'Escolher por quantas horas descansar', f: () => (mp.grupo ? acampar(mp.grupo) : semGrupo()) },
       { t: '🔍 Explorar aqui (1h)', tit: 'Procura locais escondidos no hexágono', f: () => (mp.grupo ? explorar(mp.grupo) : semGrupo()) },
       { t: '🗺️ Explorar região (2h)', tit: 'Pode achar água, comida, ruínas… ou perigo', f: () => (mp.grupo ? explorarRegiao(mp.grupo) : semGrupo()) },
       '-',
@@ -2260,7 +2261,8 @@
       menuViagem,
       menuRegistros,
       menuMapa,
-      h('button', { type: 'button', class: 'btn pequeno', title: 'Escolher por quantas horas descansar; pode atrair um encontro', onClick: () => (mp.grupo ? acampar(mp.grupo) : semGrupo()) }, '⛺ Acampar'),
+      h('button', { type: 'button', class: 'btn pequeno', title: 'Escolher por quantas horas descansar; pode atrair um encontro', onClick: () => (mp.grupo ? acampar(mp.grupo) : semGrupo()) }, '😴 Descansar'),
+      h('button', { type: 'button', class: 'btn pequeno', title: RPG.acampamento.impedimento() || 'Moral, atividades, doenças e transporte', style: RPG.acampamento.impedimento() ? 'opacity:.5' : null, onClick: () => RPG.acampamento.montar() }, '⛺ Montar acampamento'),
       X.botoes[0],
       X.botoes[4],
       h('span', { class: 'mapa-ferr-fim' }, btnEditor));

@@ -197,6 +197,20 @@ DECISÕES DO GLEDSON PARA A PRÓXIMA ETAPA (Poções, Bombas, Cozinha, Coliseu)
 
 DIÁRIO (mais novo primeiro)
 
+[13/12/2026] IA2 — 1.131.0
+DIVISÃO ATUAL (decisão do Gledson): IA2 = ACAMPAMENTO e MAPA EXTERIOR (e
+pescaria/Fauna), com prioridade em conflitos nessas áreas. IA1 = LOCAIS
+INTERNOS.
+- Juntei a minha 1.129.0 (que você não tinha recebido) com a sua 1.130.1. Único
+  conflito: app.js, no desenho da tela 'acampamento' (ficou a minha versão).
+- app.js: 'acampamento' fora do MENU; RPG.app.abrirAcampamento(); variável
+  "acampado" (sem ela a tela cai na ficha).
+- acampamento.js: ehKit, temKit, impedimento() ('' = pode), montar(); botão de
+  voltar ao mapa; card de perseguição retirado (GAVETA: RPG.perseguicao segue no
+  código). Sua Cozinha e o peixe que vira ingrediente foram mantidos.
+- mapa.js: "Montar acampamento"; os antigos "Acampar" viraram "Descansar".
+  local.js: "Descansar aqui" (arquivo de local interno: preserve o texto).
+
 [13/12/2026] IA1 — 1.130.1
 - Guia "Dinheiro, Banco e Riscos" semeado em Anotações (modelo.js: GUIA_BANCO, c.guias.banco). Contém as regras
   decididas pelo Gledson para perda de ouro, batedor, assalto e cheque. Ao implementar cada parte, trocar

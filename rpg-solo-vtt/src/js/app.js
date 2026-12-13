@@ -74,7 +74,6 @@
   // a ordem aqui é a ordem do menu e dos atalhos Alt+1…9; "grupo" só agrupa visualmente
   const MENU = [
     { id: 'ficha', rot: 'Ficha', grupo: 'Jogar' },
-    { id: 'acampamento', rot: 'Grupo', grupo: 'Jogar' },
     { id: 'batalha', rot: 'Batalha', grupo: 'Jogar' },
     { id: 'eventos', rot: 'Eventos', grupo: 'Jogar' },
     { id: 'mapa', rot: 'Mapa', grupo: 'Mundo' },
@@ -182,10 +181,20 @@
     els.rail.replaceChildren(...itens);
   }
 
-  RPG.app = { salvar: () => salvar(), mudou: () => mudou(), trocarCampanha: (id) => trocarCampanha(id), janelaCampanhas: () => janelaCampanhas() };
+  RPG.app = { salvar: () => salvar(), mudou: () => mudou(), trocarCampanha: (id) => trocarCampanha(id), janelaCampanhas: () => janelaCampanhas(), abrirAcampamento: () => abrirAcampamento() };
+  // O acampamento não está no menu: só se chega nele por "Montar acampamento" (não é lembrado ao reabrir o jogo)
+  let acampado = false;
+  function abrirAcampamento() {
+    acampado = true;
+    ui.view = 'acampamento';
+    ui.edit = false;
+    renderRail();
+    renderMain();
+  }
   RPG.irPara = (v) => irPara(v);
   RPG.viewAtual = () => ui.view;
   function irPara(view) {
+    acampado = false;
     ui.view = view;
     RPG.ajustes.lembrar(view);
     ui.edit = false;
@@ -270,7 +279,11 @@
     if (ui.view === 'oraculo') return RPG.oraculo.render(els.main, camp, { mudou });
     if (ui.view === 'oficios') return RPG.oficios.render(els.main, camp, { mudou });
     if (ui.view === 'masmorra') return RPG.masmorra.render(els.main, camp, { mudou });
-    if (ui.view === 'acampamento') return RPG.acampamento.render(els.main, camp, { mudou });
+    if (ui.view === 'acampamento') {
+      if (acampado) return RPG.acampamento.render(els.main, camp, { mudou });
+      ui.view = 'ficha';
+      return renderFicha();
+    }
     if (ui.view === 'anotacoes') return RPG.anotacoes.render(els.main, camp, { mudou });
     if (ui.view === 'batalha') return RPG.batalha.render(els.main, camp, { mudou });
     if (ui.view === 'eventos') return RPG.eventosUI.render(els.main, camp, { mudou });

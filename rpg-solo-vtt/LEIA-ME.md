@@ -1,5 +1,12 @@
 # RPG Solo VTT — versão 1.63.0
 
+## Novidades da versão 1.131.0
+
+- O item **Grupo** saiu do menu lateral. Agora: **Mapa > Montar acampamento**, no hexágono do grupo.
+- Exige um item com a tag **Acampamento** (Kit de acampamento) na mochila de alguém. O kit não é gasto. A Cozinha do acampamento fica lá dentro.
+- Os antigos botões "Acampar" (passar horas) agora se chamam **Descansar** e não pedem kit.
+- **Perseguição e fuga** foi para a Gaveta (código mantido, não aparece).
+
 ## Novidades da versão 1.130.1
 
 - Nova nota em **Anotações**: "📘 Guia: Dinheiro, Banco e Riscos", com as regras combinadas do banco, perda de ouro em batalha, batedor de carteira, assalto ao banco e cheque/carta de crédito, cada uma marcada como JÁ NO JOGO ou PLANEJADA. Ela aparece uma vez por campanha (se apagar, não volta).

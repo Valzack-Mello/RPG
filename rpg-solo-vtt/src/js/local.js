@@ -226,7 +226,7 @@
     const aqui = ctx && ctx.aqui;
     const acoes = [];
     const cidade = RPG.wiki.ehCidade(vila); // 1.111: cidade não tem acampar nem mapa próprio
-    if (aqui && aqui.grupoAqui && !cidade) acoes.push({ texto: '⛺ Acampar aqui', onClick: () => aqui.acampar() });
+    if (aqui && aqui.grupoAqui && !cidade) acoes.push({ texto: '😴 Descansar aqui', onClick: () => aqui.acampar() });
     if (aqui && aqui.podeMapa && !cidade) acoes.push({ texto: aqui.temMapa ? '🗺️ Abrir mapa deste local' : '🗺️ Criar mapa deste local', onClick: () => aqui.entrar() });
     if (cidade) acoes.push({ texto: '🗣️ Ouvir rumores', onClick: () => ouvirRumores(vila, reabrir) });
     if (cidade && RPG.noticias) { const n = RPG.noticias.contar(vila); acoes.push({ texto: '📰 Quadro de avisos' + (n ? ` (${n} ${n === 1 ? 'novo' : 'novos'})` : ''), onClick: () => RPG.noticias.abrir(vila, ctx, reabrir) }); }

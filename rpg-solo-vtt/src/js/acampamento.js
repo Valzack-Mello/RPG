@@ -85,6 +85,23 @@
       }) : [h('p', { class: 'vazio' }, 'Nenhuma facção ainda. Crie no Mapa, botão 🏴 Facções.')]));
   }
 
+  // Kit de acampamento: qualquer item com a tag "Acampamento" na mochila de alguém do grupo (não é gasto)
+  const ehKit = (it) => {
+    const e = it.wikiId && RPG.wiki.achaEntrada(it.wikiId);
+    return RPG.norm(String((e && e.tag) || it.tag || '')).trim() === 'acampamento';
+  };
+  const temKit = () => (camp().grupo || []).some((f) => (f.blocos || []).some((b) => Array.isArray(b.itens) && b.itens.some(ehKit)));
+  // '' = pode montar; senão, o motivo
+  function impedimento() {
+    if (!camp().mapa || !camp().mapa.grupo) return 'O grupo ainda não está no mapa.';
+    return temKit() ? '' : 'Falta o Kit de acampamento na mochila de alguém do grupo.';
+  }
+  function montar() {
+    const motivo = impedimento();
+    if (motivo) return RPG.toast(motivo);
+    RPG.app.abrirAcampamento();
+  }
+
   function render(container, c0, o) {
     const M = db();
     const F = fogoDb();
@@ -197,7 +214,7 @@
     function desenharTudo() { desenharGeral(); desenharLacos(); desenharFogo(); desenharLog(); }
 
     container.replaceChildren(h('div', { class: 'or-pagina' },
-      h('header', { class: 'mapa-cab' }, h('h2', { class: 'wiki-titulo-fixo' }, '🏕️ Grupo e acampamento'), h('span', { class: 'dica' }, `Dia ${camp().relogio.dia} · cada personagem faz uma atividade por dia`)),
+      h('header', { class: 'mapa-cab' }, h('h2', { class: 'wiki-titulo-fixo' }, '🏕️ Acampamento'), h('button', { type: 'button', class: 'btn pequeno', onClick: () => RPG.irPara('mapa') }, '← Desmontar e voltar ao mapa'), h('span', { class: 'dica' }, `Dia ${camp().relogio.dia} · cada personagem faz uma atividade por dia`)),
       h('div', { class: 'or-grade' },
         h('div', { class: 'or-col' },
           h('section', { class: 'or-card' }, h('h3', {}, '💪 Moral do grupo'), geralEl, h('h4', {}, 'Laços'), lacosEl),
@@ -206,11 +223,10 @@
         h('div', { class: 'or-col' },
           h('section', { class: 'or-card' }, h('h3', {}, '🔥 Fogo de acampamento'), h('p', { class: 'dica' }, 'Cada um rola um d20 (moral alta dá +1, baixa dá −1). Os efeitos entram sozinhos: comida, vida, medidores e laços.'), fogoEl)),
           RPG.males ? RPG.males.card(salvar, () => render(container, c0, o)) : null,
-          RPG.perseguicao ? RPG.perseguicao.card(salvar, () => render(container, c0, o)) : null,
           RPG.transporte ? RPG.transporte.card(salvar, () => render(container, c0, o)) : null,
           RPG.clima ? RPG.clima.card(salvar, () => render(container, c0, o)) : null)));
     desenharTudo();
   }
 
-  RPG.acampamento = { render, db, fogoDb, nivelGeral, nivelLaco, mexerGeral, mexerLaco, laco, modMoral, ATIVS };
+  RPG.acampamento = { montar, impedimento, temKit, render, db, fogoDb, nivelGeral, nivelLaco, mexerGeral, mexerLaco, laco, modMoral, ATIVS };
 })();
