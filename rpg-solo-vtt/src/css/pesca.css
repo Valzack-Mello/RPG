@@ -1,0 +1,9 @@
+.pesca { position: fixed; inset: 0; z-index: 55; background: rgba(5,6,8,.85); display: grid; place-items: center; padding: 12px; overflow: auto; }
+.pesca-caixa { width: min(960px, 100%, 140vh); background: var(--painel); border: 1px solid var(--borda); border-radius: var(--raio); padding: 12px; }
+.pesca-barra { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 8px; }
+.pesca-barra .btn { margin-top: 0; }
+.pesca-cena { display: block; width: 100%; aspect-ratio: 16 / 9; border: 2px solid var(--destaque); border-radius: 6px; cursor: crosshair; touch-action: none; }
+.pesca-msg { margin: 8px 0 0; min-height: 1.5em; }
+.pesca-album { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 4px; padding-left: 18px; }
+.pesca-album[hidden] { display: none; }
+.pesca-escolha { display: flex; justify-content: center; gap: 10px; margin-top: 8px; }

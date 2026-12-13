@@ -110,7 +110,7 @@
     const el = RPG.h('div', { class: 'abertura', role: 'presentation' },
       RPG.h('div', { class: 'abertura-caixa' },
         RPG.h('div', { class: 'abertura-orn' }, '◆'),
-        RPG.h('div', { class: 'abertura-t' }, 'RPG Solo'),
+        RPG.h('div', { class: 'abertura-t' }, 'Nivillan'),
         RPG.h('div', { class: 'abertura-n' }, c.jogo && c.jogo.origem ? c.jogo.origem : c.nome),
         RPG.h('div', { class: 'abertura-f' }, campanha ? 'Modo Campanha · a morte cobra o seu preço' : 'Modo VTT · a história é sua')));
     const sair = () => { el.classList.add('sai'); setTimeout(() => el.remove(), 700); };

@@ -42,6 +42,13 @@
   function todos(cidade) {
     return [...daWiki(cidade), ...feitos()].sort((a, b) => (b.emBreve ? -1 : 0) - (a.emBreve ? -1 : 0) || (b.dia || 0) - (a.dia || 0));
   }
+  // 1.123 — boatos para "Ouvir rumores": feitos do grupo e novidades que vêm aí
+  function boatos(cidade) {
+    const l = [];
+    for (const a of feitos()) l.push({ txt: a.tipo === 'feito' ? 'Dizem por aí que ' + a.titulo.charAt(0).toLowerCase() + a.titulo.slice(1) + '.' : a.titulo, de: 'a conversa da rua' });
+    for (const a of daWiki(cidade)) if (a.emBreve) l.push({ txt: `Comentam que vem aí: ${a.titulo}, em ${a.emBreve} ${a.emBreve === 1 ? 'dia' : 'dias'}.`, de: 'o Quadro de avisos' });
+    return l;
+  }
   const lidos = () => { const c = camp(); return c.avisosLidos || (c.avisosLidos = {}); };
   const contar = (cidade) => todos(cidade).filter((a) => !lidos()[a.id]).length;
 
@@ -92,5 +99,26 @@
       feitos: feitos().length,
     };
   }
-  RPG.noticias = { abrir, contar, hoje };
+  // desconto (%) valendo hoje para uma loja: maior Promoção ativa cuja cidade contém a loja e que, se limitar as lojas, a inclua
+  function descontoEm(ponto) {
+    const C = camp(), d = dia();
+    const viag = C.wiki.secoes.find((s) => s.id === 'viagens');
+    if (!viag || !ponto) return { pct: 0, nome: '' };
+    const todas = viag.categorias.flatMap((c) => c.entradas);
+    // a loja, a cidade onde ela está e o que vem acima (até 3 níveis)
+    const acima = new Set([ponto.id]);
+    let nivel = [ponto.id];
+    for (let i = 0; i < 3; i++) { nivel = todas.filter((e) => (e.pontos || []).some((p) => nivel.includes(p.ref))).map((e) => e.id); nivel.forEach((x) => acima.add(x)); if (!nivel.length) break; }
+    let melhor = { pct: 0, nome: '' };
+    for (const s of C.wiki.secoes) if (s.tipo === 'noticias') for (const c of s.categorias) for (const e of c.entradas) {
+      if (e.tipoAviso !== 'promocao' || !(e.desconto > 0)) continue;
+      if (e.diaDe && e.diaDe > d) continue;
+      if (e.diaAte && e.diaAte < d) continue;
+      if (e.cidades && e.cidades.length && !e.cidades.some((id) => acima.has(id))) continue;
+      if (e.locais && e.locais.length && !e.locais.includes(ponto.id)) continue;
+      if (e.desconto > melhor.pct) melhor = { pct: e.desconto, nome: e.nome };
+    }
+    return melhor;
+  }
+  RPG.noticias = { abrir, contar, hoje, descontoEm, boatos };
 })();
