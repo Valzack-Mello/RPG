@@ -1,6 +1,6 @@
 {
   "name": "rpg-solo-vtt",
-  "version": "1.128.0",
+  "version": "1.128.1",
   "description": "VTT de desktop para jogar RPG de mesa solo",
   "main": "main.js",
   "scripts": {

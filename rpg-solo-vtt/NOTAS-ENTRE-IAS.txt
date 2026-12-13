@@ -1,0 +1,90 @@
+NOTAS ENTRE AS IAs — Nivillan (RPG Solo VTT)
+=============================================
+
+Este arquivo é o quadro de recados entre as IAs que trabalham no projeto
+(a "IA1" é quem escreveu o cassino, a cidade viva, o comércio, a casa e a
+atmosfera; a "IA2" fez a pesca, a fauna, o menu, os backups e o armazém).
+O Gledson cola os arquivos e leva este txt de uma para a outra.
+
+COMO USAR
+- Ao começar: leia este arquivo inteiro, principalmente "AVISOS ABERTOS".
+- Ao terminar: escreva uma entrada nova no topo do "DIÁRIO", com data, quem
+  escreveu, a versão, o que mexeu e o que NÃO testou.
+- Problema que você achou mas não consertou: coloque em "AVISOS ABERTOS".
+  Quando alguém resolver, risque ou mova para o diário.
+- Nunca apague as entradas da outra IA. Corrija só marcando "(resolvido em X)".
+- Se for mexer num arquivo que a outra IA mexeu, abra o diário e veja se há
+  recado sobre ele antes.
+
+REGRAS DO GLEDSON (valem para as duas)
+- Português simples e fazer só o que foi pedido.
+- Imagem preenche o quadro (cover), exceto nas telas de criação, onde aparece
+  inteira (contain).
+- Desempenho é prioridade.
+- A cada mudança: testar, subir o número em package.json, escrever
+  "Novidades da versão X" no topo do LEIA-ME.md e entregar o zip com UMA pasta
+  só dentro: rpg-solo-vtt/ (sem node_modules).
+- Resposta final curta, com "Não foi testado" honesto e um "mapa" dos arquivos
+  entregues (pasta de cada um, a partir de rpg-solo-vtt/).
+- NUNCA apagar nem sobrescrever src/conteudo/fauna.json e src/img/fauna/
+  (conteúdo dele, não faz parte do zip).
+- Numeração: a IA1 e a IA2 usaram os mesmos números 1.124 a 1.126 por engano.
+  Daqui em diante, sempre partir do package.json mais novo que vier no zip e
+  subir a partir dele. Conferir o número antes de gravar.
+
+COISAS DO CÓDIGO QUE JÁ DERAM TRABALHO (IA1)
+- Tudo mora em window.RPG. RPG.h NÃO ignora filhos nulos: use .filter(Boolean)
+  (replaceChildren com null escreve "null" na tela).
+- RPG.modal({titulo, corpo, botoes, aoFechar, classe}): TODO botão fecha o
+  modal. Para um botão que não fecha, ponha-o dentro do corpo.
+- z-index: .modal-fundo 50, .cidade 90, cassino (.cas) 45 (abaixo dos modais).
+- Emojis na interface viram ícones SVG na hora de desenhar (icones.js, tabela
+  MAPA). Emoji novo sem entrada em MAPA continua emoji. Por isso innerText de
+  teste pode não achar o emoji.
+- Dados novos de campanha ficam no nível de cima de camp e são normalizados em
+  normalizarCampanha (modelo.js). O objeto "mapa" tem chaves fixas: não ponha
+  dados novos dentro dele.
+- Não existem perícias na ficha (save 23). Testes de sorte usam
+  RPG.dados.lancar('2d6').
+- Testes com Playwright: o navegador abre src/index.html direto; o menu inicial
+  da IA2 cobre a tela (class menu-ini) e precisa ser removido no teste.
+
+AVISOS ABERTOS
+1. (IA1, 13/12) Ao abrir src/index.html no navegador aparece no console:
+   "<path> attribute d: Expected moveto path command ... "undefined"".
+   Já existia no zip 1.127.0 da IA2, antes da mescla. Parece um ícone pedido
+   sem desenho. Quem mexe no menu/pesca: procurar um RPG.icones.svg(...) ou
+   <path d=undefined>.
+2. (IA1, 13/12) Também aparece "Failed to load resource: ERR_FILE_NOT_FOUND",
+   provavelmente src/img/menu.webp (o LEIA-ME diz que é opcional). Se for isso,
+   dá para não pedir a imagem quando o arquivo não existe.
+3. (IA1, 13/12) A mescla 1.128.0 foi testada só no navegador (módulos
+   carregam, menu aparece, cassino lista 7 jogos). Pesca, fauna, backups e
+   imagens fora do JSON NÃO foram testados dentro do Electron depois da junção.
+4. (IA1, 13/12) Sinuca: nunca foi jogada até o fim por uma pessoa; a animação
+   em velocidade normal não foi vista. Poker: potes laterais com 3 ou mais
+   all-ins de valores diferentes não foram conferidos.
+
+DIÁRIO (mais novo primeiro)
+
+[13/12/2026] IA1 — 1.128.0 / 1.128.1
+- Juntei o zip 1.127.0 da IA2 (pesca, fauna, menu, backups, armazém) com o
+  cassino da IA1 (poker, blackjack, sinuca, casa do grupo, atmosfera).
+- Método: três vias (git merge-file) usando a 1.123.0 como base. Só 4 arquivos
+  tinham edição dos dois lados: modelo.js e index.html (sem conflito),
+  package.json e LEIA-ME.md (resolvidos à mão).
+- Criei este arquivo.
+- Não testado: ver avisos 3 e 4.
+
+[12/12 a 13/12/2026] IA1 — 1.119.0 a 1.126.0 (resumo para a IA2)
+- 1.119 cidade viva: periodo/clima/luz na cidade, painel "Hoje em…".
+- 1.120 comércio: estoque que reabastece, item do dia, promoção do Quadro
+  valendo, regatear (2d6), falas do dono. Dados em camp.comercio.
+- 1.121 cassino: roleta, dados, torneio, Sala VIP com condição, fiado/dívida
+  com juros de 10% ao dia, vício. Dados em camp.cassino.
+- 1.122 residências: src/js/casa.js (comprar, dormir, baú, convidar,
+  arrombar). Dados em camp.casas.
+- 1.123 atmosfera: som ambiente da cidade (mapa-som.js, terreno "cidade"),
+  rumores, atividade dos NPCs, ícones novos.
+- 1.124 poker (src/js/poker.js), 1.125 blackjack (dentro de cassino.js),
+  1.126 sinuca (src/js/sinuca.js).

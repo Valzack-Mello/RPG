@@ -1,5 +1,9 @@
 # RPG Solo VTT — versão 1.63.0
 
+## Novidades da versão 1.128.1
+
+- Novo arquivo **`NOTAS-ENTRE-IAS.txt`**: quadro de recados entre as IAs que trabalham no projeto (regras, armadilhas do código, avisos abertos e diário). Cada IA lê no começo e escreve no fim do trabalho. Sem mudança no programa.
+
 ## Novidades da versão 1.128.0
 
 - **Junção das duas linhas de trabalho.** Esta versão reúne tudo da outra IA (menu inicial, Nivillan, backups e imagens fora do JSON, pescaria, Fauna Aquática, modo de teste) com o cassino novo (poker, blackjack e sinuca).
