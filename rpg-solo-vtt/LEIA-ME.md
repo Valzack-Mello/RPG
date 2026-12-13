@@ -1,5 +1,9 @@
 # RPG Solo VTT — versão 1.63.0
 
+## Novidades da versão 1.130.1
+
+- Nova nota em **Anotações**: "📘 Guia: Dinheiro, Banco e Riscos", com as regras combinadas do banco, perda de ouro em batalha, batedor de carteira, assalto ao banco e cheque/carta de crédito, cada uma marcada como JÁ NO JOGO ou PLANEJADA. Ela aparece uma vez por campanha (se apagar, não volta).
+
 ## Novidades da versão 1.130.0
 
 - **Banco.** Um local de Comércio pode ser um banco: Wiki › Locais › (local de Comércio) › aba **Serviços, banco e cassino** › marque "Este local é um banco". Na cidade aparece o botão 🏦 Entrar no banco.

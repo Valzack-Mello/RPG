@@ -1795,6 +1795,44 @@
         }
   }
 
+  const GUIA_BANCO = "📘 GUIA — DINHEIRO, BANCO E RISCOS (regras combinadas)\n\n" +
+"Este guia guarda as regras que combinamos. Marcado (JÁ NO JOGO) ou (PLANEJADO).\n\n" +
+"═══ 1. BOLSO × BANCO ═══\n" +
+"• Bolso = o ouro da ficha de cada personagem. É o ÚNICO que pode ser perdido ou roubado.\n" +
+"• Banco = o saldo da conta de cada personagem. Nenhum evento toca nele.\n" +
+"• Todo evento que tira ouro usa uma função só (RPG.banco.perder) e tira só do bolso.\n" +
+"• Toda rolagem mostra o dado e a dificuldade. Nada de chance escondida.\n\n" +
+"═══ 2. O BANCO (JÁ NO JOGO) ═══\n" +
+"• Wiki › Locais › local de Comércio › aba \"Serviços, banco e cassino\" › marque \"Este local é um banco\".\n" +
+"• Só cidades grandes têm banco: ponha a agência dentro da cidade. A conta vale em todas as agências.\n" +
+"• Depositar, sacar, juros (padrão 2% por semana), empréstimo (padrão 300, prazo 21 dias, dívida +5% por semana; vencida, o banco se paga com o saldo), transferir entre o grupo, cofre de itens, extrato.\n\n" +
+"═══ 3. PERDER OURO AO CAIR EM BATALHA (PLANEJADO) ═══\n" +
+"• Na criatura, um quadrinho \"Saqueia quem cai\" (bandido, soldado, ladrão, ou criatura obcecada por ouro). Desligado por padrão: sapo mutante não rouba.\n" +
+"• Campo \"% do bolso que leva\": padrão 30%.\n" +
+"• Personagem que cai com um saqueador vivo perde essa parte do PRÓPRIO bolso. O ouro vai para o saqueador.\n" +
+"• Se o grupo derrotar o saqueador, o ouro volta no butim. Se o grupo todo cair ou fugir, o ouro se perde e o Diário anota quem levou (pista de missão).\n\n" +
+"═══ 4. SEGURANÇA DA CIDADE (PLANEJADO) ═══\n" +
+"• Campo de 1 a 5 (padrão 3) no local Externo que é a cidade. Vale para o batedor de carteira e para o assalto ao banco.\n\n" +
+"═══ 5. BATEDOR DE CARTEIRA (PLANEJADO) ═══\n" +
+"• Uma checagem por personagem, por dia e por cidade, ao entrar num local movimentado (mercado, taverna, praça). Só se o bolso tiver 30 ou mais.\n" +
+"• Chance por visita (dobra se o bolso passar de 500): segurança 1 = 15%, 2 = 10%, 3 = 6%, 4 = 3%, 5 = 1%.\n" +
+"• Com mais de 100 no bolso aparece o aviso \"Alguém te observa\".\n" +
+"• Você rola 2d6 + bônus contra 8. Notou: gritar por guardas, perseguir ou deixar. Não notou: perde 10% do bolso (mínimo 5, máximo 150).\n" +
+"• Cheque ao portador também pode ser roubado.\n\n" +
+"═══ 6. ASSALTO AO BANCO, EVENTO RARO (PLANEJADO) ═══\n" +
+"• Chance por dia na cidade: segurança 1 = 6%, 2 = 3%, 3 = 1,5%, 4 = 0,5%, 5 = 0%.\n" +
+"• Os assaltantes são uma criatura ou grupo escolhido na Wiki, no banco.\n" +
+"• Escolhas: ENFRENTAR (Batalha; vencendo, o banco paga recompensa e o banqueiro vira amigo), FICAR QUIETO (banco fecha 2 dias), ADERIR (ganha parte do saque, fica Procurado 7 dias: guardas hostis, banco bloqueado, reputação cai).\n" +
+"• O dinheiro dos clientes NÃO é roubado (o banco tem seguro).\n" +
+"• Planejar um assalto próprio (reconhecer, arrombar o cofre, fugir) fica para depois, se quisermos.\n\n" +
+"═══ 7. CHEQUE E CARTA DE CRÉDITO (PLANEJADO) ═══\n" +
+"• São itens no inventário, emitidos no banco. O valor sai da conta na emissão (não existe cheque sem fundos).\n" +
+"• Cheque ao portador: quem tiver o papel desconta. Taxa 2%. Pode ser dado, usado como pagamento e roubado.\n" +
+"• Carta de crédito: só o dono desconta, só na agência de destino escolhida. Taxa 1%. Perdeu? Segunda via (5%, 7 dias) e a antiga é anulada.\n" +
+"• Validade 30 dias; depois o banco desconta com 10% de taxa.\n" +
+"• Missões e NPCs podem pagar em cheque. Lojas de cidade com banco aceitam (dá para desligar por loja).\n\n" +
+"═══ 8. ORDEM DE CONSTRUÇÃO ═══\n" +
+"1.131 perder ouro e saque em batalha · 1.132 segurança e batedor de carteira · 1.133 cheque e carta · 1.134 assalto ao banco. Depois: Poções, Bombas, Coliseu.\n";
   function semearGuias(c) {
     removerCritico(c);
     c.guias = c.guias && typeof c.guias === 'object' ? c.guias : {};
@@ -1810,6 +1848,10 @@
       const n = c.anotacoes.find((a) => a.titulo === '📘 Guia: Efeitos Personalizados');
       if (n) (n.texto = GUIA_EFEITOS), (n.atualizada = Date.now());
       c.guias.efeitos = 5;
+    }
+    if (!c.guias.banco) {
+      c.guias.banco = 1;
+      c.anotacoes.push({ id: uid(), titulo: '📘 Guia: Dinheiro, Banco e Riscos', texto: GUIA_BANCO, atualizada: Date.now() });
     }
     if (!c.guias.criaturas) {
       c.guias.criaturas = 1;

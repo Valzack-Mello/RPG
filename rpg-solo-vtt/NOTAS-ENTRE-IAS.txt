@@ -197,6 +197,11 @@ DECISÕES DO GLEDSON PARA A PRÓXIMA ETAPA (Poções, Bombas, Cozinha, Coliseu)
 
 DIÁRIO (mais novo primeiro)
 
+[13/12/2026] IA1 — 1.130.1
+- Guia "Dinheiro, Banco e Riscos" semeado em Anotações (modelo.js: GUIA_BANCO, c.guias.banco). Contém as regras
+  decididas pelo Gledson para perda de ouro, batedor, assalto e cheque. Ao implementar cada parte, trocar
+  PLANEJADO por JÁ NO JOGO no texto (e subir o número de c.guias.banco para reescrever a nota).
+
 [13/12/2026] IA1 — 1.130.0
 - Gledson passou para a IA1 a área "locais e atividades na cidade". Primeira entrega: Banco (ver REGISTRO TÉCNICO
   DA IA1). Arquivos: banco.js (novo), casa.js (export bau, semOuro), local.js (botão), wiki.js (bancoForm, nome da
