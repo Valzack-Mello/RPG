@@ -1,5 +1,22 @@
 # RPG Solo VTT — versão 1.63.0
 
+## Novidades da versão 1.129.1
+
+- Junção: a Cozinha (1.129.0) foi unida ao trabalho da IA2 (1.128.3 e 1.128.4: Fauna na Wiki, menu sem erro, moral fora da pesca, novas skins). Nada mudou na Cozinha.
+
+## Novidades da versão 1.129.0
+
+- **Cozinha.** Escolha até 3 ingredientes, um método (assar, ensopar ou defumar) e tire o prato do fogo no ponto certo. Abre pelo botão 🍲 Cozinha em Grupo e em Ofícios, e por "Cozinhar em casa" nas suas casas (o fogão de casa deixa o ponto perfeito mais largo).
+- O jogo já conhece carnes, peixes, vegetais, frutas, ervas, grãos, laticínios e temperos comuns. Para ensinar um ingrediente seu: ⚙ Ingredientes, dentro da Cozinha (tipo, nutrição de 0 a 3 e propriedades Vital, Tóxico, Ígneo).
+- Ponto perfeito: sacia mais a fome e dá +1 Vida e/ou +1 Armadura até o próximo descanso (um prato por personagem; o novo troca o antigo). Cru e queimado saciam pouco e não dão bônus. Tóxico sem erva deixa o prato indigesto.
+- Ensopar gasta 1 de água dos mantimentos; defumar (só carne e peixe) rende +1 de comida. Cozinheiro e tempero alargam o ponto perfeito.
+- Peixe pescado no acampamento também vira ingrediente nos Materiais.
+
+## Novidades da versão 1.128.4
+
+- A **Fauna** saiu do menu lateral e agora fica na **Wiki**. Se existir uma seção "Fauna", o catálogo aparece dentro dela.
+- A **moral não influencia mais a pesca**.
+
 ## Novidades da versão 1.128.3
 
 - O menu lateral **Fauna** agora tem ícone.

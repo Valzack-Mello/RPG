@@ -55,8 +55,6 @@ AVISOS ABERTOS
 3. (IA1, 13/12) A mescla 1.128.0 foi testada só no navegador (módulos
    carregam, menu aparece, cassino lista 7 jogos). Pesca, fauna, backups e
    imagens fora do JSON NÃO foram testados dentro do Electron depois da junção.
-5. (IA2) A pesca tenta usar a perícia Pescaria/Percepção, mas não existem
-   perícias na ficha: o bônus hoje vem só da moral. Falta o Gledson decidir.
 4. (IA1, 13/12) Sinuca: nunca foi jogada até o fim por uma pessoa; a animação
    em velocidade normal não foi vista. Poker: potes laterais com 3 ou mais
    all-ins de valores diferentes não foram conferidos.
@@ -151,6 +149,21 @@ Notícias).
 - Campos novos em AVISOS (seção Notícias): tipoAviso, diaDe, diaAte, cidades[],
   missaoRef, desconto, locais[].
 - Token do líder no mapa: lider.tokenAj = {z,x,y}.
+- COZINHA (1.129): src/js/cozinha.js, RPG.cozinha. camp.cozinha = { ingr:[{nome, cat, nutri 0-3,
+  props:['vital'|'toxico'|'igneo']}] } guarda só as definições DO JOGADOR; a tabela padrão (PADRAO, por
+  palavra do nome sem acento) fica no código. cat: carne, peixe, vegetal, fruta, erva, grao, laticinio,
+  tempero. Ingredientes = Materiais (camp.oficios.mat) + itens dos inventários do grupo (mesma fonte do
+  Ofícios; RPG.oficios agora exporta também gastar). Até 3 ingredientes + método (assar/ensopar/defumar)
+  + ponto do fogo (marcador que vai e volta; com "reduzir movimento" vira um controle deslizante).
+  Resultado é determinístico: mesma combinação = mesmo prato; só o ponto depende do jogador.
+  Perfeito sem tóxico: +1 Vida (peixe/vegetal/fruta/erva/grão) e/ou +1 Armadura (carne/laticínio).
+  Tóxico sem erva/Vital = prato indigesto. Bônus = ficha.bonus com ref 'prato' (RPG.cozinha.bonusAtivo(f)),
+  desfeito em blocos.descansar (próximo descanso); novo prato troca o anterior.
+  Fome: mexe no medidor tipo 'comida'. Ensopar gasta 1 água dos mantimentos; defumar rende +1 comida.
+  Entradas: botão "Cozinha" em Grupo (acampamento) e Ofícios, e "Cozinhar em casa" (fogão bom: faixa maior).
+  Peixe pescado (acampamento.js, aoFim da pesca) vira Material + ingrediente (peixeNovo).
+  API: abrir({ficha, salvar, local:{nome,bonus}, aoFim}), definicao(nome), pool(), preparar(), servir().
+  Para as Poções reutilizar definicao()/props e o "pool"; não criar outra tabela.
 - Módulos: noticias.js (RPG.noticias: abrir, contar, hoje, descontoEm, boatos),
   cassino.js (RPG.cassino.abrir; roleta/dados/slot/blackjack/torneio dentro),
   poker.js (RPG.poker.abrir), sinuca.js (RPG.sinuca.abrir), casa.js
@@ -168,13 +181,33 @@ DECISÕES DO GLEDSON PARA A PRÓXIMA ETAPA (Poções, Bombas, Cozinha, Coliseu)
   (cozinhar/caçar/pescar). A base de ingredientes deve reaproveitar ou
   substituir isso, e NÃO criar um segundo sistema ao lado.
 - Peixes e fauna da IA2 devem poder virar ingrediente da Cozinha.
-- PERGUNTA ABERTA: o item "Fauna" no menu lateral (grupo Mundo, abaixo de
+- (RESOLVIDO: o Gledson decidiu depois que a Fauna fica na WIKI, não no menu lateral; ver IA2 1.128.4.) Pergunta antiga: o item "Fauna" no menu lateral (grupo Mundo, abaixo de
   Wikis) é o melhor lugar? Opinião da IA1: Fauna é conteúdo GLOBAL (vale para
   todas as campanhas), diferente do resto do grupo Mundo. Sugestão: criar um
   grupo "Catálogo" no menu lateral para o que é global (Fauna agora; depois
   Ingredientes e Receitas). Decisão do Gledson pendente.
 
 DIÁRIO (mais novo primeiro)
+
+[13/12/2026] IA1 — 1.129.1
+- Juntei o zip 1.128.4 da IA2 com a Cozinha 1.129.0 (três vias, base 1.128.2). Só acampamento.js, LEIA-ME,
+  NOTAS e package.json tinham mudanças dos dois lados; sem conflito de código.
+
+[13/12/2026] IA1 — 1.129.0
+- Cozinha e base de ingredientes (ver REGISTRO TÉCNICO DA IA1). Arquivos novos/mexidos:
+  cozinha.js (novo), oficios.js (export gastar + botão), acampamento.js (botão + peixe vira
+  ingrediente), casa.js (opção), blocos.js (descansar desfaz bônus do prato), modelo.js
+  (camp.cozinha), index.html, estilo.css.
+- Fauna: valeu a decisão mais nova do Gledson (IA2 1.128.4): o catálogo fica na WIKI. Próximo: Poções (usar definicao() e props).
+- Não testado: casa "Cozinhar em casa", peixe pescado de verdade virando ingrediente, ensopar com mapa
+  (água dos mantimentos), telas pequenas, salvar e recarregar.
+
+[13/12/2026] IA2 — 1.128.4
+- Decisão do Gledson: o catálogo fica na WIKI, não no menu lateral, e a IA2
+  cuida dele. (wiki.js: entrada '@fauna' ou dentro da seção chamada "Fauna".)
+- Decisão do Gledson: moral não influencia pesca. Influenciam a qualidade da
+  vara, a isca e talvez uma habilidade de pesca adquirida. Vara e habilidade
+  ainda NÃO existem. Encerra o aviso 5 e a pergunta sobre o lugar da Fauna.
 
 [13/12/2026] IA2 — 1.128.3
 - Registro técnico da IA2; avisos 1 e 2 resolvidos (app.js, menu.js, menu.css,

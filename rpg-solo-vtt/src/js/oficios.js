@@ -228,7 +228,7 @@
     function mostrar(txt) { if (!txt) return; salvar(); redesenhar(); const e = container.querySelector('.of-res'); if (e) e.textContent = txt; }
 
     container.replaceChildren(h('div', { class: 'or-pagina' },
-      h('header', { class: 'mapa-cab' }, h('h2', { class: 'wiki-titulo-fixo' }, '🔨 Ofícios'), h('span', { class: 'dica' }, 'Colete materiais, siga receitas e fabrique. O resultado depende de um d20.')),
+      h('header', { class: 'mapa-cab' }, h('h2', { class: 'wiki-titulo-fixo' }, '🔨 Ofícios'), h('span', { class: 'dica' }, 'Colete materiais, siga receitas e fabrique. O resultado depende de um d20.'), h('button', { type: 'button', class: 'btn pequeno', onClick: () => RPG.cozinha.abrir({ salvar }) }, '🍲 Cozinha')),
       h('div', { class: 'or-grade' },
         h('div', { class: 'or-col' },
           h('section', { class: 'or-card' }, h('h3', {}, '📦 Materiais do grupo'),
@@ -253,5 +253,5 @@
             }) : [h('p', { class: 'vazio' }, 'Nenhuma receita.')]))))));
   }
 
-  RPG.oficios = { render, db, normalizar, fabricar, mexerMat, tem, parseIng, autorizarTroca, estacaoAqui };
+  RPG.oficios = { gastar, render, db, normalizar, fabricar, mexerMat, tem, parseIng, autorizarTroca, estacaoAqui };
 })();

@@ -339,6 +339,14 @@
       fechar = RPG.modal({ titulo: 'Nova categoria', corpo, botoes: [{ texto: 'Cancelar' }] });
     }
     const secoesVisiveis = () => wiki.secoes.filter((s) => s.tipo !== 'eventos' && !(s.tipo === 'racas' && !RPG.origem().ativo));
+    // O catálogo da Fauna mora na Wiki: dentro da seção "Fauna", se existir; senão numa entrada própria
+    const ehFauna = (s) => RPG.norm(s.nome || '') === 'fauna';
+    const temSecaoFauna = () => secoesVisiveis().some(ehFauna);
+    const catalogoFauna = () => {
+      const caixa = h('div', {});
+      main.append(caixa);
+      RPG.fauna.render(caixa, camp());
+    };
     function desenharNav() {
       nav.replaceChildren(
         ...secoesVisiveis().map((s) => {
@@ -377,6 +385,7 @@
               : null
           );
         }),
+        ...(temSecaoFauna() ? [] : [h('div', { class: 'wn-secao' }, h('button', { type: 'button', class: 'wn-sec' + (est.sec === '@fauna' ? ' ativo' : ''), onClick: () => ir('@fauna') }, h('span', { class: 'wn-seta', 'aria-hidden': 'true' }), 'Fauna'))]),
         h(
           'button',
           {
@@ -429,6 +438,8 @@
               h('em', { class: 'sec-n', title: n === 1 ? '1 entrada' : `${n} entradas` }, String(n))
             );
           }),
+          temSecaoFauna() ? null : h('button', { type: 'button', class: 'wiki-cat-card wiki-sec-card', onClick: () => ir('@fauna') },
+            h('i', { class: 'sec-ico', 'aria-hidden': 'true' }, '🐟'), h('strong', {}, 'Fauna'), h('span', {}, 'Aquática')),
           h(
             'button',
             {
@@ -3288,6 +3299,10 @@
       main.replaceChildren();
       main.scrollTop = 0;
       main.append(barraBusca());
+      if (est.sec === '@fauna') {
+        main.append(h('nav', { class: 'wiki-trilha', 'aria-label': 'Onde você está' }, h('button', { type: 'button', class: 'trilha-item', onClick: () => ir(null) }, '⌂ Wikis'), h('span', { class: 'trilha-sep', 'aria-hidden': 'true' }, '›'), h('span', { class: 'trilha-atual' }, 'Fauna')));
+        return catalogoFauna();
+      }
       const s = sec();
       if (!s) return visaoHome();
       const c = cat();
@@ -3303,6 +3318,7 @@
       else {
         est.cat = null;
         visaoSecao(s);
+        if (ehFauna(s)) catalogoFauna();
       }
     }
     function tudo() {

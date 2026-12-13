@@ -135,7 +135,7 @@
     const l = [];
     if (minha(ponto)) {
       const d = dados(ponto.id);
-      l.push({ txt: '🛏️ Dormir em casa (8h)', fn: () => dormir(ponto, ctx, volta) }, { txt: `📦 Baú da casa (${d.bau.length} itens${d.ouro ? ', ' + d.ouro + ' ' + moedaNl() : ''})`, fn: () => bau(ponto, ctx, volta) }, { txt: '🎉 Convidar alguém', fn: () => convidar(ponto, ctx, volta) });
+      l.push({ txt: '🛏️ Dormir em casa (8h)', fn: () => dormir(ponto, ctx, volta) }, { txt: `📦 Baú da casa (${d.bau.length} itens${d.ouro ? ', ' + d.ouro + ' ' + moedaNl() : ''})`, fn: () => bau(ponto, ctx, volta) }, { txt: '🍲 Cozinhar em casa', fn: () => RPG.cozinha.abrir({ salvar: ctx.mudou, local: { nome: ponto.nome || 'Casa', bonus: 0.06 } }) }, { txt: '🎉 Convidar alguém', fn: () => convidar(ponto, ctx, volta) });
     } else if (Number(ponto.casaPreco) > 0) l.push({ txt: `🏠 Comprar esta casa (${ponto.casaPreco} ${moedaNl()})`, fn: () => comprar(ponto, ctx, volta) });
     return l;
   }

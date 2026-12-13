@@ -2586,6 +2586,7 @@
   function descansar(ficha) {
     ficha.recargas = {};
     ficha.usos = {};
+    desfazerBonus(ficha, 'prato'); // 1.129: o bônus do prato da Cozinha acaba no descanso
     return recuperarRecursos(ficha, 'descanso');
   }
 

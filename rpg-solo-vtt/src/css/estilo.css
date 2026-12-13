@@ -5324,3 +5324,20 @@ svg[data-tok="1"] .grupo-mini .grupo-tk { display: inline; }
 .sn-barra { display: flex; align-items: center; gap: 10px; justify-content: center; }
 .sn-forca { flex: 1; max-width: 260px; }
 .sinuca-modal { width: min(780px, 96vw); }
+
+/* 1.129 Cozinha */
+.cz { display: flex; flex-direction: column; gap: 8px; min-width: min(480px, 80vw); }
+.cz-ings { display: flex; flex-wrap: wrap; gap: 6px; }
+.cz-ing { display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 6px 10px; border-radius: 8px; border: 1px solid var(--borda, #444); background: transparent; color: inherit; cursor: pointer; min-width: 84px; }
+.cz-ing.on { border-color: #e0a030; background: rgba(224, 160, 48, .15); }
+.cz-ing:disabled { opacity: .4; cursor: default; }
+.cz-ing small { opacity: .7; font-size: 11px; }
+.cz-aviso { color: #e5a14d; }
+.cz-barra { position: relative; display: flex; height: 26px; border-radius: 6px; overflow: hidden; border: 1px solid var(--borda, #444); }
+.cz-z.cru { background: #6b8fb5; } .cz-z.ok { background: #4fae5a; } .cz-z.qm { background: #6a3a2a; }
+.cz-marc { position: absolute; top: -2px; bottom: -2px; width: 4px; margin-left: -2px; background: #fff; box-shadow: 0 0 6px #000; border-radius: 2px; }
+.cz-leg { display: flex; justify-content: space-between; font-size: 11px; opacity: .7; }
+.cz-prato { display: flex; align-items: center; gap: 10px; font-size: 18px; }
+.cz-prato-ic { font-size: 34px; }
+.cz-bonus { color: #7fd48a; }
+.cz-props { display: flex; gap: 12px; flex-wrap: wrap; }

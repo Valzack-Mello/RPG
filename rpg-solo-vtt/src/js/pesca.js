@@ -43,8 +43,7 @@ function abrir({ficha,terreno,mod=0,diversao,somente,aoDados,aoFim}){
   const PEIXES=catalogo.map(x=>{ const r=R[x.raridade]||R.comum; return [x.nome,x.aguas,x.hora,x.iscas,Math.max(.5,Math.min(2,x.forca||1)),x.pesoMin,Math.max(x.pesoMin,x.pesoMax),x.cor,r[2],r[1],x.faixa,x]; });
   const disponivel=p=>somente||(p[1].includes(agua)&&(!p[2]||p[2]===hora)&&(!estacao||!p[11].estacoes.length||p[11].estacoes.includes(estacao)));
   const agua=/p[âa]ntano/i.test(terreno)?'pantano':aguaDe(String(terreno||'')), min=camp.relogio?camp.relogio.min:720, noite=min<360||min>=1080, hora=noite?'noite':'dia';
-  const valor=RPG.blocos.valorPericia(ficha,'Pescaria')||RPG.blocos.valorPericia(ficha,'Percepção');
-  const pericia=Math.max(0,Math.min(5,(parseInt(String(valor||'').replace(/[^-0-9]/g,''),10)||0)+mod+1));
+  const pericia=1; // base fixa; a vara e a habilidade de pesca vão somar aqui
   const meiaZona=()=>11+pericia*2.4;
   const calmo=matchMedia('(prefers-reduced-motion: reduce)').matches;
   const retrato=new Image(); if(ficha.imagem) retrato.src=ficha.imagem;

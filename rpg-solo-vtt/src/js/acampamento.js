@@ -126,11 +126,12 @@
     }
     function pescarNaTela(f, a) {
       RPG.pesca.abrir({
-        ficha: f, terreno: terrenoNome(), mod: modMoral(M) + modExtra(f),
+        ficha: f, terreno: terrenoNome(),
         aoDados: () => fazer(f, a, true),
         aoFim: (r) => {
           const v = mant();
           if (v) v.comida += r.comida;
+          if (RPG.cozinha) r.peixes.forEach((x) => RPG.cozinha.peixeNovo(x));
           const txt = r.peixes.length ? `${f.nome} pescou ${r.peixes.join(', ')} (+${r.comida} de comida).` : `${f.nome} não pegou nada.`;
           if (RPG.medidores) RPG.medidores.gatilho('atividade', a.rot, [f]);
           F.feito[f.id] = { ativ: a.id, res: txt, d: 0 };
@@ -144,7 +145,7 @@
       if (a.id === 'pescar' && !nosDados && RPG.pesca) return pescarNaTela(f, a);
       const o2 = { par: escolha[f.id] };
       if (a.par && !o2.par) return RPG.toast('Escolha com quem conversar.');
-      const mm = modMoral(M) + modExtra(f);
+      const mm = a.id === 'pescar' ? 0 : modMoral(M) + modExtra(f); // moral não influencia a pesca
       const r = d(20) + mm;
       const txt = a.fazer(f, r, o2);
       if (RPG.medidores) RPG.medidores.gatilho('atividade', a.rot, [f]);
@@ -167,6 +168,7 @@
           }), h('span', { class: 'ac-conv' }, sel)));
       }) : [h('p', { class: 'vazio' }, 'Nenhum personagem no grupo.')]),
       h('div', { class: 'ac-noite' },
+        h('button', { type: 'button', class: 'btn', title: 'Combine ingredientes, escolha o método e cuide do ponto', onClick: () => RPG.cozinha.abrir({ salvar, aoFim: () => desenharTudo() }) }, '🍲 Cozinha'),
         h('button', { type: 'button', class: 'btn', disabled: F.noite, onClick: encerrarNoite }, F.noite ? '🌙 Noite encerrada' : '🌙 Encerrar a noite (checar brigas)'),
         h('small', { class: 'dica' }, 'Pares com laço 2 ou menos podem brigar durante a noite (1 em 6).')));
     }
