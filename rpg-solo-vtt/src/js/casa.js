@@ -64,13 +64,13 @@
     function desenhar() {
       const ff = f();
       const itens = [B.blocoArmas(ff), B.blocoItens(ff)].filter(Boolean).flatMap((bl) => (bl.itens || []).map((it) => ({ bl, it })));
-      corpo.replaceChildren(
-        h('p', { class: 'dica' }, `Mochila de ${ff.nome}. Ouro: ${ff.ouro || 0} · no baú: ${d.ouro}`),
-        h('div', { class: 'cs-lote' }, [10, 100].map((n) => h('button', { type: 'button', class: 'btn pequeno', onClick: () => ouro(n) }, `Guardar ${n}`)), [10, 100].map((n) => h('button', { type: 'button', class: 'btn pequeno', onClick: () => ouro(-n) }, `Tirar ${n}`))),
+      corpo.replaceChildren(...[
+        h('p', { class: 'dica' }, ponto.semOuro ? `Mochila de ${ff.nome}.` : `Mochila de ${ff.nome}. Ouro: ${ff.ouro || 0} · no baú: ${d.ouro}`),
+        ponto.semOuro ? null : h('div', { class: 'cs-lote' }, [10, 100].map((n) => h('button', { type: 'button', class: 'btn pequeno', onClick: () => ouro(n) }, `Guardar ${n}`)), [10, 100].map((n) => h('button', { type: 'button', class: 'btn pequeno', onClick: () => ouro(-n) }, `Tirar ${n}`))),
         h('h4', { class: 'sub-titulo' }, `📦 No baú (${d.bau.length})`),
         ...(d.bau.length ? d.bau.map((x, i) => h('div', { class: 'casa-linha' }, h('span', {}, x.it.nome || 'Item'), h('button', { type: 'button', class: 'btn pequeno', onClick: () => pegar(i) }, 'Pegar'))) : [h('p', { class: 'dica' }, 'Vazio.')]),
         h('h4', { class: 'sub-titulo' }, '🎒 Na mochila'),
-        ...(itens.length ? itens.map(({ bl, it }) => h('div', { class: 'casa-linha' }, h('span', {}, it.nome || 'Item'), h('button', { type: 'button', class: 'btn pequeno', onClick: () => guardar(bl, it) }, 'Guardar'))) : [h('p', { class: 'dica' }, 'Mochila vazia.')]));
+        ...(itens.length ? itens.map(({ bl, it }) => h('div', { class: 'casa-linha' }, h('span', {}, it.nome || 'Item'), h('button', { type: 'button', class: 'btn pequeno', onClick: () => guardar(bl, it) }, 'Guardar'))) : [h('p', { class: 'dica' }, 'Mochila vazia.')])].filter(Boolean));
     }
     desenhar();
     RPG.modal({ titulo: '📦 Baú — ' + (ponto.nome || 'Casa'), corpo, botoes: [{ texto: '‹ Voltar', tipo: 'primario', onClick: volta }] });
@@ -139,5 +139,5 @@
     } else if (Number(ponto.casaPreco) > 0) l.push({ txt: `🏠 Comprar esta casa (${ponto.casaPreco} ${moedaNl()})`, fn: () => comprar(ponto, ctx, volta) });
     return l;
   }
-  RPG.casa = { minha, opcoes, arrombar, dados };
+  RPG.casa = { minha, opcoes, arrombar, dados, bau };
 })();

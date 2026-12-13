@@ -349,6 +349,7 @@
         aberto && !hostil && temNegocio ? op('Negociar', () => negociar(ponto, ctx, volta)) : null,
         aberto && !hostil && (ponto.servicos || []).length ? op('🛏️ Serviços: quarto, comida e bebida', () => servicos(ponto, ctx, volta, { voltarLocal })) : null,
         aberto && !hostil && ponto.cassino && RPG.cassino ? op('🎰 Entrar no cassino', () => RPG.cassino.abrir(ponto, volta)) : null,
+        aberto && !hostil && ponto.banco && RPG.banco ? op('🏦 Entrar no banco', () => RPG.banco.abrir(ponto, volta)) : null,
         aberto && (ponto.dialogoMissao || ponto.missaoRef) ? op('Tem alguma missão para mim?', () => missao(ponto, volta)) : null,
         ...(RPG.casa ? RPG.casa.opcoes(ponto, ctx, volta).map((o) => op(o.txt, o.fn)) : []),
         moradores(ponto).length ? op('🚪 Bater na porta', () => baterNaPorta(ponto, volta)) : null,

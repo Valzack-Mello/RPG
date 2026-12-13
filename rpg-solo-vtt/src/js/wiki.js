@@ -1704,7 +1704,7 @@
           ['mapa', 'Mapa', mapa && mapa.children.length ? [mapa] : []],
           ['guilda', '🏅 Patentes e quadro', guildaEl ? [guildaEl] : []],
           ['comercio', '🛒 Comércio', [sec('comercio')]],
-          ['servicos', '🛏️ Serviços e cassino', [sec('servicos')]],
+          ['servicos', '🛏️ Serviços, banco e cassino', [sec('servicos')]],
           ['dialogos', '💬 Diálogos', [sec('dialogos')]],
           ['locais', 'Locais dentro', pontosEl ? [pontosEl] : []],
         ].filter(([id, , els]) => id === 'geral' || els.some(Boolean));
@@ -2407,7 +2407,7 @@
         })(),
         venda
         ),
-        h('div', { class: 'we-sec', 'data-sec': 'servicos' }, servicosForm(e), casaForm(e), cassinoForm(e), (() => {
+        h('div', { class: 'we-sec', 'data-sec': 'servicos' }, servicosForm(e), casaForm(e), bancoForm(e), cassinoForm(e), (() => {
           const t = h('textarea', { class: 'we-desc-in', rows: 4, placeholder: 'Um rumor por linha. Ex.:\nDizem que há luzes estranhas na mina abandonada.\nO ferreiro anda devendo dinheiro a gente perigosa.', 'aria-label': 'Rumores da pousada', onInput: (ev) => { const l = ev.target.value.split('\n').map((x) => x.trim()).filter(Boolean); l.length ? (e.rumores = l) : delete e.rumores; autosize(ev.target); o.mudou(); } });
           t.value = (e.rumores || []).join('\n');
           requestAnimationFrame(() => autosize(t));
@@ -2452,6 +2452,15 @@
         num('casaPreco', 'À venda por (ouro, vazio = não vende):', '0'),
         num('fechadura', 'Dificuldade da fechadura (4 a 16, vazio = 9):', '9'),
         num('tesouro', 'Ouro escondido para quem arrombar:', '0'));
+    }
+    function bancoForm(e) {
+      const num = (k, rot, ph, max) => h('label', { class: 'we-linha' }, rot + ' ', h('input', { type: 'number', class: 'cr-num', min: 0, max, step: 1, value: e[k] != null ? e[k] : '', placeholder: ph, onInput: (ev) => { const n = parseFloat(ev.target.value); (Number.isFinite(n) && n >= 0 ? (e[k] = n) : delete e[k]); o.mudou(); } }));
+      const raiz = h('div', { class: 'we-cassino' });
+      const desenhar = () => raiz.replaceChildren(h('strong', {}, '🏦 Banco'),
+        h('label', { class: 'chk' }, h('input', { type: 'checkbox', checked: !!e.banco, onChange: (ev) => { ev.target.checked ? (e.banco = true) : (delete e.banco, delete e.bancoJuros, delete e.bancoEmprestimo); o.mudou(); desenhar(); } }), ' Este local é um banco (guarda ouro, juros, empréstimo, cofre de itens)'),
+        ...(e.banco ? [num('bancoJuros', 'Juros do saldo (% por semana, vazio = 2):', '2', 50), num('bancoEmprestimo', 'Limite do empréstimo (ouro, vazio = 300, 0 = sem empréstimo):', '300', 99999), h('p', { class: 'dica' }, 'Há um banco só: o saldo vale em todas as agências. Ponha a agência dentro de uma cidade grande, como Local de Comércio.')] : []));
+      desenhar();
+      return raiz;
     }
     function cassinoForm(e) {
       const raiz = h('div', { class: 'we-cassino' });

@@ -5341,3 +5341,14 @@ svg[data-tok="1"] .grupo-mini .grupo-tk { display: inline; }
 .cz-prato-ic { font-size: 34px; }
 .cz-bonus { color: #7fd48a; }
 .cz-props { display: flex; gap: 12px; flex-wrap: wrap; }
+
+/* 1.130 Banco */
+.banco { display: flex; flex-direction: column; gap: 8px; min-width: min(520px, 82vw); }
+.banco-saldos { display: flex; gap: 10px; flex-wrap: wrap; }
+.banco-saldos > div { flex: 1; min-width: 150px; display: flex; flex-direction: column; padding: 8px 10px; border: 1px solid var(--borda, #444); border-radius: 8px; }
+.banco-saldos b { font-size: 20px; }
+.banco-saldos .seguro { border-color: #4fae5a; }
+.banco-saldos .devendo { border-color: #d0603f; }
+.banco-aviso { color: #7fd48a; margin: 0; }
+.bk-valor { width: 110px; }
+.banco-ext { font-size: 13px; }

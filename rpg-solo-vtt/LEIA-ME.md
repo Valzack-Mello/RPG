@@ -1,5 +1,12 @@
 # RPG Solo VTT — versão 1.63.0
 
+## Novidades da versão 1.130.0
+
+- **Banco.** Um local de Comércio pode ser um banco: Wiki › Locais › (local de Comércio) › aba **Serviços, banco e cassino** › marque "Este local é um banco". Na cidade aparece o botão 🏦 Entrar no banco.
+- No banco: **depositar e sacar** (o ouro guardado não se perde em batalha nem é roubado; só o ouro do bolso corre risco), **juros** por semana (padrão 2%, configurável por agência), **empréstimo** (padrão até 300, prazo de 21 dias, a dívida cresce 5% por semana e, vencida, o banco se paga com o saldo), **transferência** entre personagens do grupo, **cofre de itens** e **extrato**.
+- A conta é uma só para o jogo todo: vale em todas as agências. Cada personagem tem a sua.
+- Hoje nada no programa tira ouro do bolso do jogador. A proteção do banco passa a valer quando existir um evento assim (roubo, derrota, Coliseu).
+
 ## Novidades da versão 1.129.1
 
 - Junção: a Cozinha (1.129.0) foi unida ao trabalho da IA2 (1.128.3 e 1.128.4: Fauna na Wiki, menu sem erro, moral fora da pesca, novas skins). Nada mudou na Cozinha.

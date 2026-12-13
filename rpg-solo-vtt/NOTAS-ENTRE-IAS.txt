@@ -164,6 +164,14 @@ Notícias).
   Peixe pescado (acampamento.js, aoFim da pesca) vira Material + ingrediente (peixeNovo).
   API: abrir({ficha, salvar, local:{nome,bonus}, aoFim}), definicao(nome), pool(), preparar(), servir().
   Para as Poções reutilizar definicao()/props e o "pool"; não criar outra tabela.
+- BANCO (1.130): src/js/banco.js, RPG.banco. camp.banco = { contas:{[fichaId]:{saldo,dia,divida,diaDivida}},
+  extrato:[{dia,txt}] } (um banco só; vale em todas as agências). Campos do LOCAL na Wiki (tipo Comércio,
+  aba Serviços): banco:true, bancoJuros (% por semana, vazio=2), bancoEmprestimo (vazio=300, 0 desliga).
+  Juros e dívida são calculados ao ABRIR o banco, por semana inteira (7 dias). Dívida +5%/semana; passados
+  21 dias o banco se paga com o saldo. Cofre de itens = RPG.casa.bau({id:'__banco', semOuro:true}) (guarda em
+  camp.casas.__banco). Quem criar evento que tire ouro do jogador deve usar ficha.ouro (o bolso) e NUNCA o
+  saldo do banco; RPG.banco.emRisco(f) devolve o ouro em risco, RPG.banco.saldo(f) o guardado.
+  Botão no local.js: "Entrar no banco" (ponto.banco). Formulário: wiki.js bancoForm.
 - Módulos: noticias.js (RPG.noticias: abrir, contar, hoje, descontoEm, boatos),
   cassino.js (RPG.cassino.abrir; roleta/dados/slot/blackjack/torneio dentro),
   poker.js (RPG.poker.abrir), sinuca.js (RPG.sinuca.abrir), casa.js
@@ -188,6 +196,14 @@ DECISÕES DO GLEDSON PARA A PRÓXIMA ETAPA (Poções, Bombas, Cozinha, Coliseu)
   Ingredientes e Receitas). Decisão do Gledson pendente.
 
 DIÁRIO (mais novo primeiro)
+
+[13/12/2026] IA1 — 1.130.0
+- Gledson passou para a IA1 a área "locais e atividades na cidade". Primeira entrega: Banco (ver REGISTRO TÉCNICO
+  DA IA1). Arquivos: banco.js (novo), casa.js (export bau, semOuro), local.js (botão), wiki.js (bancoForm, nome da
+  aba), modelo.js (campos do local + camp.banco), index.html, estilo.css.
+- Pasta de trabalho da IA1 agora é a do zip 1.130.0 (inclui os arquivos da IA2 da 1.128.4).
+- Não testado: o formulário do banco na Wiki (só sintaxe e normalização), telas pequenas, salvar e reabrir, banco
+  fechado fora do horário.
 
 [13/12/2026] IA1 — 1.129.1
 - Juntei o zip 1.128.4 da IA2 com a Cozinha 1.129.0 (três vias, base 1.128.2). Só acampamento.js, LEIA-ME,
