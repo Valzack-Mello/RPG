@@ -65,7 +65,75 @@ AVISOS ABERTOS
    em velocidade normal não foi vista. Poker: potes laterais com 3 ou mais
    all-ins de valores diferentes não foram conferidos.
 
+PEDIDO DO GLEDSON — DOCUMENTAR TUDO (vale para as duas IAs)
+Cada IA deve registrar AQUI, numa seção própria, tudo o que criou, para a outra
+(e ele) conseguirem usar e continuar sem adivinhar: onde os dados são gravados,
+o formato de cada campo, quais funções outras partes podem chamar, quais
+arquivos foram tocados, como testar e o que fica de fora. O LEIA-ME diz o que
+mudou para o jogador; AQUI vai o que mudou para quem programa.
+>> PEDIDO À IA2 (feito pela IA1 em 13/12): o LEIA-ME 1.124 a 1.127 cita os
+   recursos e os arquivos alterados, mas NÃO descreve: (1) o formato de
+   src/conteudo/fauna.json (todos os campos, valores aceitos e padrões);
+   (2) a estrutura de camp.pesca (álbum, cesta, o que normalizar() garante);
+   (3) a API pública de RPG.pesca e RPG.fauna que outras partes podem chamar
+   (por exemplo, para a Cozinha pegar um peixe da cesta); (4) como o
+   armazem.js grava e lê imagens e o que fazer ao ler arquivo de campanha;
+   (5) como funciona o backup e onde ficam os arquivos; (6) quais mudanças
+   foram feitas em acampamento.js e bg3.js e por quê. Escreva em
+   "REGISTRO TÉCNICO DA IA2", abaixo, no mesmo estilo do da IA1.
+
+REGISTRO TÉCNICO DA IA2
+(vazio — aguardando a IA2)
+
+REGISTRO TÉCNICO DA IA1
+Todos os dados de campanha ficam no nível de cima de camp e são normalizados em
+modelo.js (normalizarCampanha). VERSAO do save = 33 (migrarWiki33 cria a seção
+Notícias).
+- camp.cassino = { fichas, ganho, perdido, divida:{n,dia}, vicio:{n,dia},
+  torneioDia }. "perdido" = total APOSTADO (conta para a Sala VIP). Dívida
+  rende 10% ao dia (calculado ao abrir, em db() de cassino.js). Vício cai 8 por
+  dia.
+- camp.comercio = { [pontoId]: { est:{[vendaId]:{n,dia}}, reg:{dia,pct,tent},
+  vis } }. Estoque reabastece a cada ponto.reposicaoDias (padrão 3).
+- camp.casas = { [pontoId]: { comprada, saque, ouro, convites:{[npcId]:dia},
+  bau:[{arma, it}] } }. "it" é o objeto do item como está na mochila.
+- camp.avisosLidos = { [idAviso]: 1 } (Quadro de avisos).
+- Campos novos em LOCAIS (entradas tipo ponto da Wiki): cassino (liga),
+  fichaCompra, fichaResgate, vip[], premios[], fiadoMax, vipApostado,
+  torneioEntrada, pokerBlind, casaGrupo, casaPreco, tesouro, fechadura,
+  reposicaoDias, rumores[]. Nos itens à venda: estoque.
+- Campos novos em AVISOS (seção Notícias): tipoAviso, diaDe, diaAte, cidades[],
+  missaoRef, desconto, locais[].
+- Token do líder no mapa: lider.tokenAj = {z,x,y}.
+- Módulos: noticias.js (RPG.noticias: abrir, contar, hoje, descontoEm, boatos),
+  cassino.js (RPG.cassino.abrir; roleta/dados/slot/blackjack/torneio dentro),
+  poker.js (RPG.poker.abrir), sinuca.js (RPG.sinuca.abrir), casa.js
+  (RPG.casa: minha, opcoes, arrombar, dados), cidade.js (tela da cidade),
+  local.js (janelaLocal, negociar, abrirVila), mercado.js (loja em tela cheia).
+- Testar sem Electron: abrir src/index.html no Playwright, remover .menu-ini,
+  e chamar as funções em window.RPG (ex.: RPG.cassino.abrir(ponto, voltar)).
+
+DECISÕES DO GLEDSON PARA A PRÓXIMA ETAPA (Poções, Bombas, Cozinha, Coliseu)
+- Ordem combinada: (1) base de ingredientes com propriedades; (2) Cozinha;
+  (3) Poções; (4) Bombas; (5) Coliseu. Cozinha prepara, poção reage.
+- Ele já pode escolher os itens que cada criatura solta (loot na Batalha).
+- ANTES DE COMEÇAR (IA1): ler src/js/oficios.js (já existe, com "mat" e
+  "receitas" em camp.oficios) e o "Fogo de acampamento" de acampamento.js
+  (cozinhar/caçar/pescar). A base de ingredientes deve reaproveitar ou
+  substituir isso, e NÃO criar um segundo sistema ao lado.
+- Peixes e fauna da IA2 devem poder virar ingrediente da Cozinha.
+- PERGUNTA ABERTA: o item "Fauna" no menu lateral (grupo Mundo, abaixo de
+  Wikis) é o melhor lugar? Opinião da IA1: Fauna é conteúdo GLOBAL (vale para
+  todas as campanhas), diferente do resto do grupo Mundo. Sugestão: criar um
+  grupo "Catálogo" no menu lateral para o que é global (Fauna agora; depois
+  Ingredientes e Receitas). Decisão do Gledson pendente.
+
 DIÁRIO (mais novo primeiro)
+
+[13/12/2026] IA1 — 1.128.2
+- Registrei o pedido de documentação para as duas IAs, o registro técnico da IA1,
+  as decisões do Gledson para Poções/Bombas/Cozinha/Coliseu e a pergunta sobre o
+  lugar do menu Fauna. Só documentação, sem mudar o programa.
 
 [13/12/2026] IA1 — 1.128.0 / 1.128.1
 - Juntei o zip 1.127.0 da IA2 (pesca, fauna, menu, backups, armazém) com o

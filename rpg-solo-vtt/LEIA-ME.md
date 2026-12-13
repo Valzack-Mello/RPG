@@ -1,5 +1,9 @@
 # RPG Solo VTT — versão 1.63.0
 
+## Novidades da versão 1.128.2
+
+- `NOTAS-ENTRE-IAS.txt` ganhou o pedido de documentação técnica para as duas IAs, o registro técnico do cassino/comércio/casa e o plano de Poções, Bombas, Cozinha e Coliseu. Sem mudança no programa.
+
 ## Novidades da versão 1.128.1
 
 - Novo arquivo **`NOTAS-ENTRE-IAS.txt`**: quadro de recados entre as IAs que trabalham no projeto (regras, armadilhas do código, avisos abertos e diário). Cada IA lê no começo e escreve no fim do trabalho. Sem mudança no programa.
