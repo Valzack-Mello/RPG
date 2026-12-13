@@ -1,17 +1,24 @@
 # RPG Solo VTT — versão 1.63.0
 
+## Novidades da versão 1.126.0
+
+- **Sinuca no cassino (bola 8).** Você contra um NPC do Salão, numa mesa desenhada na tela, com física própria: bolas que colidem, atrito, tabelas e seis caçapas.
+- **Como jogar:** mexa o mouse para mirar (a linha mostra onde a branca bate e para onde a bola alvo vai), ajuste a Força e clique em "Tacar". Quem encaçapa a própria bola joga de novo. Falta (branca na caçapa, bola errada primeiro ou nenhuma bola acertada) dá bola na mão ao adversário: clique na mesa para colocar a branca. A bola 8 só vale depois de encaçapar todas as suas.
+- **Adversário:** Fácil, Médio ou Difícil. O NPC calcula o ângulo de cada bola até cada caçapa e erra mais ou menos conforme o nível.
+- **Aposta:** 10, 25, 50 ou 100 fichas, ou amistoso sem aposta. É habilidade, não sorte: o vencedor leva o dobro, sem comissão da casa. Sair no meio da partida é desistir e perde a aposta.
+- Conta no total apostado do cassino, no vício e na condição da Sala VIP.
+
 ## Novidades da versão 1.125.0
 
-- **Backups:** 10 recentes + 1 por dia nos últimos 14 dias; cópia igual à anterior não é repetida.
-- **Salvamento:** edição feita durante uma gravação não se perde ao fechar; arquivo temporário próprio ao fechar; falha vai para o registro de erros.
-- **Imagens fora do JSON** (`armazem.js`): no disco ficam em `Documentos/RPG Solo/imagens`. Na memória continuam `data:`. Qualquer leitura nova de arquivo de campanha deve usar `lerDados()`. Cópia do formato antigo em `antes-das-imagens/`.
+- **Blackjack no cassino.** Contra a banca, com 6 baralhos reais (reembaralhados quando restam menos de 78 cartas). A banca pede até 17 e para em qualquer 17. Vitória paga ×2, blackjack paga 3 para 2, empate devolve a aposta. Dá para pedir carta, parar e dobrar (só com 2 cartas). Não há dividir pares, seguro nem desistência. As regras ficam na janela do jogo, e conta para o total apostado, o vício e a Sala VIP.
 
 ## Novidades da versão 1.124.0
 
-- **Pescaria em 1ª pessoa** (`src/js/pesca.js`, `src/css/pesca.css`). Abre pelo botão Pescar do Grupo: arremesso segurando o clique, sombras por profundidade, cesta (guardar ou libertar), álbum em `camp.pesca` e pesca por diversão.
-- Artes opcionais de peixes em `src/img/peixes/`.
-- Alterados: `index.html`, `acampamento.js` (também corrige a detecção de água) e `modelo.js`. **Preservar.**
-- **Modo de teste:** `Iniciar-Teste.bat` usa `Documentos/RPG Solo Teste` (cópia das campanhas na primeira vez).
+- **Poker no cassino.** Texas Hold'em: você contra 3 NPCs, com flop, turn e river, apostas livres (desistir, passar/pagar, aumentar mínimo, meio pote, pote ou all-in) e potes laterais quando alguém vai all-in.
+- **Chances honestas:** o baralho é embaralhado de verdade a cada mão, os NPCs só enxergam as cartas deles e as da mesa, e a casa não cobra comissão. Os NPCs têm estilos (cauteloso, equilibrado, agressivo, blefador) e usam as odds do pote para decidir.
+- **Mesa:** os adversários são os frequentadores do Salão (completados com nomes de reserva). A entrada é de 20 ou 50 big blinds, tirada das suas fichas, e o que sobrar volta ao levantar da mesa. NPC que fica sem fichas é substituído.
+- **Editor do local:** novo campo "Poker: big blind em fichas" (vazio = 5). O que você aposta e ganha na mesa conta no total apostado do cassino, no vício e na condição da Sala VIP.
+- Fechar a janela no meio de uma mão faz você desistir dela (o que já estava no pote fica lá).
 
 ## Novidades da versão 1.123.0
 

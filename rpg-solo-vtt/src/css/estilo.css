@@ -5303,3 +5303,24 @@ svg[data-tok="1"] .grupo-mini .grupo-tk { display: inline; }
 /* 1.123 — atmosfera */
 .cid-som { right: 150px; }
 .cid-som[aria-pressed="true"] { border-color: var(--destaque, #c9a45c); }
+
+/* 1.124 — poker */
+.pk { display: flex; flex-direction: column; gap: 8px; }
+.pk-npcs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.pk-assento { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 6px; border-radius: 8px; border: 1px solid rgba(255, 255, 255, .15); background: rgba(0, 0, 0, .25); }
+.pk-assento.fold { opacity: .45; } .pk-assento.agindo { border-color: #c9a24b; box-shadow: 0 0 8px rgba(201, 162, 75, .6); }
+.pk-cartas { display: flex; gap: 4px; justify-content: center; }
+.pk-carta { min-width: 34px; height: 46px; display: inline-grid; place-items: center; border-radius: 5px; background: #f4efe3; color: #111; font-weight: 700; font-size: 15px; border: 1px solid #0006; }
+.pk-carta.verm { color: #b3202a; } .pk-carta.verso { background: repeating-linear-gradient(45deg, #5a1e1e, #5a1e1e 4px, #3d1414 4px, #3d1414 8px); color: #c9a24b; }
+.pk-carta.vazia { background: rgba(255, 255, 255, .06); border: 1px dashed rgba(255, 255, 255, .25); }
+.pk-mesa { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 10px; border-radius: 12px; background: radial-gradient(ellipse, #1d5a36, #12391f); }
+.pk-acoes { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; min-height: 36px; }
+.pk-log { font-size: 12px; opacity: .8; max-height: 90px; overflow: auto; }
+.pk-ultima { min-height: 1em; opacity: .85; }
+
+/* 1.126 — sinuca */
+.sn-canvas { width: 100%; max-width: 720px; height: auto; border-radius: 14px; display: block; margin: 6px auto; cursor: crosshair; touch-action: none; }
+.sn-status { font-size: 13px; display: flex; flex-direction: column; gap: 3px; }
+.sn-barra { display: flex; align-items: center; gap: 10px; justify-content: center; }
+.sn-forca { flex: 1; max-width: 260px; }
+.sinuca-modal { width: min(780px, 96vw); }

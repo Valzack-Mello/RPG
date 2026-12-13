@@ -25,17 +25,24 @@ function arte(n){
   if(!a){ a=ARTES[n]=new Image(); a.onerror=()=>a.falhou=true; a.src=`img/peixes/${arquivo(n)}.webp`; }
   return a.complete&&!a.falhou&&a.width?a:null;
 }
+const CACHE={};
+function imagem(src){ const a=CACHE[src]||(CACHE[src]=Object.assign(new Image(),{src})); return a.complete&&a.width?a:null; }
 function normalizar(x){
   const album={};
-  for(const p of PEIXES){ const r=x&&x.album&&x.album[p[0]]; if(r) album[p[0]]={qtd:Math.max(0,parseInt(r.qtd,10)||0),maior:Math.max(0,Number(r.maior)||0)}; }
+  for(const [nome,r] of Object.entries((x&&x.album)||{})) if(r) album[nome]={qtd:Math.max(0,parseInt(r.qtd,10)||0),maior:Math.max(0,Number(r.maior)||0)};
   return {album};
 }
 const aguaDe=n=>/rio/i.test(n)?'rio':/praia|oceano|costa|ilha|cais|(^|\s)mar($|\s)/i.test(n)?'praia':'lago';
 
-function abrir({ficha,terreno,mod=0,diversao,aoDados,aoFim}){
+function abrir({ficha,terreno,mod=0,diversao,somente,aoDados,aoFim}){
   if(document.querySelector('.pesca')) return;
-  const camp=RPG.getCamp(), album=(camp.pesca=normalizar(camp.pesca)).album;
-  const agua=aguaDe(String(terreno||'')), min=camp.relogio?camp.relogio.min:720, noite=min<360||min>=1080, hora=noite?'noite':'dia';
+  const camp=RPG.getCamp(), album=somente?{}:(camp.pesca=normalizar(camp.pesca)).album;
+  const catalogo=RPG.fauna.lista().filter(x=>!somente||x.id===somente), R=RPG.fauna.RARIDADES;
+  const estacao=(RPG.mapaExtra&&RPG.mapaExtra.estacaoDe(camp))||'';
+  // [nome, águas, hora, iscas, força, pesoMin, pesoMax, cor, dificuldade, sorteio, faixa, criatura]
+  const PEIXES=catalogo.map(x=>{ const r=R[x.raridade]||R.comum; return [x.nome,x.aguas,x.hora,x.iscas,Math.max(.5,Math.min(2,x.forca||1)),x.pesoMin,Math.max(x.pesoMin,x.pesoMax),x.cor,r[2],r[1],x.faixa,x]; });
+  const disponivel=p=>somente||(p[1].includes(agua)&&(!p[2]||p[2]===hora)&&(!estacao||!p[11].estacoes.length||p[11].estacoes.includes(estacao)));
+  const agua=/p[âa]ntano/i.test(terreno)?'pantano':aguaDe(String(terreno||'')), min=camp.relogio?camp.relogio.min:720, noite=min<360||min>=1080, hora=noite?'noite':'dia';
   const valor=RPG.blocos.valorPericia(ficha,'Pescaria')||RPG.blocos.valorPericia(ficha,'Percepção');
   const pericia=Math.max(0,Math.min(5,(parseInt(String(valor||'').replace(/[^-0-9]/g,''),10)||0)+mod+1));
   const meiaZona=()=>11+pericia*2.4;
@@ -69,13 +76,14 @@ function abrir({ficha,terreno,mod=0,diversao,aoDados,aoFim}){
     lista.replaceChildren(...PEIXES.map(p=>{ const r=album[p[0]]; return h('li',{},r?`${p[0]}: ${r.qtd}×, maior ${r.maior.toLocaleString('pt-BR')} kg`:'???'); }));
   }
   function novaSombra(faixa){
-    let l=PEIXES.filter(p=>p[1].includes(agua)&&(!p[2]||p[2]===hora));
-    const naFaixa=l.filter(p=>FAIXA[p[0]]===faixa); if(naFaixa.length) l=naFaixa;
-    let r=Math.random()*l.reduce((s,p)=>s+1/p[4],0);
-    const p=l.find(x=>(r-=1/x[4])<0)||l[0], [y0,y1]=ALTURA[FAIXA[p[0]]];
+    let l=PEIXES.filter(disponivel);
+    if(!l.length) return null;
+    const naFaixa=l.filter(p=>p[10]===faixa); if(naFaixa.length) l=naFaixa;
+    let r=Math.random()*l.reduce((s,p)=>s+p[9],0);
+    const p=l.find(x=>(r-=x[9])<0)||l[0], [y0,y1]=ALTURA[p[10]]||ALTURA[1];
     return {p,peso:+(p[5]+Math.random()*(p[6]-p[5])).toFixed(1),x:160+Math.random()*640,y:y0+Math.random()*(y1-y0),v:(Math.random()<.5?-1:1)*(15+Math.random()*25)};
   }
-  const sombras=[novaSombra(0),novaSombra(1),novaSombra(2),novaSombra(),novaSombra()];
+  const sombras=[novaSombra(0),novaSombra(1),novaSombra(2),novaSombra(),novaSombra()].filter(Boolean);
   const tamanho=p=>(12+p.peso*3)*(.6+(p.y-220)/350);
 
   function terminar(texto){
@@ -85,7 +93,7 @@ function abrir({ficha,terreno,mod=0,diversao,aoDados,aoFim}){
   function capturar(){
     const n=peixe[0], r=album[n]||(album[n]={qtd:0,maior:0});
     pegoEm={n,peso,recorde:r.qtd&&peso>r.maior}; r.qtd++; r.maior=Math.max(r.maior,peso);
-    sombras.splice(sombras.indexOf(alvoPeixe),1,novaSombra(FAIXA[n]));
+    sombras.splice(sombras.indexOf(alvoPeixe),1,novaSombra(peixe[10]));
     fase='decidir'; segurando=false; alvoPeixe=null; t0=performance.now();
     msg(`Você pegou: ${n}, ${peso.toLocaleString('pt-BR')} kg.${pegoEm.recorde?' Novo recorde!':''} Guardar ou libertar?`); mostrar();
   }
@@ -104,7 +112,7 @@ function abrir({ficha,terreno,mod=0,diversao,aoDados,aoFim}){
     mira.x=Math.max(130,Math.min(820,x)); mira.y=Math.max(240,Math.min(430,y));
     const perto=sombras.map(p=>[Math.hypot(p.x-mira.x,(p.y-mira.y)*1.8),p]).sort((a,b)=>a[0]-b[0])[0];
     alvoPeixe=perto[0]<100?perto[1]:null; peixe=null;
-    const gosta=alvoPeixe&&alvoPeixe.p[3]===isca.value;
+    const gosta=alvoPeixe&&alvoPeixe.p[3].includes(isca.value);
     recusa=alvoPeixe&&!gosta&&Math.random()<.3;
     espera=!alvoPeixe?5000:(gosta?1500:3000)+Math.random()*2000;
     restam--; fase='esperando'; t0=performance.now(); msg('Linha na água. Espere a boia afundar.'); mostrar();
@@ -152,7 +160,7 @@ function desenhar(agora){
   c.fillStyle=g; c.fillRect(0,0,960,H);
   elipse(730,70,30,30,noite?'#e8ecd8':'#ffe28a');
   if(noite) for(let i=0;i<40;i++){ c.fillStyle='#fff8'; c.fillRect(i*137%960,i*61%150,2,2); }
-  const cores={rio:['#4d918c','#123640'],lago:['#4a7c86','#102638'],praia:['#3aa0b0','#0d3858']}[agua];
+  const cores={rio:['#4d918c','#123640'],lago:['#4a7c86','#102638'],praia:['#3aa0b0','#0d3858'],pantano:['#5d7a52','#1c2a1a']}[agua];
   g=c.createLinearGradient(0,H,0,540);
   g.addColorStop(0,noite?'#1d3a4c':cores[0]); g.addColorStop(1,noite?'#050d16':cores[1]);
   c.fillStyle=g; c.fillRect(0,H,960,340);
@@ -270,7 +278,9 @@ function desenhar(agora){
   }
   }
   function desenharFigura(n,x,y,tam,dir){
-    const img=arte(n), p=PEIXES.find(q=>q[0]===n);
+    const p=PEIXES.find(q=>q[0]===n), x0=p[11], img=x0.arte?imagem(x0.arte):arte(n);
+    if(x0.efeito==='brilho'){ c.save(); c.globalAlpha=.3; c.shadowColor=x0.cor; c.shadowBlur=40; elipse(x,y,tam*1.3,tam*.8,x0.cor); c.restore(); }
+    if(x0.efeito==='bolhas'){ const t=performance.now()/600; for(let i=0;i<7;i++) elipse(x+Math.sin(i*2.3)*tam*1.4,y+tam-((t+i*.4)%2)*tam,3+i%3,3+i%3,x0.cor+'aa'); }
     if(!img) return desenharPeixe(x,y,tam,p[7],dir);
     const w=tam*3, a=Math.min(tam*1.8,w*img.height/img.width), l=a*img.width/img.height;
     c.drawImage(img,x-l/2,y-a/2,l,a);

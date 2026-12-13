@@ -114,7 +114,7 @@
       const nv = vips().length, ns = salao().length;
       const op = (k, ic, nome, sub) => h('button', { type: 'button', class: 'cas-op', onClick: () => { tela = k; desenhar(); } }, h('span', { class: 'cas-op-ic' }, ic), h('strong', {}, nome), h('small', {}, sub));
       return h('div', { class: 'cas-menu' },
-        op('jogar', '🎰', 'Jogar', bloqueado() ? 'Crédito cortado: quite a dívida' : 'Caça-níqueis, roleta, dados' + (Number(ponto.torneioEntrada) > 0 ? ' e torneio' : '')),
+        op('jogar', '🎰', 'Jogar', bloqueado() ? 'Crédito cortado: quite a dívida' : 'Caça-níqueis, roleta, dados, poker, blackjack, sinuca' + (Number(ponto.torneioEntrada) > 0 ? ' e torneio' : '')),
         op('caixa', '🎟', 'Caixa', 'Comprar e trocar fichas, resgatar prêmios'),
         op('vip', vipFalta() ? '🔒' : '🥂', 'Sala VIP', vipFalta() ? `Aposte mais ${vipFalta()} fichas para entrar` : nv ? `${nv} figura${nv > 1 ? 's' : ''} importante${nv > 1 ? 's' : ''}` : 'Reservada'),
         op('salao', '🍸', 'Salão', ns ? `${ns} frequentador${ns > 1 ? 'es' : ''} agora` : 'Ninguém por aqui agora'));
@@ -129,9 +129,84 @@
         jg('🎰', 'Caça-níqueis', `3 rolos · apostas de 1 a 50 fichas · retorno ${pct(RTP)}`, janelaSlot),
         jg('🎡', 'Roleta', `0 a 36 · cor, par/ímpar, dúzias ou número · retorno ${pct(36 / 37)}`, janelaRoleta),
         jg('🎲', 'Dados', `2 dados · baixo, sete, alto ou dobrada · retorno de ${pct(rtpDado)} a ${pct(Math.max(...DADOS.map((x) => x[2] * x[3])))}`, janelaDados),
+        jg('🎱', 'Sinuca', 'Bola 8 contra um NPC · habilidade pura · o vencedor leva o dobro da aposta', mesaSinuca),
+        jg('🃏', 'Blackjack', 'Contra a banca · 6 baralhos · blackjack paga 3 para 2 · a banca para no 17', janelaBlackjack),
+        jg('♠', 'Poker', `Texas Hold'em contra 3 NPCs · blinds ${Math.max(1, Math.floor(pokerBlind() / 2))}/${pokerBlind()} · sem comissão da casa`, mesaPoker),
         ent ? jg('🏆', 'Torneio de Dados', `8 jogadores, 3 rodadas · inscrição ${ent} fichas · 1 por dia · ${db().torneioDia === hoje() ? 'já aconteceu hoje' : 'aberto'}`, torneio) : null);
     }
 
+    function mesaSinuca() {
+      const d = db();
+      const nomes = salao().map((x) => x.p.nome).filter(Boolean);
+      RPG.sinuca.abrir({
+        titulo: '🎱 Sinuca — ' + (ponto.nome || 'Cassino'), nomeNpc: nomes[0] || NOMES_EXTRA[Math.floor(Math.random() * NOMES_EXTRA.length)], apostas: [0, 10, 25, 50, 100],
+        saldo: () => d.fichas, tirar: (n) => { d.fichas -= n; salva(); atualizaSaldo(); }, premiar: (n) => { d.fichas += n; salva(); atualizaSaldo(); },
+        aoJogo: ({ apostado, ganho }) => { d.perdido += apostado; d.ganho += ganho; esquenta(ponto.nome); salva(); atualizaSaldo(); },
+        aoFechar: () => { atualizaSaldo(); if (!fechado) desenhar(); },
+      });
+    }
+    // ---------- blackjack: 6 baralhos, a banca para em qualquer 17, blackjack paga 3:2, dobrar vale em qualquer mão de 2 cartas, sem dividir pares ----------
+    function janelaBlackjack() {
+      const d = db();
+      const NAI = ['♠', '♥', '♦', '♣'], ROT = { 1: 'A', 11: 'J', 12: 'Q', 13: 'K' };
+      let sapato = [], aposta = 5, mao = null, msg = '', sessao = 0;
+      const embaralha = () => { sapato = []; for (let k = 0; k < 6; k++) for (let s = 0; s < 4; s++) for (let r = 1; r <= 13; r++) sapato.push({ r, s }); for (let i = sapato.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [sapato[i], sapato[j]] = [sapato[j], sapato[i]]; } };
+      const tira = () => { if (sapato.length < 78) embaralha(); return sapato.pop(); };
+      const val = (c) => Math.min(10, c.r);
+      const soma = (cs) => { let t = cs.reduce((a, c) => a + val(c), 0); const as = cs.some((c) => c.r === 1); return as && t + 10 <= 21 ? [t + 10, true] : [t, false]; };
+      const corpo = h('div', { class: 'cs bj' });
+      const carta = (c, oculta) => oculta ? h('span', { class: 'pk-carta verso' }, '?') : h('span', { class: 'pk-carta' + (c.s === 1 || c.s === 2 ? ' verm' : '') }, (ROT[c.r] || c.r) + NAI[c.s]);
+      const fimMao = (resultado, stake) => {
+        // resultado: 'bj' | 'ganha' | 'empata' | 'perde'
+        const pg = { bj: Math.floor(stake * 2.5), ganha: stake * 2, empata: stake, perde: 0 }[resultado];
+        if (pg) { d.fichas += pg; d.ganho += pg; }
+        sessao += pg - stake;
+        msg = { bj: `🎉 Blackjack! Você ganhou ${pg - stake} fichas.`, ganha: `🎉 Você ganhou ${pg - stake} fichas.`, empata: 'Empate: sua aposta volta.', perde: 'A banca venceu.' }[resultado];
+        mao.fim = true; salva(); atualizaSaldo(); desenharBj();
+      };
+      const banca = () => { mao.revela = true; while (soma(mao.d)[0] < 17) mao.d.push(tira()); const [p] = soma(mao.j), [b] = soma(mao.d); fimMao(b > 21 || p > b ? 'ganha' : p === b ? 'empata' : 'perde', mao.stake); };
+      const dar = () => {
+        if (d.fichas < aposta) return;
+        d.fichas -= aposta; d.perdido += aposta; esquenta(ponto.nome); msg = '';
+        mao = { j: [tira(), tira()], d: [tira(), tira()], stake: aposta, revela: false, fim: false, dobrou: false };
+        const pj = soma(mao.j)[0], pb = soma(mao.d)[0];
+        if (pj === 21 || pb === 21) { mao.revela = true; return fimMao(pj === 21 && pb === 21 ? 'empata' : pj === 21 ? 'bj' : 'perde', mao.stake); }
+        salva(); atualizaSaldo(); desenharBj();
+      };
+      const pedir = () => { mao.j.push(tira()); const [p] = soma(mao.j); if (p > 21) { mao.revela = true; return fimMao('perde', mao.stake); } if (p === 21) return banca(); desenharBj(); };
+      const dobrar = () => { if (d.fichas < mao.stake) return; d.fichas -= mao.stake; d.perdido += mao.stake; mao.stake *= 2; mao.dobrou = true; mao.j.push(tira()); const [p] = soma(mao.j); if (p > 21) { mao.revela = true; return fimMao('perde', mao.stake); } banca(); };
+      function desenharBj() {
+        const emJogo = mao && !mao.fim;
+        const [pj] = mao ? soma(mao.j) : [0], [pb] = mao && mao.revela ? soma(mao.d) : [0];
+        corpo.replaceChildren(
+          h('div', { class: 'cs-topo' }, h('span', { class: 'cs-saldo' }, '🎟 Fichas: ', h('b', {}, String(d.fichas)))),
+          mao ? h('div', { class: 'pk-mesa' },
+            h('small', {}, 'Banca' + (mao.revela ? ` (${pb})` : '')), h('div', { class: 'pk-cartas' }, mao.d.map((c, i) => carta(c, !mao.revela && i === 1))),
+            h('small', {}, `Você (${pj})` + (soma(mao.j)[1] ? ' — com Ás valendo 11' : '')), h('div', { class: 'pk-cartas' }, mao.j.map((c) => carta(c)))) : h('div', { class: 'pk-mesa' }, h('p', {}, 'Faça sua aposta e dê as cartas.')),
+          h('div', { class: 'cs-msg' + (msg.startsWith('🎉') ? ' ganhou' : '') }, msg || (emJogo ? 'Pedir carta, parar ou dobrar?' : '')),
+          emJogo ? h('div', { class: 'pk-acoes' }, h('button', { type: 'button', class: 'btn primario', onClick: pedir }, 'Pedir carta'), h('button', { type: 'button', class: 'btn', onClick: banca }, 'Parar'), h('button', { type: 'button', class: 'btn', disabled: mao.j.length !== 2 || d.fichas < mao.stake, onClick: dobrar }, `Dobrar (+${mao.stake})`))
+            : h('div', {}, h('div', { class: 'cs-apostas' }, h('span', {}, 'Aposta:'), [1, 5, 10, 25, 50].map((n) => h('button', { type: 'button', class: 'btn pequeno cs-ap' + (aposta === n ? ' primario' : ''), onClick: () => { aposta = n; desenharBj(); } }, String(n)))),
+              h('button', { type: 'button', class: 'btn primario cs-girar', disabled: d.fichas < aposta, onClick: dar }, d.fichas < aposta ? 'Fichas insuficientes (vá ao Caixa)' : `Dar cartas (${aposta} fichas)`)),
+          sessao ? h('p', { class: 'dica' }, `Nesta visita: ${sessao > 0 ? '+' : ''}${sessao} fichas.`) : null,
+          h('details', { class: 'cs-regras' }, h('summary', {}, '📋 Regras e pagamentos'),
+            h('p', { class: 'dica' }, 'Seis baralhos de verdade, embaralhados quando restam menos de 78 cartas. Sem truque: a banca segue uma regra fixa (pede até 17 e para em qualquer 17) e não vê suas cartas além do que está na mesa.'),
+            h('table', { class: 'cs-tab' }, h('tbody', {}, ...[['Vitória', '×2 (aposta + lucro igual)'], ['Blackjack (21 com 2 cartas)', '×2,5 (paga 3 para 2)'], ['Empate', 'aposta devolvida'], ['Dobrar', 'só com 2 cartas: dobra a aposta, 1 carta e para'], ['Não há', 'dividir pares, seguro ou desistência']].map(([a, b]) => h('tr', {}, h('td', {}, a), h('td', {}, b))))),
+            h('p', { class: 'dica' }, 'Quem joga com a estratégia certa perde pouco a longo prazo; quem joga no palpite perde mais. Sem dividir pares, a margem da casa é um pouco maior que no blackjack de cassino real.')));
+      }
+      embaralha(); desenharBj();
+      abreJogo('🃏 Blackjack', corpo);
+    }
+    const pokerBlind = () => (Number(ponto.pokerBlind) >= 2 ? Math.round(Number(ponto.pokerBlind)) : 5);
+    function mesaPoker() {
+      const d = db(), bbv = pokerBlind();
+      const nomes = [...new Set([...salao().map((x) => x.p.nome).filter(Boolean), ...NOMES_EXTRA])].slice(0, 3);
+      RPG.poker.abrir({
+        titulo: '♠ Poker — ' + (ponto.nome || 'Cassino'), nomes, bb: bbv, buyIns: [bbv * 20, bbv * 50],
+        saldo: () => d.fichas, tirar: (n) => { d.fichas -= n; salva(); atualizaSaldo(); }, devolver: (n) => { d.fichas += n; salva(); atualizaSaldo(); },
+        aoMao: ({ apostado, ganho }) => { d.perdido += apostado; d.ganho += ganho; esquenta(ponto.nome); salva(); atualizaSaldo(); },
+        aoFechar: () => { atualizaSaldo(); if (!fechado) desenhar(); },
+      });
+    }
     const abreJogo = (titulo, corpo) => RPG.modal({ titulo, corpo, classe: 'cassino-modal', botoes: [{ texto: 'Sair do jogo', tipo: 'primario' }], aoFechar: () => { atualizaSaldo(); if (!fechado) desenhar(); } });
 
     // ---------- roleta ----------
