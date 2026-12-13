@@ -36,7 +36,7 @@
   const nomeDe = (id) => ((camp().grupo || []).find((f) => f.id === id) || {}).nome || '?';
 
   // ---------- atividades ----------
-  const AGUA = /água|rio|lago|mar\b|oceano|pântano|costa|praia|ilha/i;
+  const AGUA = /(^|[^\p{L}])(água|rio|lago|mar|oceano|pântano|costa|praia|ilha|cais)($|[^\p{L}])/iu;
   function terrenoNome() {
     const mp = camp().mapa;
     if (!mp || !mp.grupo) return '';
@@ -124,7 +124,24 @@
           h('button', { type: 'button', class: 'btn-mini', 'aria-label': 'Melhorar laço', onClick: () => (mexerLaco(a.id, b.id, 1), salvar(), desenharLacos()) }, '+'));
       }) : [h('p', { class: 'vazio' }, 'Com dois ou mais personagens no grupo, os laços aparecem aqui.')]));
     }
-    function fazer(f, a) {
+    function pescarNaTela(f, a) {
+      RPG.pesca.abrir({
+        ficha: f, terreno: terrenoNome(), mod: modMoral(M) + modExtra(f),
+        aoDados: () => fazer(f, a, true),
+        aoFim: (r) => {
+          const v = mant();
+          if (v) v.comida += r.comida;
+          const txt = r.peixes.length ? `${f.nome} pescou ${r.peixes.join(', ')} (+${r.comida} de comida).` : `${f.nome} não pegou nada.`;
+          if (RPG.medidores) RPG.medidores.gatilho('atividade', a.rot, [f]);
+          F.feito[f.id] = { ativ: a.id, res: txt, d: 0 };
+          nota(txt);
+          salvar();
+          desenharTudo();
+        },
+      });
+    }
+    function fazer(f, a, nosDados) {
+      if (a.id === 'pescar' && !nosDados && RPG.pesca) return pescarNaTela(f, a);
       const o2 = { par: escolha[f.id] };
       if (a.par && !o2.par) return RPG.toast('Escolha com quem conversar.');
       const mm = modMoral(M) + modExtra(f);
@@ -143,7 +160,8 @@
         const sel = h('select', { class: 'sel', 'aria-label': 'Com quem conversar', onChange: (e) => (escolha[f.id] = e.target.value) }, h('option', { value: '' }, 'com quem…'), ...g.filter((x) => x.id !== f.id).map((x) => h('option', { value: x.id, selected: escolha[f.id] === x.id }, x.nome)));
         return h('div', { class: 'ac-membro' + (feito ? ' feito' : '') },
           h('div', { class: 'ac-membro-nome' }, h('b', {}, f.nome), feito ? h('small', { class: 'dica' }, 'já agiu hoje') : h('small', { class: 'dica' }, 'escolha uma atividade')),
-          feito ? h('p', { class: 'ac-res' }, feito.res) : h('div', { class: 'ac-ativs' }, ...ATIVS.map((a) => {
+          feito ? h('div', {}, h('p', { class: 'ac-res' }, feito.res),
+            RPG.pesca && !ATIVS.find((a) => a.id === 'pescar').ok() ? h('button', { type: 'button', class: 'btn pequeno', title: 'Sem gastar a atividade do dia e sem ganhar comida', onClick: () => RPG.pesca.abrir({ ficha: f, terreno: terrenoNome(), diversao: true, aoFim: () => salvar() }) }, '🎣 Pescar por diversão') : null) : h('div', { class: 'ac-ativs' }, ...ATIVS.map((a) => {
             const bloq = a.ok();
             return h('button', { type: 'button', class: 'btn pequeno', title: bloq || a.dica, disabled: !!bloq, onClick: () => fazer(f, a) }, `${a.ic} ${a.rot}`);
           }), h('span', { class: 'ac-conv' }, sel)));

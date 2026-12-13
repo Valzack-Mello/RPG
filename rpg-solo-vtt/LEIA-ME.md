@@ -1,6 +1,36 @@
 # RPG Solo VTT — versão 1.63.0
 
+## Novidades da versão 1.128.0
+
+- **Junção das duas linhas de trabalho.** Esta versão reúne tudo da outra IA (menu inicial, Nivillan, backups e imagens fora do JSON, pescaria, Fauna Aquática, modo de teste) com o cassino novo (poker, blackjack e sinuca).
+- A numeração das duas IAs coincidiu nas versões 1.124 a 1.126. Abaixo, as entradas da IA2 mantêm o número delas, e as do cassino ganharam o rótulo "(cassino)".
+- Nenhum arquivo foi apagado: `src/conteudo/fauna.json` e `src/img/fauna/` não fazem parte do pacote e não são tocados ao colar por cima.
+
+## Novidades da versão 1.127.0
+
+- **Fauna Aquática** (menu Mundo > Fauna; `src/js/fauna.js`, `src/css/fauna.css`): catálogo usado pela pesca, com raridade, peso, tamanho, águas, estação, horário, profundidade, iscas, efeito e arte; botão "Testar pesca".
+- É conteúdo do jogo, não save: grava em `src/conteudo/fauna.json` e `src/img/fauna/`. **Nunca apagar nem sobrescrever esses arquivos.**
+- Alterados: `pesca.js`, `main.js`, `preload.js`, `app.js`, `index.html`.
+
 ## Novidades da versão 1.126.0
+
+- O jogo agora se chama **Nivillan**. A pasta de dados continua `Documentos/RPG Solo` (não renomear: os saves estão lá).
+- **Menu inicial** (`src/js/menu.js`, `src/css/menu.css`): Continuar, Novo jogo, Carregar e Sair. Arte opcional em `src/img/menu.webp`.
+
+## Novidades da versão 1.125.0
+
+- **Backups:** 10 recentes + 1 por dia nos últimos 14 dias; cópia igual à anterior não é repetida.
+- **Salvamento:** edição feita durante uma gravação não se perde ao fechar; arquivo temporário próprio ao fechar; falha vai para o registro de erros.
+- **Imagens fora do JSON** (`armazem.js`): no disco ficam em `Documentos/RPG Solo/imagens`. Na memória continuam `data:`. Qualquer leitura nova de arquivo de campanha deve usar `lerDados()`. Cópia do formato antigo em `antes-das-imagens/`.
+
+## Novidades da versão 1.124.0
+
+- **Pescaria em 1ª pessoa** (`src/js/pesca.js`, `src/css/pesca.css`). Abre pelo botão Pescar do Grupo: arremesso segurando o clique, sombras por profundidade, cesta (guardar ou libertar), álbum em `camp.pesca` e pesca por diversão.
+- Artes opcionais de peixes em `src/img/peixes/`.
+- Alterados: `index.html`, `acampamento.js` (também corrige a detecção de água) e `modelo.js`. **Preservar.**
+- **Modo de teste:** `Iniciar-Teste.bat` usa `Documentos/RPG Solo Teste` (cópia das campanhas na primeira vez).
+
+## Novidades da versão 1.126.0 (cassino: sinuca)
 
 - **Sinuca no cassino (bola 8).** Você contra um NPC do Salão, numa mesa desenhada na tela, com física própria: bolas que colidem, atrito, tabelas e seis caçapas.
 - **Como jogar:** mexa o mouse para mirar (a linha mostra onde a branca bate e para onde a bola alvo vai), ajuste a Força e clique em "Tacar". Quem encaçapa a própria bola joga de novo. Falta (branca na caçapa, bola errada primeiro ou nenhuma bola acertada) dá bola na mão ao adversário: clique na mesa para colocar a branca. A bola 8 só vale depois de encaçapar todas as suas.
@@ -8,11 +38,11 @@
 - **Aposta:** 10, 25, 50 ou 100 fichas, ou amistoso sem aposta. É habilidade, não sorte: o vencedor leva o dobro, sem comissão da casa. Sair no meio da partida é desistir e perde a aposta.
 - Conta no total apostado do cassino, no vício e na condição da Sala VIP.
 
-## Novidades da versão 1.125.0
+## Novidades da versão 1.125.0 (cassino: blackjack)
 
 - **Blackjack no cassino.** Contra a banca, com 6 baralhos reais (reembaralhados quando restam menos de 78 cartas). A banca pede até 17 e para em qualquer 17. Vitória paga ×2, blackjack paga 3 para 2, empate devolve a aposta. Dá para pedir carta, parar e dobrar (só com 2 cartas). Não há dividir pares, seguro nem desistência. As regras ficam na janela do jogo, e conta para o total apostado, o vício e a Sala VIP.
 
-## Novidades da versão 1.124.0
+## Novidades da versão 1.124.0 (cassino: poker)
 
 - **Poker no cassino.** Texas Hold'em: você contra 3 NPCs, com flop, turn e river, apostas livres (desistir, passar/pagar, aumentar mínimo, meio pote, pote ou all-in) e potes laterais quando alguém vai all-in.
 - **Chances honestas:** o baralho é embaralhado de verdade a cada mão, os NPCs só enxergam as cartas deles e as da mesa, e a casa não cobra comissão. Os NPCs têm estilos (cauteloso, equilibrado, agressivo, blefador) e usam as odds do pote para decidir.

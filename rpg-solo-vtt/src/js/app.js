@@ -10,10 +10,12 @@
   const els = {};
   let timer = null;
   let pendente = false;
+  let versaoDados = 0; // sobe a cada mudança
 
   // ---------- salvar ----------
   function mudou() {
     pendente = true;
+    versaoDados++;
     els.status.textContent = 'Salvando…';
     els.status.dataset.s = 'salvando';
     clearTimeout(timer);
@@ -23,7 +25,9 @@
   async function salvar() {
     if (bloqueado) return;
     try {
+      const gravando = versaoDados;
       await RPG.store.salvar(camp);
+      if (gravando !== versaoDados) return; // mudou durante a gravação: continua pendente
       pendente = false;
       els.status.textContent = 'Salvo';
       els.status.dataset.s = 'ok';
@@ -76,6 +80,7 @@
     { id: 'mapa', rot: 'Mapa', grupo: 'Mundo' },
     { id: 'masmorra', rot: 'Masmorra', grupo: 'Mundo' },
     { id: 'wikis', rot: 'Wikis', grupo: 'Mundo' },
+    { id: 'fauna', rot: 'Fauna', grupo: 'Mundo' },
     { id: 'oficios', rot: 'Ofícios', grupo: 'Mundo' },
     { id: 'diario', rot: 'Diário', grupo: 'Registro' },
     { id: 'agenda', rot: 'Agenda', grupo: 'Registro' },
@@ -103,7 +108,7 @@
     const topo = h(
       'header',
       { class: 'topo' },
-      h('div', { class: 'marca' }, 'RPG Solo ', h('small', {}, jogando ? 'CAMPANHA' : 'VTT'), h('span', { class: 'marca-versao', title: 'Versão do programa' }, RPG.versao ? 'v' + RPG.versao : '')),
+      h('div', { class: 'marca' }, 'Nivillan ', h('small', {}, jogando ? 'CAMPANHA' : 'VTT'), h('span', { class: 'marca-versao', title: 'Versão do programa' }, RPG.versao ? 'v' + RPG.versao : '')),
       nomeCamp,
       h(
         'div',
@@ -267,6 +272,7 @@
     if (ui.view === 'oficios') return RPG.oficios.render(els.main, camp, { mudou });
     if (ui.view === 'masmorra') return RPG.masmorra.render(els.main, camp, { mudou });
     if (ui.view === 'acampamento') return RPG.acampamento.render(els.main, camp, { mudou });
+    if (ui.view === 'fauna') return RPG.fauna.render(els.main, camp);
     if (ui.view === 'anotacoes') return RPG.anotacoes.render(els.main, camp, { mudou });
     if (ui.view === 'batalha') return RPG.batalha.render(els.main, camp, { mudou });
     if (ui.view === 'eventos') return RPG.eventosUI.render(els.main, camp, { mudou });
@@ -626,12 +632,16 @@
     RPG.ajustes.aplicar();
     RPG.ajustes.iniciarAtalhos(() => MENU.filter((m) => !RPG.ajustes.oculta(m.id)), irPara);
     RPG.iniciarAfinador();
+    await RPG.fauna.carregar();
     RPG.store.id = await RPG.store.obterAtual();
     const erro = await carregarCamp();
     montar();
     if (erro) janelaBackups(erro);
     // imagens antigas grandes demais: separa original em alta + versão de exibição (uma vez só; depois não faz nada)
-    else RPG.migrarImagens(camp).then((n) => { if (n) mudou(); }).catch(() => {});
+    else {
+      RPG.menu.abrir();
+      RPG.migrarImagens(camp).then((n) => { if (n) mudou(); }).catch(() => {});
+    }
   }
   iniciar();
 })();

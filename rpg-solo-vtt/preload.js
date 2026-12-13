@@ -3,6 +3,9 @@ const { contextBridge, ipcRenderer } = require('electron');
 
 contextBridge.exposeInMainWorld('api', {
   carregar: (id) => ipcRenderer.invoke('carregar', id),
+  faunaLer: () => ipcRenderer.invoke('fauna-ler'),
+  faunaSalvar: (texto) => ipcRenderer.invoke('fauna-salvar', texto),
+  faunaArte: (id, url) => ipcRenderer.invoke('fauna-arte', id, url),
   salvar: (id, dados) => ipcRenderer.invoke('salvar', id, dados),
   salvarSync: (id, dados) => ipcRenderer.sendSync('salvar-sync', id, dados),
   obterAtual: () => ipcRenderer.invoke('obter-atual'),
