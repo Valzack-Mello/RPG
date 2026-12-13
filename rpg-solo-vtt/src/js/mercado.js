@@ -114,15 +114,15 @@
     function carta(x, lado) {
       const rar = x.raridade && B.RARIDADES[x.raridade];
       const props = B.propsCor(x.tag, x.ent || x.it || null);
-      const podeAcao = lado === 'A' ? !x.travado && x.preco > 0 && (api.ficha[moeda.campo] || 0) >= x.preco : x.aceita && x.preco > 0 && api.ouroLoja() - totalCesta() >= x.preco;
+      const podeAcao = lado === 'A' ? !x.travado && !x.esgotado && x.preco > 0 && (api.ficha[moeda.campo] || 0) >= x.preco : x.aceita && x.preco > 0 && api.ouroLoja() - totalCesta() >= x.preco;
       let motivo = '';
-      if (lado === 'A') motivo = x.travado ? '🔒 ' + x.travado : !x.preco ? 'Sem preço' : (api.ficha[moeda.campo] || 0) < x.preco ? 'Falta ' + moeda.nome.toLowerCase() : '';
+      if (lado === 'A') motivo = x.esgotado ? 'Esgotado · volta em ' + x.voltaEm + (x.voltaEm === 1 ? ' dia' : ' dias') : x.travado ? '🔒 ' + x.travado : !x.preco ? 'Sem preço' : (api.ficha[moeda.campo] || 0) < x.preco ? 'Falta ' + moeda.nome.toLowerCase() : '';
       else motivo = !x.aceita ? (x.tipo || x.tag ? 'Ele não compra ' + (x.tipo || x.tag) : 'Item sem tipo — defina na Wiki') + ' (compra: ' + (api.compra || []).join(', ') + ')' : !x.preco ? 'Sem preço' : api.ouroLoja() - totalCesta() < x.preco ? 'Ele não tem ' + moeda.nl + ' para tudo isso' : '';
       const agir = () => {
         if (!podeAcao) return;
         if (lado === 'V') { cesta.add(x.it.id); desenhar(); return; }
         const ok = api.comprar(x.ent);
-        if (ok !== false) { somMoeda(); fala('Negócio fechado!', 2200); }
+        if (ok !== false) { somMoeda(); fala(api.falaCompra ? api.falaCompra(x.ent) : 'Negócio fechado!', 3200); }
         desenhar();
       };
       return h(
@@ -137,7 +137,9 @@
             rar ? h('span', { class: 'merc-rar' }, rar.nome) : null,
             x.peso > 0 ? h('span', { class: 'peso-chip' }, 'Peso ' + B.fmtPeso(x.peso)) : null,
             x.equipado ? h('span', { class: 'peso-chip' }, 'Equipado') : null,
-            x.gasto ? h('span', { class: 'peso-chip' }, 'Gasto') : null)),
+            x.gasto ? h('span', { class: 'peso-chip' }, 'Gasto') : null,
+            x.restam != null ? h('span', { class: 'peso-chip' + (x.restam <= 2 ? ' ult' : '') }, x.esgotado ? 'Esgotado' : x.restam === 1 ? 'Último!' : 'Restam ' + x.restam) : null,
+            ...(x.selos || []).map((sl) => h('span', { class: 'merc-selo' }, sl)))),
         h('div', { class: 'merc-base' },
           h('span', { class: 'merc-preco' + (x.preco ? '' : ' sem') }, x.preco ? '🪙 ' + x.preco + (x.tabela && x.tabela !== x.preco && lado === 'A' ? ' (tabela ' + x.tabela + ')' : '') : '—'),
           h('button', { type: 'button', class: 'btn pequeno' + (podeAcao ? ' primario' : ''), disabled: !podeAcao, title: motivo, onClick: agir }, lado === 'A' ? 'Comprar' : 'Vender')),
@@ -239,7 +241,7 @@
       const lista = [];
       if (api.podeComprar) lista.push(botao('🛒 Comprar', () => irModo(modo === 'comprar' ? 'inicio' : 'comprar'), modo === 'comprar' ? 'ativa' : ''));
       if (api.podeVender) lista.push(botao('💰 Vender', () => irModo('vender')));
-      for (const o of api.opcoes || []) lista.push(botao(o.txt, () => (o.fala ? (irModo('inicio'), fala(o.fala)) : sair(o.fn))));
+      for (const o of api.opcoes || []) lista.push(botao(typeof o.txt === 'function' ? o.txt() : o.txt, () => (o.acao ? (fala(o.acao(), 6500), desenharMenu(), desenhar()) : o.fala ? (irModo('inicio'), fala(o.fala)) : sair(o.fn))));
       opsIn.replaceChildren(...lista);
       lista.forEach((b, i) => b.style.setProperty('--i', i));
       if (modo === 'vender') fim.replaceChildren(botao('‹ Voltar', () => irModo('inicio'), 'loja-voltar'));

@@ -1276,6 +1276,8 @@
         return [
           h('div', { class: 'we-linha-par' }, campo('Tipo do aviso', h('select', { class: 'sel', onChange: (ev) => (d.tipoAviso = ev.target.value) }, TIPOS.map(([v, n]) => h('option', { value: v, selected: (d.tipoAviso || 'local') === v }, n))))),
           h('div', { class: 'we-linha-par' }, campo('Aparece a partir do dia', num('diaDe', 'sempre')), campo('Até o dia', num('diaAte', 'sempre'))),
+          campo('Desconto nas lojas (só Promoção)', h('input', { type: 'number', min: 0, max: 90, step: 1, class: 'we-peso', placeholder: '0', value: d.desconto || '', onInput: (ev) => { const n = Math.round(Number(ev.target.value)); n > 0 ? (d.desconto = Math.min(90, n)) : delete d.desconto; } })),
+          campo('Só nestas lojas (vazio = todas da cidade)', (() => { const cx = h('div', { class: 'pe-chips' }); const dl = () => cx.replaceChildren(...(d.locais || []).map((id) => h('span', { class: 'tag-chip pe-chip' }, (achaEntrada(id) || {}).nome || '(removido)', h('button', { type: 'button', class: 'pe-x', 'aria-label': 'Tirar', onClick: () => ((d.locais = d.locais.filter((x) => x !== id)), dl()) }, '✕'))), h('button', { type: 'button', class: 'btn pequeno', onClick: async () => { const it = await escolher({ titulo: 'Loja da promoção', secao: 'viagens', tiposLocal: ['ponto'] }); if (it) { d.locais = [...new Set([...(d.locais || []), it.id])]; dl(); } } }, '+ Loja')); dl(); return cx; })()),
           h('p', { class: 'dica' }, 'Festivais e promoções futuros aparecem como "em breve" na semana antes de começar. Depois do último dia, o aviso some.'),
           campo('Onde aparece', h('div', {}, chips, h('p', { class: 'dica' }, 'Sem nenhuma cidade na lista, o aviso aparece em todas as cidades (use para notícias do mundo).'))),
           campo('Missão oferecida (opcional)', seletor(d, 'missaoRef', nomesDe('missoes'), '— nenhuma —')),
@@ -1379,6 +1381,7 @@
           !pessoa && e.localTxt ? h('span', { class: 'tag-chip' }, '📍 ' + e.localTxt) : null,
           doador ? h('span', { class: 'tag-chip' }, 'Pede: ' + doador.nome) : null,
           s.tipo === 'noticias' ? h('span', { class: 'tag-chip' }, ({ promocao: '🏷️ Promoção', festival: '🎉 Festival', local: '📍 Notícia local', mundo: '🌍 Notícia do mundo' })[e.tipoAviso || 'local']) : null,
+          s.tipo === 'noticias' && e.desconto ? h('span', { class: 'tag-chip' }, '−' + e.desconto + '% nas lojas') : null,
           s.tipo === 'noticias' && (e.diaDe || e.diaAte) ? h('span', { class: 'peso-chip' }, 'Dias ' + (e.diaDe || '…') + ' a ' + (e.diaAte || '…')) : null,
           s.tipo === 'noticias' ? h('span', { class: 'tag-chip' }, (e.cidades || []).length ? '🏘 ' + e.cidades.map((id) => (achaEntrada(id) || {}).nome || '?').join(', ') : '🏘 Todas as cidades') : null,
           s.tipo === 'eventos' && e.gatilho ? h('span', { class: 'tag-chip' }, '⚡ ' + gatilhoTexto(e.gatilho)) : null,
@@ -2343,10 +2346,11 @@
       const desenharVenda = () => {
         e.venda = e.venda || [];
         venda.replaceChildren(
-          h('strong', {}, 'Venda ', h('small', { class: 'dica' }, '(itens do Registro de Equipamentos; o preço vem de cada item)')),
+          h('strong', {}, 'Venda ', h('small', { class: 'dica' }, '(itens do Registro de Equipamentos; o preço vem de cada item; o número é o estoque, vazio = sem limite)')),
+          h('label', { class: 'we-linha', title: 'De quantos em quantos dias o estoque volta ao máximo' }, 'Reposição do estoque a cada ', h('input', { type: 'number', class: 'cr-num', min: 1, max: 60, step: 1, placeholder: '3', value: e.reposicaoDias || '', onInput: (ev) => { const n = Math.round(Number(ev.target.value)); n >= 1 ? (e.reposicaoDias = n) : delete e.reposicaoDias; o.mudou(); } }), ' dias'),
           ...e.venda.map((v, i) => {
             const it = achaEntrada(v.ref);
-            return h('div', { class: 'ponto-form-topo venda-linha' }, h('span', { class: 'ponto-nome' }, it ? it.nome : 'item removido da Wiki'), h('span', { class: 'ponto-desc' }, it && it.preco ? it.preco + ' ' + (ehGuilda(e) ? 'M.G.' : RPG.moeda().nl) : 'sem preço'), ehGuilda(e) ? patenteSel(e, v) : null, h('button', { type: 'button', class: 'btn-mini perigo', 'aria-label': 'Remover item à venda', onClick: () => (e.venda.splice(i, 1), o.mudou(), desenharVenda()) }, '✕'));
+            return h('div', { class: 'ponto-form-topo venda-linha' }, h('span', { class: 'ponto-nome' }, it ? it.nome : 'item removido da Wiki'), h('span', { class: 'ponto-desc' }, it && it.preco ? it.preco + ' ' + (ehGuilda(e) ? 'M.G.' : RPG.moeda().nl) : 'sem preço'), ehGuilda(e) ? patenteSel(e, v) : null, h('input', { type: 'number', class: 'cr-num', min: 1, step: 1, placeholder: '∞', title: 'Estoque (vazio = sem limite)', 'aria-label': 'Estoque', value: v.estoque || '', onInput: (ev) => { const n = Math.round(Number(ev.target.value)); n >= 1 ? (v.estoque = n) : delete v.estoque; o.mudou(); } }), h('button', { type: 'button', class: 'btn-mini perigo', 'aria-label': 'Remover item à venda', onClick: () => (e.venda.splice(i, 1), o.mudou(), desenharVenda()) }, '✕'));
           }),
           h(
             'button',
@@ -2392,7 +2396,7 @@
         })(),
         venda
         ),
-        h('div', { class: 'we-sec', 'data-sec': 'servicos' }, servicosForm(e), cassinoForm(e), (() => {
+        h('div', { class: 'we-sec', 'data-sec': 'servicos' }, servicosForm(e), casaForm(e), cassinoForm(e), (() => {
           const t = h('textarea', { class: 'we-desc-in', rows: 4, placeholder: 'Um rumor por linha. Ex.:\nDizem que há luzes estranhas na mina abandonada.\nO ferreiro anda devendo dinheiro a gente perigosa.', 'aria-label': 'Rumores da pousada', onInput: (ev) => { const l = ev.target.value.split('\n').map((x) => x.trim()).filter(Boolean); l.length ? (e.rumores = l) : delete e.rumores; autosize(ev.target); o.mudou(); } });
           t.value = (e.rumores || []).join('\n');
           requestAnimationFrame(() => autosize(t));
@@ -2429,6 +2433,15 @@
       ['🏨 Serviço completo', { nome: 'Serviço completo', tipo: 'pacote', preco: 15, horas: 8, descanso: 'longo', comida: 5, agua: 4, descricao: 'Quarto individual, jantar e café da manhã.' }],
     ];
     // 1.116 — cassino: fichas, preços e prêmios exclusivos
+    function casaForm(e) {
+      const num = (k, rot, ph) => h('label', { class: 'we-linha' }, rot + ' ', h('input', { type: 'number', class: 'cr-num', min: 0, step: 1, value: e[k] != null ? e[k] : '', placeholder: ph, onInput: (ev) => { const n = parseFloat(ev.target.value); (Number.isNaN(n) || n <= 0) ? delete e[k] : (e[k] = Math.round(n)); o.mudou(); } }));
+      return h('div', { class: 'we-cassino' },
+        h('strong', {}, '🏠 Residência'),
+        h('label', { class: 'chk' }, h('input', { type: 'checkbox', checked: !!e.casaGrupo, onChange: (ev) => { ev.target.checked ? (e.casaGrupo = true) : delete e.casaGrupo; o.mudou(); } }), ' Já é a casa do grupo (cama, baú e visitas)'),
+        num('casaPreco', 'À venda por (ouro, vazio = não vende):', '0'),
+        num('fechadura', 'Dificuldade da fechadura (4 a 16, vazio = 9):', '9'),
+        num('tesouro', 'Ouro escondido para quem arrombar:', '0'));
+    }
     function cassinoForm(e) {
       const raiz = h('div', { class: 'we-cassino' });
       const desenhar = () => {
@@ -2439,6 +2452,7 @@
           h('label', { class: 'chk' }, h('input', { type: 'checkbox', checked: !!e.cassino, onChange: (ev) => { ev.target.checked ? (e.cassino = true) : delete e.cassino; o.mudou(); desenhar(); } }), ' Este local é um cassino (caça-níqueis, compra e troca de fichas)'),
           ...(e.cassino ? [
             num('fichaCompra', 'Ouro cobrado por ficha ao comprar:'), num('fichaResgate', 'Ouro pago por ficha ao trocar de volta:'),
+            ...[['fiadoMax', 'Limite do fiado em fichas (0 desliga; vazio = 100):', 0, 100], ['vipApostado', 'Sala VIP: fichas já apostadas para entrar (0 = livre):', 0, 0], ['torneioEntrada', 'Torneio de Dados: inscrição em fichas (0 = sem torneio):', 0, 0]].map(([k, rot, min, pad]) => h('label', { class: 'we-linha' }, rot + ' ', h('input', { type: 'number', class: 'cr-num', min, step: 1, value: e[k] != null ? e[k] : (k === 'fiadoMax' ? '' : 0), placeholder: String(pad), onInput: (ev) => { const n = parseFloat(ev.target.value); (ev.target.value === '' || Number.isNaN(n) || (n <= 0 && k !== 'fiadoMax')) ? delete e[k] : (e[k] = Math.max(0, Math.round(n))); o.mudou(); } }))),
             h('p', { class: 'dica' }, 'Sala VIP (figuras importantes da cidade, com diálogos e missões):'),
             ...(e.vip || []).map((id, i) => { const it = achaEntrada(id); return h('div', { class: 'ponto-form-topo venda-linha' }, h('span', { class: 'ponto-nome' }, it ? it.nome : 'personagem removido da Wiki'), h('button', { type: 'button', class: 'btn-mini perigo', 'aria-label': 'Tirar da Sala VIP', onClick: () => { e.vip.splice(i, 1); if (!e.vip.length) delete e.vip; o.mudou(); desenhar(); } }, '✕')); }),
             h('button', { type: 'button', class: 'btn pequeno', onClick: async () => { const it = await escolher({ titulo: 'Figura da Sala VIP', tipoSecao: 'personagens' }); if (!it) return; e.vip = e.vip || []; if (e.vip.includes(it.id)) return RPG.toast('Já está na Sala VIP.'); e.vip.push(it.id); o.mudou(); desenhar(); } }, '+ Figura VIP'),

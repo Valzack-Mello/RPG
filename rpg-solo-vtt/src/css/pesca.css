@@ -6,3 +6,4 @@
 .pesca-msg { margin: 8px 0 0; min-height: 1.5em; }
 .pesca-album { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 4px; padding-left: 18px; }
 .pesca-album[hidden] { display: none; }
+.pesca-escolha { display: flex; justify-content: center; gap: 10px; margin-top: 8px; }

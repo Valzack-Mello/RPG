@@ -20,6 +20,7 @@
       fechado = true;
       document.removeEventListener('keydown', tecla, true);
       raiz.classList.remove('on');
+      if (api.som && RPG.mapaSom) RPG.mapaSom.parar();
       setTimeout(() => raiz.remove(), 220);
       if (depois) depois();
     };
@@ -38,6 +39,15 @@
       api.clima ? h('div', { class: 'cid-clima' }) : null,
       api.periodo === 'noite' && !api.clima ? h('div', { class: 'cid-vagalumes' }, h('i'), h('i'), h('i'), h('i'), h('i'), h('i')) : null);
 
+    // 1.123 — som ambiente da cidade (WebAudio, sem arquivos). A escolha fica guardada neste computador.
+    const somLigado = () => { try { return localStorage.getItem('rpg.somCidade') === '1'; } catch (e) { return false; } };
+    const aplicaSom = () => {
+      if (!api.som || !RPG.mapaSom) return;
+      const per = ({ manha: 'dia', tarde: 'dia' })[api.som.periodo] || api.som.periodo || 'dia';
+      RPG.mapaSom.definir(somLigado() ? { ligado: true, vol: 50, terreno: 'cidade', clima: api.som.clima, periodo: per } : { ligado: false });
+    };
+    const btnSom = api.som && RPG.mapaSom ? h('button', { type: 'button', class: 'btn cid-fechar cid-som', 'aria-pressed': String(somLigado()), title: 'Som ambiente da cidade', onClick: () => { try { localStorage.setItem('rpg.somCidade', somLigado() ? '0' : '1'); } catch (e) {} btnSom.setAttribute('aria-pressed', String(somLigado())); btnSom.textContent = somLigado() ? '🔊 Som ligado' : '🔈 Som desligado'; aplicaSom(); } }, somLigado() ? '🔊 Som ligado' : '🔈 Som desligado') : null;
+
     // ---------- topo: caminho, título e etiquetas ----------
     const topo = h('header', { class: 'cid-topo' },
       api.trilha.length
@@ -45,6 +55,7 @@
         : null,
       h('h1', { class: 'cid-titulo' }, api.nome || 'Local'),
       h('div', { class: 'cid-chips' }, ...api.chips.map((c) => h('span', { class: 'bn-chip' }, c)), api.zona ? h('span', { class: 'bn-chip' }, h('i', { class: 'bn-ponto', style: api.zona.cor ? 'background:' + api.zona.cor : '' }), api.zona.nome) : null),
+      btnSom,
       h('button', { type: 'button', class: 'btn cid-fechar', onClick: () => sair(api.voltar) }, api.voltar ? '‹ Voltar (Esc)' : '✕ Fechar (Esc)'));
 
     // ---------- painel lateral ----------
@@ -98,6 +109,7 @@
 
     raiz.append(fundo, h('div', { class: 'cid-veu' }), topo, lateral, h('div', { class: 'cid-palco' }, gente, abasEl, fila));
     document.body.append(raiz);
+    aplicaSom();
     requestAnimationFrame(() => raiz.classList.add('on'));
     return () => sair();
   }

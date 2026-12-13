@@ -10,10 +10,12 @@
   const els = {};
   let timer = null;
   let pendente = false;
+  let versaoDados = 0; // sobe a cada mudança
 
   // ---------- salvar ----------
   function mudou() {
     pendente = true;
+    versaoDados++;
     els.status.textContent = 'Salvando…';
     els.status.dataset.s = 'salvando';
     clearTimeout(timer);
@@ -23,7 +25,9 @@
   async function salvar() {
     if (bloqueado) return;
     try {
+      const gravando = versaoDados;
       await RPG.store.salvar(camp);
+      if (gravando !== versaoDados) return; // mudou durante a gravação: continua pendente
       pendente = false;
       els.status.textContent = 'Salvo';
       els.status.dataset.s = 'ok';

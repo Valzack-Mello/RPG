@@ -1,5 +1,54 @@
 # RPG Solo VTT — versão 1.63.0
 
+## Novidades da versão 1.125.0
+
+- **Backups:** 10 recentes + 1 por dia nos últimos 14 dias; cópia igual à anterior não é repetida.
+- **Salvamento:** edição feita durante uma gravação não se perde ao fechar; arquivo temporário próprio ao fechar; falha vai para o registro de erros.
+- **Imagens fora do JSON** (`armazem.js`): no disco ficam em `Documentos/RPG Solo/imagens`. Na memória continuam `data:`. Qualquer leitura nova de arquivo de campanha deve usar `lerDados()`. Cópia do formato antigo em `antes-das-imagens/`.
+
+## Novidades da versão 1.124.0
+
+- **Pescaria em 1ª pessoa** (`src/js/pesca.js`, `src/css/pesca.css`). Abre pelo botão Pescar do Grupo: arremesso segurando o clique, sombras por profundidade, cesta (guardar ou libertar), álbum em `camp.pesca` e pesca por diversão.
+- Artes opcionais de peixes em `src/img/peixes/`.
+- Alterados: `index.html`, `acampamento.js` (também corrige a detecção de água) e `modelo.js`. **Preservar.**
+- **Modo de teste:** `Iniciar-Teste.bat` usa `Documentos/RPG Solo Teste` (cópia das campanhas na primeira vez).
+
+## Novidades da versão 1.123.0
+
+- **Atmosfera (parte 5 do pacote de melhorias).**
+- **Som ambiente da cidade:** botão "Som ligado/desligado" no canto da tela da cidade. Burburinho de gente, vento, pássaros de dia, grilos à noite e chuva ou trovão conforme o clima. Tudo sintetizado na hora, sem arquivos. A escolha fica guardada neste computador e o som para ao sair da cidade.
+- **Rumores:** botão "Ouvir rumores" na cidade. Sorteia boatos escritos nos locais (campo "Rumores", aba Serviços) e boatos vindos dos feitos do grupo e de eventos que estão chegando. Mostra onde foi ouvido e permite ouvir outro.
+- **Atividade dos NPCs:** o painel "Hoje em…" mostra quem está na cidade agora e onde, segundo a Agenda (quem dorme não aparece). Cada card de local mostra quantas pessoas estão lá.
+- **Ícones padronizados:** os emojis das novidades recentes (cassino, fichas, cadeado, troféu, medalha, jornal, som e outros) agora viram ícones de linha, como o resto do programa.
+
+## Novidades da versão 1.122.0
+
+- **Residências (parte 4 do pacote de melhorias).** No editor de um local, na aba "Serviços e cassino", há o bloco novo "🏠 Residência".
+- **Casa do grupo:** marque "Já é a casa do grupo" ou defina "À venda por" (o grupo compra com ouro na janela do local). Quando é do grupo, aparecem: **Dormir em casa** (8h, descanso longo para todos), **Baú da casa** (guardar e pegar itens e ouro) e **Convidar alguém**.
+- **Visitas:** só amigos e aliados aceitam (aliado sempre vem; amigo com 2d6 de 5 ou mais). Uma visita por pessoa por dia, com +1 de afeto e conversa na hora.
+- **Arrombar:** ao bater na porta de uma casa que não é do grupo, aparece "Arrombar". Rola 2d6 contra a fechadura (padrão 9, ajustável de 4 a 16). Quem está em casa acordado te flagra (−3 de afeto); quem dorme pode acordar com o barulho (−2). Dá para esconder ouro na casa ("Ouro escondido"), que só se pega uma vez.
+- Dormir em casa recupera descanso, mas não dá comida nem água: o grupo precisa dos próprios mantimentos.
+
+## Novidades da versão 1.121.0
+
+- **Cassino (parte 3 do pacote de melhorias).**
+- **Roleta europeia (0 a 36):** aposte em vários lugares de uma vez (número, cor, par/ímpar, metades, dúzias). Retorno honesto de 97,3%, e a tabela de chances fica na janela.
+- **Dados (2d6):** baixo, sete, alto ou dobrada. As chances e o retorno de cada aposta ficam à mostra.
+- **Torneio de Dados:** 8 jogadores, 3 rodadas, um por dia. Os rivais saem do Salão. Chance de 1 em 8, retorno de 90%. Ligue no editor do local, em "Torneio de Dados: inscrição em fichas".
+- **Sala VIP com condição:** no editor, "fichas já apostadas para entrar". Enquanto não chegar lá, a porta fica trancada com uma barra de progresso.
+- **Fiado e dívida:** no Caixa, pegue fichas fiado até o limite do local (padrão 100). Juros de 10% ao dia. Se a dívida passar do limite, os jogos ficam bloqueados até você pagar (com fichas ou ouro).
+- **Vício:** sobe a cada jogada e cai 8 por dia. Aparece no topo do cassino (Animado, Empolgado demais, Viciado) e, ao chegar em "Viciado", o Diário registra.
+
+## Novidades da versão 1.120.0
+
+- **Comércio (parte 2 do pacote de melhorias).**
+- **Estoque limitado:** na Wiki, cada item à venda tem o campo "Estoque" (vazio = sem limite). Quando acaba, aparece "Esgotado · volta em N dias". O local tem o campo "Reposição a cada N dias" (padrão 3).
+- **Item do dia:** em lojas com 3 ou mais itens, um item por dia fica 15% mais barato.
+- **Promoção do Quadro vale de verdade:** o aviso do tipo Promoção ganhou "Desconto nas lojas (%)" e "Só nestas lojas". O preço cai e a loja mostra o selo.
+- **Preço:** relação com o dono × mundo × promoção × regateio × item do dia. O card mostra o preço final e o da tabela.
+- **Regatear:** botão na loja, uma tentativa por dia. Rola 2d6 + bônus da relação (Amigo +2, Aliado +3, Rival −2) contra 8. Sucesso dá 5% a 15% de desconto no dia. Falha feia (4 ou menos) tira 1 de afeto do dono.
+- **Falas do dono:** primeira visita, promoção ativa, loja quase fechando, "último item" e "levando metade da loja".
+
 ## Novidades da versão 1.119.0
 
 - **Cidade viva (parte 1 do pacote de melhorias).**
