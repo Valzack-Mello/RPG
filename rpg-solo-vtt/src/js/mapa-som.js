@@ -57,6 +57,7 @@
     camada('vento', 'lowpass', 420, 0.7, 0.13, 220);
     camada('chuva', 'highpass', 1800, 0.5, 0, 0);
     camada('agua', 'bandpass', 650, 0.9, 0.35, 180);
+    camada('murmurio', 'bandpass', 360, 0.7, 0.4, 90); // 1.123 — burburinho de gente (cidade)
     // grilos: tom agudo ligado e desligado depressa
     const og = ac.createOscillator();
     og.frequency.value = 4300;
@@ -155,12 +156,13 @@
     ruinas: { vento: 0.4 },
     radioativa: { vento: 0.2, geiger: 0.7 },
     esgoto: { agua: 0.6 },
+    cidade: { vento: 0.12, murmurio: 0.7, passaros: 0.5, grilos: 0.5 },
   };
   function calcular(e) {
     const t = TERRENO[e.terreno] || TERRENO.planicie;
     const noite = e.periodo === 'noite';
     const dia = e.periodo === 'dia' || e.periodo === 'amanhecer';
-    const a = { vento: t.vento || 0, chuva: 0, agua: t.agua || 0, grilos: noite ? t.grilos || 0 : 0, passaros: dia ? t.passaros || 0 : 0, fogo: e.fogueira ? 0.8 : 0, geiger: t.geiger || 0, trovao: 0 };
+    const a = { vento: t.vento || 0, chuva: 0, agua: t.agua || 0, murmurio: (t.murmurio || 0) * (noite ? 0.5 : 1), grilos: noite ? t.grilos || 0 : 0, passaros: dia ? t.passaros || 0 : 0, fogo: e.fogueira ? 0.8 : 0, geiger: t.geiger || 0, trovao: 0 };
     if (e.clima === 'chuva') a.chuva = 0.7;
     if (e.clima === 'acida') a.chuva = 0.6;
     if (e.clima === 'tempestade') (a.chuva = 1), (a.trovao = 1), (a.vento += 0.3);
@@ -183,7 +185,7 @@
     if (ac.state === 'suspended') ac.resume().catch(() => {});
     const t = ac.currentTime;
     mestre.gain.setTargetAtTime((vol / 100) * 0.5, t, 0.4);
-    for (const [nome, c] of Object.entries(cam)) c.gain.gain.setTargetAtTime((alvo[nome] || 0) * (nome === 'chuva' ? 0.35 : nome === 'vento' ? 0.5 : nome === 'agua' ? 0.4 : 0.05), t, 0.8);
+    for (const [nome, c] of Object.entries(cam)) c.gain.gain.setTargetAtTime((alvo[nome] || 0) * (nome === 'chuva' ? 0.35 : nome === 'vento' ? 0.5 : nome === 'agua' ? 0.4 : nome === 'murmurio' ? 0.18 : 0.05), t, 0.8);
     agendar();
   }
   const parar = () => definir({ ligado: false });

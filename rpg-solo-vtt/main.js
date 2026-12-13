@@ -2,12 +2,16 @@
 const { app, BrowserWindow, ipcMain, dialog, shell } = require('electron');
 const path = require('path');
 const fs = require('fs');
+const armazem = require('./armazem');
 
 // Evita os avisos "Unable to move the cache / Acesso negado" no Windows:
 // 1) só uma janela do programa por vez (a segunda apenas traz a primeira para a frente);
 // 2) sem o cache de GPU em disco (ele não faz falta e é o que costuma travar).
 app.commandLine.appendSwitch('disable-gpu-shader-disk-cache');
 app.commandLine.appendSwitch('disk-cache-size', '1');
+// Modo de teste (Iniciar-Teste.bat): usa dados separados e pode rodar junto do jogo normal
+const TESTE = process.argv.includes('--teste');
+if (TESTE) app.setPath('userData', app.getPath('userData') + ' Teste');
 if (!app.requestSingleInstanceLock()) {
   app.quit();
 } else {
@@ -21,7 +25,12 @@ if (!app.requestSingleInstanceLock()) {
 }
 
 // Seus dados ficam numa pasta visivel: Documentos/RPG Solo
-const PASTA = path.join(app.getPath('documents'), 'RPG Solo');
+const PASTA_REAL = path.join(app.getPath('documents'), 'RPG Solo');
+const PASTA = TESTE ? PASTA_REAL + ' Teste' : PASTA_REAL;
+// na primeira vez, o teste começa com uma CÓPIA das campanhas (o original nunca é alterado)
+if (TESTE && !fs.existsSync(PASTA) && fs.existsSync(PASTA_REAL)) {
+  try { fs.cpSync(PASTA_REAL, PASTA, { recursive: true }); } catch (e) { console.error(e); }
+}
 const ARQUIVO = path.join(PASTA, 'campanha.json');
 const BACKUP = path.join(PASTA, 'campanha.backup.json');
 // várias campanhas: a primeira ('principal') continua em campanha.json; as outras ficam em campanhas/<id>.json
@@ -58,14 +67,28 @@ function garantirPasta() {
 const comoTexto = (dados) => (typeof dados === 'string' ? dados : JSON.stringify(dados));
 const geracao = {}; // sobe a cada gravação síncrona (ao fechar), para uma gravação assíncrona atrasada não sobrescrever a mais nova
 
+// Antes da primeira gravação sem imagens embutidas, guarda uma cópia do arquivo antigo
+const preservados = new Set();
+function preservar(id) {
+  if (preservados.has(id)) return;
+  const copia = path.join(PASTA, 'antes-das-imagens', id + '.json');
+  if (!fs.existsSync(copia) && fs.existsSync(arq(id)) && fs.readFileSync(arq(id), 'utf8').includes('"data:image/')) {
+    fs.mkdirSync(path.dirname(copia), { recursive: true });
+    fs.copyFileSync(arq(id), copia);
+  }
+  preservados.add(id);
+}
+const paraDisco = (id, dados) => (preservar(id), armazem.separar(comoTexto(dados), PASTA));
+const lerDados = (arquivo) => JSON.parse(armazem.juntar(fs.readFileSync(arquivo, 'utf8'), PASTA));
+
 // gravação síncrona: usada ao fechar a janela
 function gravar(id, dados) {
   if (!idOk(id)) throw new Error('id inválido');
   garantirPasta();
   fs.mkdirSync(path.dirname(arq(id)), { recursive: true });
   geracao[id] = (geracao[id] || 0) + 1;
-  const tmp = arq(id) + '.tmp';
-  fs.writeFileSync(tmp, comoTexto(dados), 'utf8');
+  const tmp = arq(id) + '.tmp-sync'; // nome próprio: não colide com a gravação normal em andamento
+  fs.writeFileSync(tmp, paraDisco(id, dados), 'utf8');
   fs.renameSync(tmp, arq(id)); // troca atomica: nunca deixa arquivo pela metade
   fazerBackup(id, false);
 }
@@ -78,7 +101,7 @@ function gravarAsync(id, dados) {
   const tarefa = filaGravar.then(async () => {
     await fs.promises.mkdir(path.dirname(arq(id)), { recursive: true });
     const tmp = arq(id) + '.tmp';
-    await fs.promises.writeFile(tmp, comoTexto(dados), 'utf8');
+    await fs.promises.writeFile(tmp, paraDisco(id, dados), 'utf8');
     if ((geracao[id] || 0) !== minha) { await fs.promises.unlink(tmp).catch(() => {}); return; } // já houve uma gravação mais nova
     await fs.promises.rename(tmp, arq(id));
     fazerBackup(id, false);
@@ -87,8 +110,7 @@ function gravarAsync(id, dados) {
   return tarefa;
 }
 
-// ---------- backups datados (ultimos 10 de cada campanha) ----------
-const MAX_BKP = 10;
+// ---------- backups datados (10 recentes + 1 por dia nos últimos 14 dias) ----------
 const INTERVALO_BKP = 10 * 60 * 1000; // no maximo 1 copia a cada 10 min
 const ultimoBkp = {};
 
@@ -117,9 +139,12 @@ function fazerBackup(id, forcar) {
     if (!fs.existsSync(arq(id))) return;
     if (!forcar && Date.now() - (ultimoBkp[id] || 0) < INTERVALO_BKP) return;
     fs.mkdirSync(pastaBkp(id), { recursive: true });
+    const ultimo = listarBackups(id)[0];
+    // nada mudou desde a última cópia: não gasta uma vaga do histórico
+    if (ultimo && fs.readFileSync(path.join(pastaBkp(id), ultimo.nome)).equals(fs.readFileSync(arq(id)))) return;
     fs.copyFileSync(arq(id), path.join(pastaBkp(id), `campanha_${carimbo()}.json`));
     ultimoBkp[id] = Date.now();
-    for (const b of listarBackups(id).slice(MAX_BKP)) fs.unlinkSync(path.join(pastaBkp(id), b.nome));
+    for (const n of armazem.sobrando(listarBackups(id).map((b) => b.nome))) fs.unlinkSync(path.join(pastaBkp(id), n));
   } catch (e) {
     console.error('Falha no backup:', e);
   }
@@ -139,7 +164,7 @@ function criarJanela() {
     minWidth: 1000,
     minHeight: 640,
     backgroundColor: '#14161b',
-    title: 'RPG Solo VTT',
+    title: 'Nivillan',
     autoHideMenuBar: true, // tecla Alt mostra o menu (View > Toggle Developer Tools = F12)
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
@@ -164,7 +189,7 @@ app.whenReady().then(() => {
     try {
       if (!idOk(id)) return null;
       if (!fs.existsSync(arq(id))) return null;
-      const dados = JSON.parse(fs.readFileSync(arq(id), 'utf8'));
+      const dados = lerDados(arq(id));
       if (id === 'principal') fs.copyFileSync(ARQUIVO, BACKUP); // copia de seguranca a cada abertura
       fazerBackup(id, true);
       return dados;
@@ -185,6 +210,7 @@ app.whenReady().then(() => {
       gravar(id, dados);
       e.returnValue = true;
     } catch (err) {
+      registrar('falha ao salvar ao fechar', err);
       e.returnValue = false;
     }
   });
@@ -252,7 +278,7 @@ app.whenReady().then(() => {
     });
     if (r.canceled || !r.filePaths[0]) return null;
     try {
-      return JSON.parse(fs.readFileSync(r.filePaths[0], 'utf8'));
+      return lerDados(r.filePaths[0]);
     } catch (err) {
       return { __erro: 'Arquivo inválido' };
     }
@@ -262,13 +288,39 @@ app.whenReady().then(() => {
   ipcMain.handle('ler-backup', (_e, id, nome) => {
     try {
       if (!idOk(id) || !/^campanha_[\w-]+\.json$/.test(nome)) return null;
-      return JSON.parse(fs.readFileSync(path.join(pastaBkp(id), nome), 'utf8'));
+      return lerDados(path.join(pastaBkp(id), nome));
     } catch (e) {
       return null;
     }
   });
 
-  ipcMain.handle('versao', () => app.getVersion());
+  ipcMain.handle('versao', () => app.getVersion() + (TESTE ? ' · TESTE' : ''));
+  // catálogo da fauna: conteúdo do jogo, dentro do projeto
+  const FAUNA = path.join(__dirname, 'src', 'conteudo', 'fauna.json');
+  ipcMain.handle('tem-arte-menu', () => fs.existsSync(path.join(__dirname, 'src', 'img', 'menu.webp')));
+  ipcMain.handle('fauna-ler', () => {
+    if (!fs.existsSync(FAUNA)) return null;
+    try { return JSON.parse(fs.readFileSync(FAUNA, 'utf8')); } catch (e) { registrar('fauna ilegível', e); return { __erro: true }; }
+  });
+  ipcMain.handle('fauna-salvar', (_e, texto) => {
+    try {
+      fs.mkdirSync(path.dirname(FAUNA), { recursive: true });
+      fs.writeFileSync(FAUNA + '.tmp', texto, 'utf8');
+      fs.renameSync(FAUNA + '.tmp', FAUNA);
+      return true;
+    } catch (e) { registrar('falha ao salvar a fauna', e); return false; }
+  });
+  ipcMain.handle('fauna-arte', (_e, id, url) => {
+    try {
+      const b64 = /^data:image\/webp;base64,(.+)$/.exec(url);
+      if (!idOk(id) || !b64) return false;
+      const dir = path.join(__dirname, 'src', 'img', 'fauna');
+      fs.mkdirSync(dir, { recursive: true });
+      fs.writeFileSync(path.join(dir, id + '.webp'), Buffer.from(b64[1], 'base64'));
+      return true;
+    } catch (e) { registrar('falha ao salvar arte', e); return false; }
+  });
+
   ipcMain.handle('abrir-pasta', () => {
     garantirPasta();
     return shell.openPath(PASTA);

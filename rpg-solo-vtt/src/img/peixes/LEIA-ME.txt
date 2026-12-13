@@ -1,0 +1,4 @@
+Arte própria dos peixes (opcional).
+Formato: WebP com fundo transparente, peixe de lado olhando para a DIREITA, cerca de 512 x 320 px.
+Nomes: lambari.webp, traira.webp, dourado.webp, carpa.webp, bagre.webp, robalo.webp, sardinha.webp, enguia-lume.webp
+Sem o arquivo, o jogo desenha o peixe.

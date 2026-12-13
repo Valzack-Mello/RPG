@@ -5271,3 +5271,56 @@ svg[data-tok="1"] .grupo-mini .grupo-tk { display: inline; }
 .cid-hoje-l { display: flex; gap: 8px; align-items: flex-start; margin: 5px 0; font-size: 13px; }
 .cid-hoje-i { flex: none; width: 20px; text-align: center; }
 .cid-cadeado { position: absolute; z-index: 2; top: 8px; right: 8px; font-size: 18px; padding: 3px 6px; border-radius: 8px; background: rgba(0, 0, 0, .6); }
+
+/* 1.120 — comércio: selos de preço e estoque */
+.merc-selo { font-size: 11px; padding: 1px 7px; border-radius: 10px; background: rgba(201, 162, 75, .28); border: 1px solid rgba(201, 162, 75, .55); white-space: nowrap; }
+.peso-chip.ult { background: rgba(217, 83, 79, .3); }
+
+/* 1.121 — cassino: roleta, dados, dívida, vício, sala VIP trancada */
+.rl-roda { margin: 6px auto; width: 84px; height: 84px; border-radius: 50%; display: grid; place-items: center; font-size: 34px; font-weight: 700; border: 4px solid rgba(201, 162, 75, .7); color: #fff; }
+.rl-verm { background: #a82424; } .rl-preto { background: #1c1c1c; } .rl-zero { background: #1f7a3a; }
+.rl-mesa { display: flex; flex-direction: column; gap: 3px; margin: 6px 0; overflow-x: auto; }
+.rl-linha { display: flex; gap: 3px; }
+.rl-n { position: relative; flex: 1 0 34px; min-height: 34px; border: 1px solid rgba(255, 255, 255, .25); border-radius: 5px; color: #fff; cursor: pointer; font-weight: 600; }
+.rl-zeroB { width: 100%; margin-top: 4px; }
+.rl-chip { position: absolute; right: -3px; top: -6px; background: #c9a24b; color: #111; font-size: 10px; font-style: normal; font-weight: 700; padding: 0 4px; border-radius: 8px; }
+.rl-ext { display: flex; flex-wrap: wrap; gap: 5px; margin: 6px 0; } .rl-e { position: relative; }
+.rl-hist { display: flex; gap: 3px; justify-content: center; flex-wrap: wrap; margin: 4px 0; }
+.rl-h { min-width: 22px; text-align: center; border-radius: 4px; color: #fff; font-size: 12px; padding: 1px 4px; }
+.dd-dados { justify-content: center; } .dd-face { font-size: 64px; }
+.dd-opcoes { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 8px 0; }
+.dd-opcoes .btn { display: flex; flex-direction: column; align-items: center; }
+.cas-aviso { color: #e0786f; font-weight: 600; }
+.cas-divida { border-color: #e0786f; } .cas-vicio { border-color: #d9a441; }
+.cas-trancada { text-align: center; padding: 20px; }
+.cas-prog { height: 10px; border-radius: 6px; background: rgba(255, 255, 255, .15); overflow: hidden; max-width: 340px; margin: 8px auto; }
+.cas-prog i { display: block; height: 100%; background: #c9a24b; }
+
+/* 1.122 — casa do grupo */
+.casa-bau { display: flex; flex-direction: column; gap: 6px; }
+.casa-linha { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 3px 0; border-bottom: 1px solid rgba(255, 255, 255, .08); }
+
+/* 1.123 — atmosfera */
+.cid-som { right: 150px; }
+.cid-som[aria-pressed="true"] { border-color: var(--destaque, #c9a45c); }
+
+/* 1.124 — poker */
+.pk { display: flex; flex-direction: column; gap: 8px; }
+.pk-npcs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.pk-assento { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 6px; border-radius: 8px; border: 1px solid rgba(255, 255, 255, .15); background: rgba(0, 0, 0, .25); }
+.pk-assento.fold { opacity: .45; } .pk-assento.agindo { border-color: #c9a24b; box-shadow: 0 0 8px rgba(201, 162, 75, .6); }
+.pk-cartas { display: flex; gap: 4px; justify-content: center; }
+.pk-carta { min-width: 34px; height: 46px; display: inline-grid; place-items: center; border-radius: 5px; background: #f4efe3; color: #111; font-weight: 700; font-size: 15px; border: 1px solid #0006; }
+.pk-carta.verm { color: #b3202a; } .pk-carta.verso { background: repeating-linear-gradient(45deg, #5a1e1e, #5a1e1e 4px, #3d1414 4px, #3d1414 8px); color: #c9a24b; }
+.pk-carta.vazia { background: rgba(255, 255, 255, .06); border: 1px dashed rgba(255, 255, 255, .25); }
+.pk-mesa { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 10px; border-radius: 12px; background: radial-gradient(ellipse, #1d5a36, #12391f); }
+.pk-acoes { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; min-height: 36px; }
+.pk-log { font-size: 12px; opacity: .8; max-height: 90px; overflow: auto; }
+.pk-ultima { min-height: 1em; opacity: .85; }
+
+/* 1.126 — sinuca */
+.sn-canvas { width: 100%; max-width: 720px; height: auto; border-radius: 14px; display: block; margin: 6px auto; cursor: crosshair; touch-action: none; }
+.sn-status { font-size: 13px; display: flex; flex-direction: column; gap: 3px; }
+.sn-barra { display: flex; align-items: center; gap: 10px; justify-content: center; }
+.sn-forca { flex: 1; max-width: 260px; }
+.sinuca-modal { width: min(780px, 96vw); }

@@ -468,7 +468,7 @@
       ...(['incomum', 'rara', 'epica', 'lendaria'].includes(e.raridade) ? { raridade: e.raridade } : {}),
       ...(e.efeitoSempre ? { efeitoSempre: true } : {}),
       ...(e.zona ? { zona: true } : {}),
-      ...(e.cassino === true ? { cassino: true, ...(Number(e.fichaCompra) > 0 ? { fichaCompra: Number(e.fichaCompra) } : {}), ...(Number(e.fichaResgate) > 0 ? { fichaResgate: Number(e.fichaResgate) } : {}), ...(Array.isArray(e.vip) && e.vip.length ? { vip: [...new Set(e.vip.map(String))] } : {}), ...(Array.isArray(e.premios) && e.premios.length ? { premios: e.premios.map((x) => ({ id: x.id || uid(), ref: String(x.ref || ''), fichas: Math.max(1, Math.round(Number(x.fichas) || 1)) })) } : {}) } : {}),
+      ...(e.cassino === true ? { cassino: true, ...(Number(e.fichaCompra) > 0 ? { fichaCompra: Number(e.fichaCompra) } : {}), ...(Number(e.fichaResgate) > 0 ? { fichaResgate: Number(e.fichaResgate) } : {}), ...(Array.isArray(e.vip) && e.vip.length ? { vip: [...new Set(e.vip.map(String))] } : {}), ...(Number(e.pokerBlind) >= 2 ? { pokerBlind: Math.min(1000, Math.round(Number(e.pokerBlind))) } : {}), ...(e.casaGrupo === true ? { casaGrupo: true } : {}), ...(Number(e.casaPreco) > 0 ? { casaPreco: Math.round(Number(e.casaPreco)) } : {}), ...(Number(e.tesouro) > 0 ? { tesouro: Math.round(Number(e.tesouro)) } : {}), ...(Number(e.fechadura) >= 4 && Number(e.fechadura) <= 16 && Number(e.fechadura) !== 9 ? { fechadura: Math.round(Number(e.fechadura)) } : {}), ...(e.fiadoMax != null && e.fiadoMax !== '' && Number(e.fiadoMax) >= 0 ? { fiadoMax: Math.min(99999, Math.round(Number(e.fiadoMax))) } : {}), ...(Number(e.vipApostado) > 0 ? { vipApostado: Math.round(Number(e.vipApostado)) } : {}), ...(Number(e.torneioEntrada) > 0 ? { torneioEntrada: Math.round(Number(e.torneioEntrada)) } : {}), ...(Array.isArray(e.premios) && e.premios.length ? { premios: e.premios.map((x) => ({ id: x.id || uid(), ref: String(x.ref || ''), fichas: Math.max(1, Math.round(Number(x.fichas) || 1)) })) } : {}) } : {}),
       ...(Array.isArray(e.cidades) && e.cidades.length ? { cidades: [...new Set(e.cidades.map(String))] } : {}),
       ...(Number(e.diaDe) > 0 ? { diaDe: Math.round(Number(e.diaDe)) } : {}),
       ...(Number(e.diaAte) > 0 ? { diaAte: Math.round(Number(e.diaAte)) } : {}),
@@ -501,7 +501,10 @@
       ...(Number(e.missaoRecompensa) > 0 ? { missaoRecompensa: Math.round(Number(e.missaoRecompensa)) } : {}),
       ...(e.ouro != null && e.ouro !== '' && !Number.isNaN(Number(e.ouro)) ? { ouro: Math.max(0, Math.round(Number(e.ouro))) } : {}),
       ...['genero', 'aniversario', 'personalidade', 'segredo', 'proprietario', 'horario', 'dialogoMissao', 'dialogoSobre', 'missaoTitulo', 'missaoRef', 'proprietarioRef', 'bairroRef', 'localRef', 'profissao', 'idade', 'doador', 'localTxt', 'tipoAviso'].reduce((o, k) => (typeof e[k] === 'string' && e[k].trim() ? { ...o, [k]: e[k] } : o), {}),
-      ...(Array.isArray(e.venda) && e.venda.length ? { venda: e.venda.map((v) => ({ id: v.id || uid(), ref: String(v.ref || ''), ...(v.patente ? { patente: String(v.patente) } : {}) })) } : {}),
+      ...(Array.isArray(e.venda) && e.venda.length ? { venda: e.venda.map((v) => ({ id: v.id || uid(), ref: String(v.ref || ''), ...(v.patente ? { patente: String(v.patente) } : {}), ...(Number(v.estoque) >= 1 ? { estoque: Math.min(999, Math.round(Number(v.estoque))) } : {}) })) } : {}),
+      ...(Number(e.reposicaoDias) >= 1 ? { reposicaoDias: Math.min(60, Math.round(Number(e.reposicaoDias))) } : {}),
+      ...(Number(e.desconto) > 0 ? { desconto: Math.min(90, Math.round(Number(e.desconto))) } : {}),
+      ...(Array.isArray(e.locais) && e.locais.length ? { locais: [...new Set(e.locais.map(String))] } : {}),
       ...(Array.isArray(e.patentes) && e.patentes.length ? { patentes: e.patentes.map((p) => ({ id: p.id || uid(), nome: String(p.nome || 'Patente').slice(0, 40), mg: Math.max(0, Math.round(Number(p.mg) || 0)) })).sort((a, b) => a.mg - b.mg) } : {}),
       ...(Array.isArray(e.quadro) && e.quadro.length ? { quadro: e.quadro.map((q) => ({ id: q.id || uid(), ref: String(q.ref || ''), ...(q.patente ? { patente: String(q.patente) } : {}) })) } : {}),
       ...(Array.isArray(e.compra) && e.compra.length ? { compra: e.compra.map(String) } : {}),
@@ -1565,6 +1568,31 @@
   function migrarWiki32(w) {
     for (const s of w.secoes) if (s.id === 'viagens') for (const c of s.categorias) if (c.tipoLocal === 'interno' || (!c.tipoLocal && ['interno', 'internos'].includes(norm(c.nome || '')))) c.tipoLocal = 'ponto';
   }
+  // 1.122 — casas do grupo: { [pontoId]: { comprada, bau: [{ arma, it }], ouro, convites: { [npcId]: dia }, saque } }
+  function normalizarCasas(x) {
+    const r = {};
+    if (!x || typeof x !== 'object') return r;
+    for (const [id, c] of Object.entries(x).slice(0, 200)) {
+      if (!c || typeof c !== 'object') continue;
+      const convites = {};
+      for (const [k, v] of Object.entries(c.convites || {}).slice(0, 200)) convites[k] = Math.max(0, Math.round(Number(v) || 0));
+      r[id] = { comprada: c.comprada === true, saque: c.saque === true, ouro: Math.max(0, Math.round(Number(c.ouro) || 0)), convites, bau: (Array.isArray(c.bau) ? c.bau : []).slice(0, 300).filter((x) => x && x.it && typeof x.it === 'object' && typeof x.it.nome === 'string').map((x) => ({ arma: x.arma === true, it: JSON.parse(JSON.stringify(x.it)) })) };
+    }
+    return r;
+  }
+  // 1.120 — estoque, regateio e visitas por comércio: { [pontoId]: { est: { [vendaId]: { n, dia } }, reg: { dia, pct, tent }, vis } }
+  function normalizarComercio(x) {
+    const r = {};
+    if (!x || typeof x !== 'object') return r;
+    const int = (v, mx) => Math.max(0, Math.min(mx, Math.round(Number(v) || 0)));
+    for (const [id, c] of Object.entries(x).slice(0, 400)) {
+      if (!c || typeof c !== 'object') continue;
+      const est = {};
+      for (const [vid, s] of Object.entries(c.est || {}).slice(0, 200)) if (s && typeof s === 'object') est[vid] = { n: int(s.n, 999), dia: int(s.dia, 100000) };
+      r[id] = { est, reg: c.reg && typeof c.reg === 'object' ? { dia: int(c.reg.dia, 100000), pct: int(c.reg.pct, 50), tent: !!c.reg.tent } : { dia: 0, pct: 0, tent: false }, vis: int(c.vis, 100000) };
+    }
+    return r;
+  }
   // 1.112 — seção Notícias (quadro de avisos das cidades)
   function migrarWiki33(w) {
     if (w.secoes.some((x) => x.tipo === 'noticias')) return;
@@ -1948,7 +1976,7 @@
       migrarSangro(wiki, grupo);
       wiki.sangOk = true;
     }
-    const res = { versao: VERSAO, nome: String(c.nome || 'Minha campanha'), ativo, grupo, wiki, ev: normalizarEv(c.ev), oraculo: normalizarOraculo(c.oraculo), transporte: RPG.transporte ? RPG.transporte.normalizar(c.transporte) : { lista: [] }, perseguicao: RPG.perseguicao ? RPG.perseguicao.normalizar(c.perseguicao) : null, oficios: RPG.oficios ? RPG.oficios.normalizar(c.oficios) : { iniciou: false, mat: [], receitas: [] }, masmorra: RPG.masmorra ? RPG.masmorra.normalizar(c.masmorra) : null, arteBib: RPG.mapaIlus ? RPG.mapaIlus.normalizarBib(c.arteBib) : [], moral: normalizarMoral(c.moral), fogo: normalizarFogo(c.fogo), anotacoes: normalizarAnotacoes(c.anotacoes), agenda: normalizarAgenda(c.agenda), cassino: { fichas: Math.max(0, Math.floor(Number(c.cassino && c.cassino.fichas) || 0)), ganho: Math.max(0, Math.round(Number(c.cassino && c.cassino.ganho) || 0)), perdido: Math.max(0, Math.round(Number(c.cassino && c.cassino.perdido) || 0)) }, avisosLidos: c.avisosLidos && typeof c.avisosLidos === 'object' ? Object.keys(c.avisosLidos).slice(-400).reduce((o, k) => ({ ...o, [k]: 1 }), {}) : {}, condicoes: normalizarCondicoesProprias(c.condicoes), guias: c.guias && typeof c.guias === 'object' ? { ...c.guias } : {}, batalha: normalizarBatalha(c.batalha), mapa: normalizarMapa(c.mapa), pilhaMapa: (Array.isArray(c.pilhaMapa) ? c.pilhaMapa : []).slice(0, 3).filter((x) => x && /^\d+,\d+$/.test(String(x.chave || ''))).map((x) => ({ chave: String(x.chave), nome: String(x.nome || '').slice(0, 60), mapa: normalizarMapa(x.mapa, 1) })), relogio: RPG.relogio.normalizar(c.relogio), missoes: normalizarMissoes(c.missoes), diario: normalizarDiario(c.diario), dados: normalizarDados(c.dados), eventosFeitos: c.eventosFeitos && typeof c.eventosFeitos === 'object' ? { ...c.eventosFeitos } : {}, config: normalizarConfig(c.config), jogo: normalizarJogo(c.jogo) };
+    const res = { versao: VERSAO, nome: String(c.nome || 'Minha campanha'), ativo, grupo, wiki, ev: normalizarEv(c.ev), oraculo: normalizarOraculo(c.oraculo), transporte: RPG.transporte ? RPG.transporte.normalizar(c.transporte) : { lista: [] }, perseguicao: RPG.perseguicao ? RPG.perseguicao.normalizar(c.perseguicao) : null, oficios: RPG.oficios ? RPG.oficios.normalizar(c.oficios) : { iniciou: false, mat: [], receitas: [] }, masmorra: RPG.masmorra ? RPG.masmorra.normalizar(c.masmorra) : null, arteBib: RPG.mapaIlus ? RPG.mapaIlus.normalizarBib(c.arteBib) : [], moral: normalizarMoral(c.moral), fogo: normalizarFogo(c.fogo), anotacoes: normalizarAnotacoes(c.anotacoes), pesca: RPG.pesca ? RPG.pesca.normalizar(c.pesca) : c.pesca, agenda: normalizarAgenda(c.agenda), comercio: normalizarComercio(c.comercio), casas: normalizarCasas(c.casas), cassino: { fichas: Math.max(0, Math.floor(Number(c.cassino && c.cassino.fichas) || 0)), ganho: Math.max(0, Math.round(Number(c.cassino && c.cassino.ganho) || 0)), perdido: Math.max(0, Math.round(Number(c.cassino && c.cassino.perdido) || 0)), divida: { n: Math.max(0, Math.round(Number(c.cassino && c.cassino.divida && c.cassino.divida.n) || 0)), dia: Math.max(1, Math.round(Number(c.cassino && c.cassino.divida && c.cassino.divida.dia) || 1)) }, vicio: { n: Math.max(0, Math.min(100, Math.round(Number(c.cassino && c.cassino.vicio && c.cassino.vicio.n) || 0))), dia: Math.max(1, Math.round(Number(c.cassino && c.cassino.vicio && c.cassino.vicio.dia) || 1)) }, torneioDia: Math.max(0, Math.round(Number(c.cassino && c.cassino.torneioDia) || 0)) }, avisosLidos: c.avisosLidos && typeof c.avisosLidos === 'object' ? Object.keys(c.avisosLidos).slice(-400).reduce((o, k) => ({ ...o, [k]: 1 }), {}) : {}, condicoes: normalizarCondicoesProprias(c.condicoes), guias: c.guias && typeof c.guias === 'object' ? { ...c.guias } : {}, batalha: normalizarBatalha(c.batalha), mapa: normalizarMapa(c.mapa), pilhaMapa: (Array.isArray(c.pilhaMapa) ? c.pilhaMapa : []).slice(0, 3).filter((x) => x && /^\d+,\d+$/.test(String(x.chave || ''))).map((x) => ({ chave: String(x.chave), nome: String(x.nome || '').slice(0, 60), mapa: normalizarMapa(x.mapa, 1) })), relogio: RPG.relogio.normalizar(c.relogio), missoes: normalizarMissoes(c.missoes), diario: normalizarDiario(c.diario), dados: normalizarDados(c.dados), eventosFeitos: c.eventosFeitos && typeof c.eventosFeitos === 'object' ? { ...c.eventosFeitos } : {}, config: normalizarConfig(c.config), jogo: normalizarJogo(c.jogo) };
     if (v < 15) migrar14(res);
     if (v < 16) migrar15(res);
     if (v < 17) migrar16(res);

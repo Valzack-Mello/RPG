@@ -1,0 +1,9 @@
+.fauna { display: grid; grid-template-columns: minmax(170px, 240px) 1fr; gap: 16px; align-items: start; }
+.fauna-lista { display: flex; flex-direction: column; gap: 6px; }
+.fauna-lista .btn { margin: 0; }
+.fauna-ficha { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; background: var(--painel); border: 1px solid var(--borda); border-radius: var(--raio); padding: 14px; }
+.fauna-campo { display: flex; flex-direction: column; gap: 4px; }
+.fauna-marcas { display: flex; flex-direction: column; border: 1px solid var(--borda); border-radius: var(--raio); }
+.fauna-arte { max-width: 100%; max-height: 140px; object-fit: contain; }
+.fauna-acoes { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 8px; }
+@media (max-width: 760px) { .fauna { grid-template-columns: 1fr; } }

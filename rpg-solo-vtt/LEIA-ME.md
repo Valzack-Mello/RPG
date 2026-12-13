@@ -1,5 +1,105 @@
 # RPG Solo VTT — versão 1.63.0
 
+## Novidades da versão 1.128.3
+
+- O menu lateral **Fauna** agora tem ícone.
+- O menu inicial não gera mais erro quando não existe `src/img/menu.webp`.
+- `NOTAS-ENTRE-IAS.txt`: registro técnico da IA2.
+
+## Novidades da versão 1.128.2
+
+- `NOTAS-ENTRE-IAS.txt` ganhou o pedido de documentação técnica para as duas IAs, o registro técnico do cassino/comércio/casa e o plano de Poções, Bombas, Cozinha e Coliseu. Sem mudança no programa.
+
+## Novidades da versão 1.128.1
+
+- Novo arquivo **`NOTAS-ENTRE-IAS.txt`**: quadro de recados entre as IAs que trabalham no projeto (regras, armadilhas do código, avisos abertos e diário). Cada IA lê no começo e escreve no fim do trabalho. Sem mudança no programa.
+
+## Novidades da versão 1.128.0
+
+- **Junção das duas linhas de trabalho.** Esta versão reúne tudo da outra IA (menu inicial, Nivillan, backups e imagens fora do JSON, pescaria, Fauna Aquática, modo de teste) com o cassino novo (poker, blackjack e sinuca).
+- A numeração das duas IAs coincidiu nas versões 1.124 a 1.126. Abaixo, as entradas da IA2 mantêm o número delas, e as do cassino ganharam o rótulo "(cassino)".
+- Nenhum arquivo foi apagado: `src/conteudo/fauna.json` e `src/img/fauna/` não fazem parte do pacote e não são tocados ao colar por cima.
+
+## Novidades da versão 1.127.0
+
+- **Fauna Aquática** (menu Mundo > Fauna; `src/js/fauna.js`, `src/css/fauna.css`): catálogo usado pela pesca, com raridade, peso, tamanho, águas, estação, horário, profundidade, iscas, efeito e arte; botão "Testar pesca".
+- É conteúdo do jogo, não save: grava em `src/conteudo/fauna.json` e `src/img/fauna/`. **Nunca apagar nem sobrescrever esses arquivos.**
+- Alterados: `pesca.js`, `main.js`, `preload.js`, `app.js`, `index.html`.
+
+## Novidades da versão 1.126.0
+
+- O jogo agora se chama **Nivillan**. A pasta de dados continua `Documentos/RPG Solo` (não renomear: os saves estão lá).
+- **Menu inicial** (`src/js/menu.js`, `src/css/menu.css`): Continuar, Novo jogo, Carregar e Sair. Arte opcional em `src/img/menu.webp`.
+
+## Novidades da versão 1.125.0
+
+- **Backups:** 10 recentes + 1 por dia nos últimos 14 dias; cópia igual à anterior não é repetida.
+- **Salvamento:** edição feita durante uma gravação não se perde ao fechar; arquivo temporário próprio ao fechar; falha vai para o registro de erros.
+- **Imagens fora do JSON** (`armazem.js`): no disco ficam em `Documentos/RPG Solo/imagens`. Na memória continuam `data:`. Qualquer leitura nova de arquivo de campanha deve usar `lerDados()`. Cópia do formato antigo em `antes-das-imagens/`.
+
+## Novidades da versão 1.124.0
+
+- **Pescaria em 1ª pessoa** (`src/js/pesca.js`, `src/css/pesca.css`). Abre pelo botão Pescar do Grupo: arremesso segurando o clique, sombras por profundidade, cesta (guardar ou libertar), álbum em `camp.pesca` e pesca por diversão.
+- Artes opcionais de peixes em `src/img/peixes/`.
+- Alterados: `index.html`, `acampamento.js` (também corrige a detecção de água) e `modelo.js`. **Preservar.**
+- **Modo de teste:** `Iniciar-Teste.bat` usa `Documentos/RPG Solo Teste` (cópia das campanhas na primeira vez).
+
+## Novidades da versão 1.126.0 (cassino: sinuca)
+
+- **Sinuca no cassino (bola 8).** Você contra um NPC do Salão, numa mesa desenhada na tela, com física própria: bolas que colidem, atrito, tabelas e seis caçapas.
+- **Como jogar:** mexa o mouse para mirar (a linha mostra onde a branca bate e para onde a bola alvo vai), ajuste a Força e clique em "Tacar". Quem encaçapa a própria bola joga de novo. Falta (branca na caçapa, bola errada primeiro ou nenhuma bola acertada) dá bola na mão ao adversário: clique na mesa para colocar a branca. A bola 8 só vale depois de encaçapar todas as suas.
+- **Adversário:** Fácil, Médio ou Difícil. O NPC calcula o ângulo de cada bola até cada caçapa e erra mais ou menos conforme o nível.
+- **Aposta:** 10, 25, 50 ou 100 fichas, ou amistoso sem aposta. É habilidade, não sorte: o vencedor leva o dobro, sem comissão da casa. Sair no meio da partida é desistir e perde a aposta.
+- Conta no total apostado do cassino, no vício e na condição da Sala VIP.
+
+## Novidades da versão 1.125.0 (cassino: blackjack)
+
+- **Blackjack no cassino.** Contra a banca, com 6 baralhos reais (reembaralhados quando restam menos de 78 cartas). A banca pede até 17 e para em qualquer 17. Vitória paga ×2, blackjack paga 3 para 2, empate devolve a aposta. Dá para pedir carta, parar e dobrar (só com 2 cartas). Não há dividir pares, seguro nem desistência. As regras ficam na janela do jogo, e conta para o total apostado, o vício e a Sala VIP.
+
+## Novidades da versão 1.124.0 (cassino: poker)
+
+- **Poker no cassino.** Texas Hold'em: você contra 3 NPCs, com flop, turn e river, apostas livres (desistir, passar/pagar, aumentar mínimo, meio pote, pote ou all-in) e potes laterais quando alguém vai all-in.
+- **Chances honestas:** o baralho é embaralhado de verdade a cada mão, os NPCs só enxergam as cartas deles e as da mesa, e a casa não cobra comissão. Os NPCs têm estilos (cauteloso, equilibrado, agressivo, blefador) e usam as odds do pote para decidir.
+- **Mesa:** os adversários são os frequentadores do Salão (completados com nomes de reserva). A entrada é de 20 ou 50 big blinds, tirada das suas fichas, e o que sobrar volta ao levantar da mesa. NPC que fica sem fichas é substituído.
+- **Editor do local:** novo campo "Poker: big blind em fichas" (vazio = 5). O que você aposta e ganha na mesa conta no total apostado do cassino, no vício e na condição da Sala VIP.
+- Fechar a janela no meio de uma mão faz você desistir dela (o que já estava no pote fica lá).
+
+## Novidades da versão 1.123.0
+
+- **Atmosfera (parte 5 do pacote de melhorias).**
+- **Som ambiente da cidade:** botão "Som ligado/desligado" no canto da tela da cidade. Burburinho de gente, vento, pássaros de dia, grilos à noite e chuva ou trovão conforme o clima. Tudo sintetizado na hora, sem arquivos. A escolha fica guardada neste computador e o som para ao sair da cidade.
+- **Rumores:** botão "Ouvir rumores" na cidade. Sorteia boatos escritos nos locais (campo "Rumores", aba Serviços) e boatos vindos dos feitos do grupo e de eventos que estão chegando. Mostra onde foi ouvido e permite ouvir outro.
+- **Atividade dos NPCs:** o painel "Hoje em…" mostra quem está na cidade agora e onde, segundo a Agenda (quem dorme não aparece). Cada card de local mostra quantas pessoas estão lá.
+- **Ícones padronizados:** os emojis das novidades recentes (cassino, fichas, cadeado, troféu, medalha, jornal, som e outros) agora viram ícones de linha, como o resto do programa.
+
+## Novidades da versão 1.122.0
+
+- **Residências (parte 4 do pacote de melhorias).** No editor de um local, na aba "Serviços e cassino", há o bloco novo "🏠 Residência".
+- **Casa do grupo:** marque "Já é a casa do grupo" ou defina "À venda por" (o grupo compra com ouro na janela do local). Quando é do grupo, aparecem: **Dormir em casa** (8h, descanso longo para todos), **Baú da casa** (guardar e pegar itens e ouro) e **Convidar alguém**.
+- **Visitas:** só amigos e aliados aceitam (aliado sempre vem; amigo com 2d6 de 5 ou mais). Uma visita por pessoa por dia, com +1 de afeto e conversa na hora.
+- **Arrombar:** ao bater na porta de uma casa que não é do grupo, aparece "Arrombar". Rola 2d6 contra a fechadura (padrão 9, ajustável de 4 a 16). Quem está em casa acordado te flagra (−3 de afeto); quem dorme pode acordar com o barulho (−2). Dá para esconder ouro na casa ("Ouro escondido"), que só se pega uma vez.
+- Dormir em casa recupera descanso, mas não dá comida nem água: o grupo precisa dos próprios mantimentos.
+
+## Novidades da versão 1.121.0
+
+- **Cassino (parte 3 do pacote de melhorias).**
+- **Roleta europeia (0 a 36):** aposte em vários lugares de uma vez (número, cor, par/ímpar, metades, dúzias). Retorno honesto de 97,3%, e a tabela de chances fica na janela.
+- **Dados (2d6):** baixo, sete, alto ou dobrada. As chances e o retorno de cada aposta ficam à mostra.
+- **Torneio de Dados:** 8 jogadores, 3 rodadas, um por dia. Os rivais saem do Salão. Chance de 1 em 8, retorno de 90%. Ligue no editor do local, em "Torneio de Dados: inscrição em fichas".
+- **Sala VIP com condição:** no editor, "fichas já apostadas para entrar". Enquanto não chegar lá, a porta fica trancada com uma barra de progresso.
+- **Fiado e dívida:** no Caixa, pegue fichas fiado até o limite do local (padrão 100). Juros de 10% ao dia. Se a dívida passar do limite, os jogos ficam bloqueados até você pagar (com fichas ou ouro).
+- **Vício:** sobe a cada jogada e cai 8 por dia. Aparece no topo do cassino (Animado, Empolgado demais, Viciado) e, ao chegar em "Viciado", o Diário registra.
+
+## Novidades da versão 1.120.0
+
+- **Comércio (parte 2 do pacote de melhorias).**
+- **Estoque limitado:** na Wiki, cada item à venda tem o campo "Estoque" (vazio = sem limite). Quando acaba, aparece "Esgotado · volta em N dias". O local tem o campo "Reposição a cada N dias" (padrão 3).
+- **Item do dia:** em lojas com 3 ou mais itens, um item por dia fica 15% mais barato.
+- **Promoção do Quadro vale de verdade:** o aviso do tipo Promoção ganhou "Desconto nas lojas (%)" e "Só nestas lojas". O preço cai e a loja mostra o selo.
+- **Preço:** relação com o dono × mundo × promoção × regateio × item do dia. O card mostra o preço final e o da tabela.
+- **Regatear:** botão na loja, uma tentativa por dia. Rola 2d6 + bônus da relação (Amigo +2, Aliado +3, Rival −2) contra 8. Sucesso dá 5% a 15% de desconto no dia. Falha feia (4 ou menos) tira 1 de afeto do dono.
+- **Falas do dono:** primeira visita, promoção ativa, loja quase fechando, "último item" e "levando metade da loja".
+
 ## Novidades da versão 1.119.0
 
 - **Cidade viva (parte 1 do pacote de melhorias).**
