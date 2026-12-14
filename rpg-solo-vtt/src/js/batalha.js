@@ -1306,6 +1306,7 @@
           logar(`Butim: +${butim} ${RPG.moeda().nl} para ${quem.nome}.`, 'vitoria');
         }
         if (quem) novos.forEach((i) => sortearLoot(i, quem));
+        if (RPG.assalto) RPG.assalto.aoVencer(bt).forEach((t) => logar(t, 'vitoria'));
         if (RPG.medidores) RPG.medidores.gatilho('vitoria', '', camp.grupo);
         RPG.eventos.disparar('batalha_fim', RPG.eventos.ctxBase({ resultado: 'vitoria' }));
       }

@@ -25,7 +25,8 @@
       contas[id] = { saldo: inteiro(c.saldo), dia: Math.max(1, inteiro(c.dia) || 1), divida: inteiro(c.divida), diaDivida: Math.max(0, inteiro(c.diaDivida)) };
     }
     const cheques = (Array.isArray(x.cheques) ? x.cheques : []).slice(-100).filter((c) => c && c.id && inteiro(c.valor) > 0).map((c) => ({ id: String(c.id).slice(0, 12), valor: inteiro(c.valor), emissor: String(c.emissor || ''), emissorNome: String(c.emissorNome || '').slice(0, 40), tipo: c.tipo === 'carta' ? 'carta' : 'portador', destino: String(c.destino || ''), destinoNome: String(c.destinoNome || '').slice(0, 40), dia: Math.max(1, inteiro(c.dia) || 1), validade: Math.max(1, inteiro(c.validade) || 1), via: inteiro(c.via) }));
-    return { contas, cheques, extrato: (Array.isArray(x.extrato) ? x.extrato : []).slice(-40).filter((e) => e && e.txt).map((e) => ({ dia: Math.max(1, inteiro(e.dia) || 1), txt: String(e.txt).slice(0, 140) })) };
+    const as = RPG.assalto ? RPG.assalto.normalizar(x) : {};
+    return { contas, cheques, ...as, extrato: (Array.isArray(x.extrato) ? x.extrato : []).slice(-40).filter((e) => e && e.txt).map((e) => ({ dia: Math.max(1, inteiro(e.dia) || 1), txt: String(e.txt).slice(0, 140) })) };
   }
   function db() {
     const c = camp();
@@ -42,7 +43,8 @@
   const emRisco = (f) => inteiro(f.ouro);
   const extrato = (f, txt) => { const B = db(); B.extrato.push({ dia: hoje(), txt: `${f.nome}: ${txt}` }); if (B.extrato.length > 40) B.extrato.splice(0, B.extrato.length - 40); };
   const juros = (p) => lim(p && p.bancoJuros != null && p.bancoJuros !== '' ? Number(p.bancoJuros) : JUROS_PADRAO, 0, 50);
-  const limite = (p) => (p && p.bancoEmprestimo != null && p.bancoEmprestimo !== '' ? inteiro(p.bancoEmprestimo) : EMPRESTIMO_PADRAO);
+  const limite0 = (p) => (p && p.bancoEmprestimo != null && p.bancoEmprestimo !== '' ? inteiro(p.bancoEmprestimo) : EMPRESTIMO_PADRAO);
+  const limite = (p) => Math.floor(limite0(p) * (p && db().amigo && db().amigo[p.id] ? 1.5 : 1));
 
   // paga os juros do saldo, soma os da dívida e cobra a dívida vencida; devolve as linhas do que aconteceu
   function acertar(f, ponto) {
@@ -68,6 +70,8 @@
   }
 
   function abrir(ponto, volta) {
+    const bloq = RPG.assalto && RPG.assalto.bloqueado(ponto);
+    if (bloq) { RPG.toast(bloq); return volta && volta(); }
     const D = RPG.diario;
     const salvar = () => { if (RPG.aoMudarRelogio) RPG.aoMudarRelogio(); };
     const aviso = [];

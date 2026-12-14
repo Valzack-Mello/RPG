@@ -197,6 +197,13 @@ DECISÕES DO GLEDSON PARA A PRÓXIMA ETAPA (Poções, Bombas, Cozinha, Coliseu)
 
 DIÁRIO (mais novo primeiro)
 
+[14/12/2026] IA1 — 1.136.0
+- Assalto ao banco: novo src/js/assalto.js (carrega antes de banco.js). Disparo: batedor.checar() desvia para RPG.assalto.checar quando o ponto é banco.
+  Dados em camp.banco: assalto{bancoId,bancoNome,ids,recompensa}, procurado{ate,cidadeId,cidadeNome}, fechado{bancoId:dia}, amigo{bancoId:true}, chk.
+  Campos do banco na Wiki: assaltantes (id de criatura), assaltantesQtd, assaltoRecompensa. batalha.js chama RPG.assalto.aoVencer(bt) na vitória.
+  banco.abrir é bloqueado por assalto.bloqueado(); limite do empréstimo ×1,5 se amigo. Guardas: assalto.guardas() encadeado no seguir() do batedor.
+- Testado em Playwright: chance por segurança, ficar quieto, enfrentar (batalha abre), vitória/fuga, aderir, bloqueio, multa dos guardas, normalização.
+
 [14/12/2026] IA1 — 1.135.0
 - Cheque e carta (banco.js). camp.banco.cheques=[{id,valor,emissor,emissorNome,tipo:'portador'|'carta',destino,destinoNome,dia,validade,via}].
   O papel é um item do inventário com tag 'Cheque' e campo 'Código' = id; só vale se o registro existir. API: emitir, descontar,

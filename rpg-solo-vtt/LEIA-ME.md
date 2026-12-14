@@ -1,5 +1,11 @@
 # RPG Solo VTT — versão 1.63.0
 
+## Novidades da versão 1.136.0
+
+- **Assalto ao banco (evento raro).** Ao entrar num banco, há chance por dia conforme a **Segurança** da cidade (1 a 5): 6 / 3 / 1,5 / 0,5 / 0 %. Só acontece se o banco tiver **Assaltantes** definidos na Wiki (criatura, quantidade e recompensa).
+- Três escolhas: **Enfrentar** (batalha; vencendo sem ninguém fugir, o banco paga a recompensa e o banqueiro vira amigo: empréstimo +50%), **Ficar quieto** (banco fecha 2 dias) ou **Aderir** (o grupo divide 1,5× a recompensa, mas fica **Procurado** 7 dias: banco bloqueado e guardas da cidade cobram multa de 20% do bolso, salvo 2d6 ≥ 8).
+- O dinheiro dos clientes nunca é levado (o banco tem seguro).
+
 ## Novidades da versão 1.135.0
 
 - **Cheque e carta de crédito.** No banco há o botão **📜 Cheques e cartas de crédito**. O valor sai da conta na hora (não existe cheque sem fundos) e o papel vira um item no inventário, com o campo Código. Vale 30 dias; vencido, o banco desconta 10%.

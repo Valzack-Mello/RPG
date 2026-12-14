@@ -470,7 +470,7 @@
       ...(e.efeitoSempre ? { efeitoSempre: true } : {}),
       ...(e.zona ? { zona: true } : {}),
       ...(e.naoAceitaCheque === true ? { naoAceitaCheque: true } : {}),
-      ...(e.banco === true ? { banco: true, ...(e.bancoJuros != null && e.bancoJuros !== '' && Number(e.bancoJuros) >= 0 ? { bancoJuros: Math.min(50, Number(e.bancoJuros)) } : {}), ...(e.bancoEmprestimo != null && e.bancoEmprestimo !== '' && Number(e.bancoEmprestimo) >= 0 ? { bancoEmprestimo: Math.min(99999, Math.round(Number(e.bancoEmprestimo))) } : {}) } : {}),
+      ...(e.banco === true ? { banco: true, ...(e.bancoJuros != null && e.bancoJuros !== '' && Number(e.bancoJuros) >= 0 ? { bancoJuros: Math.min(50, Number(e.bancoJuros)) } : {}), ...(e.bancoEmprestimo != null && e.bancoEmprestimo !== '' && Number(e.bancoEmprestimo) >= 0 ? { bancoEmprestimo: Math.min(99999, Math.round(Number(e.bancoEmprestimo))) } : {}), ...(typeof e.assaltantes === 'string' && e.assaltantes ? { assaltantes: e.assaltantes } : {}), ...(Number(e.assaltantesQtd) >= 1 ? { assaltantesQtd: Math.min(6, Math.round(Number(e.assaltantesQtd))) } : {}), ...(e.assaltoRecompensa != null && e.assaltoRecompensa !== '' && Number(e.assaltoRecompensa) >= 0 ? { assaltoRecompensa: Math.min(99999, Math.round(Number(e.assaltoRecompensa))) } : {}) } : {}),
       ...(e.cassino === true ? { cassino: true, ...(Number(e.fichaCompra) > 0 ? { fichaCompra: Number(e.fichaCompra) } : {}), ...(Number(e.fichaResgate) > 0 ? { fichaResgate: Number(e.fichaResgate) } : {}), ...(Array.isArray(e.vip) && e.vip.length ? { vip: [...new Set(e.vip.map(String))] } : {}), ...(Number(e.pokerBlind) >= 2 ? { pokerBlind: Math.min(1000, Math.round(Number(e.pokerBlind))) } : {}), ...(e.casaGrupo === true ? { casaGrupo: true } : {}), ...(Number(e.casaPreco) > 0 ? { casaPreco: Math.round(Number(e.casaPreco)) } : {}), ...(Number(e.tesouro) > 0 ? { tesouro: Math.round(Number(e.tesouro)) } : {}), ...(Number(e.fechadura) >= 4 && Number(e.fechadura) <= 16 && Number(e.fechadura) !== 9 ? { fechadura: Math.round(Number(e.fechadura)) } : {}), ...(e.fiadoMax != null && e.fiadoMax !== '' && Number(e.fiadoMax) >= 0 ? { fiadoMax: Math.min(99999, Math.round(Number(e.fiadoMax))) } : {}), ...(Number(e.vipApostado) > 0 ? { vipApostado: Math.round(Number(e.vipApostado)) } : {}), ...(Number(e.torneioEntrada) > 0 ? { torneioEntrada: Math.round(Number(e.torneioEntrada)) } : {}), ...(Array.isArray(e.premios) && e.premios.length ? { premios: e.premios.map((x) => ({ id: x.id || uid(), ref: String(x.ref || ''), fichas: Math.max(1, Math.round(Number(x.fichas) || 1)) })) } : {}) } : {}),
       ...(Array.isArray(e.cidades) && e.cidades.length ? { cidades: [...new Set(e.cidades.map(String))] } : {}),
       ...(Number(e.diaDe) > 0 ? { diaDe: Math.round(Number(e.diaDe)) } : {}),
@@ -1822,7 +1822,7 @@
 "• Com mais de 100 no bolso aparece o aviso \"Alguém te observa\".\n" +
 "• Você rola 2d6 + bônus contra 8. Notou: gritar por guardas, perseguir ou deixar. Não notou: perde 10% do bolso (mínimo 5, máximo 150).\n" +
 "• O batedor de carteira tem 50% de chance de levar também o maior cheque ao portador de quem foi roubado.\n\n" +
-"═══ 6. ASSALTO AO BANCO, EVENTO RARO (PLANEJADO) ═══\n" +
+"═══ 6. ASSALTO AO BANCO, EVENTO RARO (JÁ NO JOGO) ═══\n" +
 "• Chance por dia na cidade: segurança 1 = 6%, 2 = 3%, 3 = 1,5%, 4 = 0,5%, 5 = 0%.\n" +
 "• Os assaltantes são uma criatura ou grupo escolhido na Wiki, no banco.\n" +
 "• Escolhas: ENFRENTAR (Batalha; vencendo, o banco paga recompensa e o banqueiro vira amigo), FICAR QUIETO (banco fecha 2 dias), ADERIR (ganha parte do saque, fica Procurado 7 dias: guardas hostis, banco bloqueado, reputação cai).\n" +
@@ -1835,7 +1835,7 @@
 "• Validade 30 dias; depois o banco desconta com 10% de taxa.\n" +
 "• Missões e NPCs podem pagar em cheque. Lojas de cidade com banco aceitam (dá para desligar por loja).\n\n" +
 "═══ 8. ORDEM DE CONSTRUÇÃO ═══\n" +
-"FEITOS: saque em batalha (1.132), segurança + batedor de carteira (1.134) e cheque + carta de crédito (1.135). FALTA: assalto ao banco. Depois: Poções, Bombas, Coliseu.\n";
+"FEITOS: saque em batalha (1.132), segurança + batedor de carteira (1.134) e cheque + carta de crédito (1.135). e assalto ao banco (1.136). Na Wiki, no banco, escolha a criatura \"Assaltantes\" (sem ela nunca há assalto). Depois: Poções, Bombas, Coliseu.\n";
   function semearGuias(c) {
     removerCritico(c);
     c.guias = c.guias && typeof c.guias === 'object' ? c.guias : {};
@@ -1853,12 +1853,12 @@
       c.guias.efeitos = 5;
     }
     if (!c.guias.banco) {
-      c.guias.banco = 6;
+      c.guias.banco = 7;
       c.anotacoes.push({ id: uid(), titulo: '📘 Guia: Dinheiro, Banco e Riscos', texto: GUIA_BANCO, atualizada: Date.now() });
-    } else if (c.guias.banco < 6) {
+    } else if (c.guias.banco < 7) {
       const n = c.anotacoes.find((a) => a.titulo === '📘 Guia: Dinheiro, Banco e Riscos');
       if (n) (n.texto = GUIA_BANCO), (n.atualizada = Date.now());
-      c.guias.banco = 6;
+      c.guias.banco = 7;
     }
     if (!c.guias.criaturas) {
       c.guias.criaturas = 1;

@@ -39,6 +39,8 @@
   const rolar = () => { const r = RPG.dados.lancar('2d6'); return r ? r.total : 2 + Math.floor(Math.random() * 6) + Math.floor(Math.random() * 6); };
 
   function checar(cidade, ponto, ctx, seguir, trilha) {
+    if (ponto && ponto.banco && RPG.assalto) return RPG.assalto.checar(cidade, ponto, ctx, () => RPG.assalto.guardas(cidade, seguir), trilha);
+    if (RPG.assalto && ponto && !ponto.banco) { const s0 = seguir; seguir = () => RPG.assalto.guardas(cidade, s0); }
     // casas e banco não são lugares de multidão
     if (!ponto || ponto.banco || ponto.casaGrupo || ponto.casaPreco != null || !camp().grupo || !camp().grupo.length) return seguir();
     const B = db(), dia = hoje(), seg = seguranca(cidade, trilha);
