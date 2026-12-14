@@ -214,7 +214,7 @@
         extra: [dicaCasa(ent) || (tipo === 'ponto' && nVenda ? '🛒 ' + nVenda + (nVenda > 1 ? ' itens à venda' : ' item à venda') : tipo === 'lugar' && filhos ? filhos + (filhos > 1 ? ' locais' : ' local') : ''), tipo !== 'lugar' && pessoasAqui(ent).length ? '👥 ' + pessoasAqui(ent).length : ''].filter(Boolean).join(' · '),
         missao: temMissao ? { icone: m ? '📖' : '❗', titulo: m ? 'Missão em andamento' : 'Tem missão disponível' } : null,
         abrir: () => {
-          if (tipo === 'ponto') janelaLocal(ent, ctx, reabrir);
+          if (tipo === 'ponto') (RPG.batedor ? RPG.batedor.checar(vila, ent, ctx, () => janelaLocal(ent, ctx, reabrir), trilha) : janelaLocal(ent, ctx, reabrir));
           else if (tipo === 'interno') janelaInterno(ent, ctx, reabrir);
           else abrirVila(ent, ctx, reabrir, [...trilha, { ent: vila, abrir: reabrir }]);
         },

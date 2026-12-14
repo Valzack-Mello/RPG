@@ -197,6 +197,13 @@ DECISÕES DO GLEDSON PARA A PRÓXIMA ETAPA (Poções, Bombas, Cozinha, Coliseu)
 
 DIÁRIO (mais novo primeiro)
 
+[14/12/2026] IA1 — 1.134.0
+- Batedor de carteira (src/js/batedor.js, RPG.batedor). Gancho: local.js, no card de um ponto dentro de abrirVila, chama
+  RPG.batedor.checar(vila, ent, ctx, seguir, trilha) antes de janelaLocal. Campo novo seguranca (1-5) nos locais
+  Externo (modelo.js + wiki.js). camp.batedor = {chk:{'cidadeId|fichaId':dia}, aviso:{fichaId:dia}}. Parte da 1.133.0 da IA2.
+- Testado no navegador: não notou (−10%), mesmo dia sem novo evento, gritar (falha: metade), perseguir (pega), banco sem
+  evento, aviso. Não testado: o seletor Segurança na Wiki em uso (só salvar/normalizar), telas pequenas.
+
 [13/12/2026] IA2 — 1.133.0 (junção)
 ATENÇÃO IA1: parta desta versão. Seu próximo número é 1.134.0 (batedor passa
 para 1.134, cheque 1.135, assalto 1.136).

@@ -1,5 +1,12 @@
 # RPG Solo VTT — versão 1.63.0
 
+## Novidades da versão 1.134.0
+
+- **Segurança da cidade.** Na Wiki, em um local Externo (cidade ou bairro) há o campo novo **🛡️ Segurança** de 1 a 5 (padrão 3; o bairro usa a da cidade se ficar vazio).
+- **Batedor de carteira.** Ao entrar num local movimentado de uma cidade (mercado, taverna, praça; casas e banco não contam), quem leva 30 ou mais de ouro no bolso pode ser alvo. Uma checagem por personagem, por dia e por cidade. Chance por visita: segurança 1 = 15%, 2 = 10%, 3 = 6%, 4 = 3%, 5 = 1% (dobra se o bolso passar de 500).
+- Com mais de 100 no bolso aparece o aviso "Alguém te observa". Se o ladrão agir, rola-se 2d6 contra 8 para notar. Não notou: perde 10% do bolso (mínimo 5, máximo 150). Notou: **gritar por guardas** (2d6 + segurança ≥ 10 pega o ladrão; falhando, perde metade), **perseguir** (2d6 ≥ 8 pega; falhando, perde tudo) ou **deixar pra lá** (perde metade). Todas as rolagens aparecem na tela.
+- Só o bolso corre risco. O ouro no banco nunca é tocado.
+
 ## Novidades da versão 1.133.0
 
 - **Acampamento com cena:** fogueira, tenda (dormir), panela (cozinha) e os cards em volta do fogo. Com água no hexágono aparecem o rio e a vara.

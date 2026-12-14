@@ -475,6 +475,7 @@
       ...(Number(e.diaDe) > 0 ? { diaDe: Math.round(Number(e.diaDe)) } : {}),
       ...(Number(e.diaAte) > 0 ? { diaAte: Math.round(Number(e.diaAte)) } : {}),
       ...(typeof e.cidade === 'boolean' ? { cidade: e.cidade } : {}),
+      ...(parseInt(e.seguranca, 10) >= 1 && parseInt(e.seguranca, 10) <= 5 ? { seguranca: parseInt(e.seguranca, 10) } : {}),
       ...(typeof e.cidade === 'boolean' ? { cidade: e.cidade } : {}),
       ...(e.arte === 'nenhuma' || ['vila', 'cidade', 'castelo', 'caverna', 'ruina', 'porto', 'templo', 'torre', 'mina', 'acampamento', 'cemiterio', 'fazenda'].includes(e.arte) ? { arte: e.arte } : {}),
       ...(RELACOES.includes(e.relacao) ? { relacao: e.relacao } : {}),
@@ -1812,14 +1813,14 @@
 "• Campo \"% do bolso que leva\": padrão 30%.\n" +
 "• Personagem que cai com um saqueador vivo perde essa parte do PRÓPRIO bolso. O ouro vai para o saqueador.\n" +
 "• Se o grupo derrotar o saqueador, o ouro volta no butim. Se o grupo todo cair ou fugir, o ouro se perde e o Diário anota quem levou (pista de missão).\n\n" +
-"═══ 4. SEGURANÇA DA CIDADE (PLANEJADO) ═══\n" +
-"• Campo de 1 a 5 (padrão 3) no local Externo que é a cidade. Vale para o batedor de carteira e para o assalto ao banco.\n\n" +
-"═══ 5. BATEDOR DE CARTEIRA (PLANEJADO) ═══\n" +
+"═══ 4. SEGURANÇA DA CIDADE (JÁ NO JOGO) ═══\n" +
+"• Wiki › local Externo (cidade ou bairro) › campo \"Segurança\" de 1 a 5 (padrão 3; o bairro herda o da cidade). Vale para o batedor de carteira e para o assalto ao banco.\n\n" +
+"═══ 5. BATEDOR DE CARTEIRA (JÁ NO JOGO) ═══\n" +
 "• Uma checagem por personagem, por dia e por cidade, ao entrar num local movimentado (mercado, taverna, praça). Só se o bolso tiver 30 ou mais.\n" +
 "• Chance por visita (dobra se o bolso passar de 500): segurança 1 = 15%, 2 = 10%, 3 = 6%, 4 = 3%, 5 = 1%.\n" +
 "• Com mais de 100 no bolso aparece o aviso \"Alguém te observa\".\n" +
 "• Você rola 2d6 + bônus contra 8. Notou: gritar por guardas, perseguir ou deixar. Não notou: perde 10% do bolso (mínimo 5, máximo 150).\n" +
-"• Cheque ao portador também pode ser roubado.\n\n" +
+"• Cheque ao portador também poderá ser roubado (quando o cheque existir).\n\n" +
 "═══ 6. ASSALTO AO BANCO, EVENTO RARO (PLANEJADO) ═══\n" +
 "• Chance por dia na cidade: segurança 1 = 6%, 2 = 3%, 3 = 1,5%, 4 = 0,5%, 5 = 0%.\n" +
 "• Os assaltantes são uma criatura ou grupo escolhido na Wiki, no banco.\n" +
@@ -1833,7 +1834,7 @@
 "• Validade 30 dias; depois o banco desconta com 10% de taxa.\n" +
 "• Missões e NPCs podem pagar em cheque. Lojas de cidade com banco aceitam (dá para desligar por loja).\n\n" +
 "═══ 8. ORDEM DE CONSTRUÇÃO ═══\n" +
-"1.132 perder ouro e saque em batalha · 1.133 segurança e batedor de carteira · 1.134 cheque e carta · 1.135 assalto ao banco (a IA2 usou o número 1.131). Depois: Poções, Bombas, Coliseu.\n";
+"FEITOS: saque em batalha (1.132) e segurança + batedor de carteira (1.134). FALTAM: cheque e carta de crédito · assalto ao banco. Depois: Poções, Bombas, Coliseu.\n";
   function semearGuias(c) {
     removerCritico(c);
     c.guias = c.guias && typeof c.guias === 'object' ? c.guias : {};
@@ -1851,12 +1852,12 @@
       c.guias.efeitos = 5;
     }
     if (!c.guias.banco) {
-      c.guias.banco = 4;
+      c.guias.banco = 5;
       c.anotacoes.push({ id: uid(), titulo: '📘 Guia: Dinheiro, Banco e Riscos', texto: GUIA_BANCO, atualizada: Date.now() });
-    } else if (c.guias.banco < 4) {
+    } else if (c.guias.banco < 5) {
       const n = c.anotacoes.find((a) => a.titulo === '📘 Guia: Dinheiro, Banco e Riscos');
       if (n) (n.texto = GUIA_BANCO), (n.atualizada = Date.now());
-      c.guias.banco = 4;
+      c.guias.banco = 5;
     }
     if (!c.guias.criaturas) {
       c.guias.criaturas = 1;
@@ -2024,7 +2025,7 @@
       migrarSangro(wiki, grupo);
       wiki.sangOk = true;
     }
-    const res = { versao: VERSAO, nome: String(c.nome || 'Minha campanha'), ativo, grupo, wiki, ev: normalizarEv(c.ev), oraculo: normalizarOraculo(c.oraculo), transporte: RPG.transporte ? RPG.transporte.normalizar(c.transporte) : { lista: [] }, perseguicao: RPG.perseguicao ? RPG.perseguicao.normalizar(c.perseguicao) : null, oficios: RPG.oficios ? RPG.oficios.normalizar(c.oficios) : { iniciou: false, mat: [], receitas: [] }, cozinha: RPG.cozinha ? RPG.cozinha.normalizar(c.cozinha) : { ingr: [] }, banco: RPG.banco ? RPG.banco.normalizar(c.banco) : { contas: {}, extrato: [] }, masmorra: RPG.masmorra ? RPG.masmorra.normalizar(c.masmorra) : null, arteBib: RPG.mapaIlus ? RPG.mapaIlus.normalizarBib(c.arteBib) : [], moral: normalizarMoral(c.moral), fogo: normalizarFogo(c.fogo), anotacoes: normalizarAnotacoes(c.anotacoes), pesca: RPG.pesca ? RPG.pesca.normalizar(c.pesca) : c.pesca, agenda: normalizarAgenda(c.agenda), comercio: normalizarComercio(c.comercio), casas: normalizarCasas(c.casas), cassino: { fichas: Math.max(0, Math.floor(Number(c.cassino && c.cassino.fichas) || 0)), ganho: Math.max(0, Math.round(Number(c.cassino && c.cassino.ganho) || 0)), perdido: Math.max(0, Math.round(Number(c.cassino && c.cassino.perdido) || 0)), divida: { n: Math.max(0, Math.round(Number(c.cassino && c.cassino.divida && c.cassino.divida.n) || 0)), dia: Math.max(1, Math.round(Number(c.cassino && c.cassino.divida && c.cassino.divida.dia) || 1)) }, vicio: { n: Math.max(0, Math.min(100, Math.round(Number(c.cassino && c.cassino.vicio && c.cassino.vicio.n) || 0))), dia: Math.max(1, Math.round(Number(c.cassino && c.cassino.vicio && c.cassino.vicio.dia) || 1)) }, torneioDia: Math.max(0, Math.round(Number(c.cassino && c.cassino.torneioDia) || 0)) }, avisosLidos: c.avisosLidos && typeof c.avisosLidos === 'object' ? Object.keys(c.avisosLidos).slice(-400).reduce((o, k) => ({ ...o, [k]: 1 }), {}) : {}, condicoes: normalizarCondicoesProprias(c.condicoes), guias: c.guias && typeof c.guias === 'object' ? { ...c.guias } : {}, batalha: normalizarBatalha(c.batalha), mapa: normalizarMapa(c.mapa), pilhaMapa: (Array.isArray(c.pilhaMapa) ? c.pilhaMapa : []).slice(0, 3).filter((x) => x && /^\d+,\d+$/.test(String(x.chave || ''))).map((x) => ({ chave: String(x.chave), nome: String(x.nome || '').slice(0, 60), mapa: normalizarMapa(x.mapa, 1) })), relogio: RPG.relogio.normalizar(c.relogio), missoes: normalizarMissoes(c.missoes), diario: normalizarDiario(c.diario), dados: normalizarDados(c.dados), eventosFeitos: c.eventosFeitos && typeof c.eventosFeitos === 'object' ? { ...c.eventosFeitos } : {}, config: normalizarConfig(c.config), jogo: normalizarJogo(c.jogo) };
+    const res = { versao: VERSAO, nome: String(c.nome || 'Minha campanha'), ativo, grupo, wiki, ev: normalizarEv(c.ev), oraculo: normalizarOraculo(c.oraculo), transporte: RPG.transporte ? RPG.transporte.normalizar(c.transporte) : { lista: [] }, perseguicao: RPG.perseguicao ? RPG.perseguicao.normalizar(c.perseguicao) : null, oficios: RPG.oficios ? RPG.oficios.normalizar(c.oficios) : { iniciou: false, mat: [], receitas: [] }, cozinha: RPG.cozinha ? RPG.cozinha.normalizar(c.cozinha) : { ingr: [] }, banco: RPG.banco ? RPG.banco.normalizar(c.banco) : { contas: {}, extrato: [] }, batedor: RPG.batedor ? RPG.batedor.normalizar(c.batedor) : { chk: {}, aviso: {} }, masmorra: RPG.masmorra ? RPG.masmorra.normalizar(c.masmorra) : null, arteBib: RPG.mapaIlus ? RPG.mapaIlus.normalizarBib(c.arteBib) : [], moral: normalizarMoral(c.moral), fogo: normalizarFogo(c.fogo), anotacoes: normalizarAnotacoes(c.anotacoes), pesca: RPG.pesca ? RPG.pesca.normalizar(c.pesca) : c.pesca, agenda: normalizarAgenda(c.agenda), comercio: normalizarComercio(c.comercio), casas: normalizarCasas(c.casas), cassino: { fichas: Math.max(0, Math.floor(Number(c.cassino && c.cassino.fichas) || 0)), ganho: Math.max(0, Math.round(Number(c.cassino && c.cassino.ganho) || 0)), perdido: Math.max(0, Math.round(Number(c.cassino && c.cassino.perdido) || 0)), divida: { n: Math.max(0, Math.round(Number(c.cassino && c.cassino.divida && c.cassino.divida.n) || 0)), dia: Math.max(1, Math.round(Number(c.cassino && c.cassino.divida && c.cassino.divida.dia) || 1)) }, vicio: { n: Math.max(0, Math.min(100, Math.round(Number(c.cassino && c.cassino.vicio && c.cassino.vicio.n) || 0))), dia: Math.max(1, Math.round(Number(c.cassino && c.cassino.vicio && c.cassino.vicio.dia) || 1)) }, torneioDia: Math.max(0, Math.round(Number(c.cassino && c.cassino.torneioDia) || 0)) }, avisosLidos: c.avisosLidos && typeof c.avisosLidos === 'object' ? Object.keys(c.avisosLidos).slice(-400).reduce((o, k) => ({ ...o, [k]: 1 }), {}) : {}, condicoes: normalizarCondicoesProprias(c.condicoes), guias: c.guias && typeof c.guias === 'object' ? { ...c.guias } : {}, batalha: normalizarBatalha(c.batalha), mapa: normalizarMapa(c.mapa), pilhaMapa: (Array.isArray(c.pilhaMapa) ? c.pilhaMapa : []).slice(0, 3).filter((x) => x && /^\d+,\d+$/.test(String(x.chave || ''))).map((x) => ({ chave: String(x.chave), nome: String(x.nome || '').slice(0, 60), mapa: normalizarMapa(x.mapa, 1) })), relogio: RPG.relogio.normalizar(c.relogio), missoes: normalizarMissoes(c.missoes), diario: normalizarDiario(c.diario), dados: normalizarDados(c.dados), eventosFeitos: c.eventosFeitos && typeof c.eventosFeitos === 'object' ? { ...c.eventosFeitos } : {}, config: normalizarConfig(c.config), jogo: normalizarJogo(c.jogo) };
     if (v < 15) migrar14(res);
     if (v < 16) migrar15(res);
     if (v < 17) migrar16(res);
