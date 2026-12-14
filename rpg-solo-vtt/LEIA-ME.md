@@ -1,11 +1,20 @@
 # RPG Solo VTT — versão 1.63.0
 
+## Novidades da versão 1.131.1
+
+- Junção: trabalho da IA2 (1.131.0) unido ao Banco (1.130.0 a 1.130.2). Nada mudou nas regras; só juntei os arquivos.
+
 ## Novidades da versão 1.131.0
 
 - O item **Grupo** saiu do menu lateral. Agora: **Mapa > Montar acampamento**, no hexágono do grupo.
 - Exige um item com a tag **Acampamento** (Kit de acampamento) na mochila de alguém. O kit não é gasto. A Cozinha do acampamento fica lá dentro.
 - Os antigos botões "Acampar" (passar horas) agora se chamam **Descansar** e não pedem kit.
 - **Perseguição e fuga** foi para a Gaveta (código mantido, não aparece).
+
+## Novidades da versão 1.130.2
+
+- **Banco mais fácil de achar.** O quadrinho "Este local é um banco" (com juros e limite de empréstimo) agora fica na aba **Geral** do local, logo abaixo do horário. Antes estava escondido na aba Serviços. A aba voltou a se chamar "Serviços e cassino".
+- Digitar a tag **Banco** num local liga o banco sozinha (dá para desmarcar). Um local que já tem a tag mas foi criado antes precisa só de um clique no quadrinho.
 
 ## Novidades da versão 1.130.1
 

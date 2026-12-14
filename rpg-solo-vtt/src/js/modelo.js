@@ -1803,7 +1803,7 @@
 "• Todo evento que tira ouro usa uma função só (RPG.banco.perder) e tira só do bolso.\n" +
 "• Toda rolagem mostra o dado e a dificuldade. Nada de chance escondida.\n\n" +
 "═══ 2. O BANCO (JÁ NO JOGO) ═══\n" +
-"• Wiki › Locais › local de Comércio › aba \"Serviços, banco e cassino\" › marque \"Este local é um banco\".\n" +
+"• Wiki › Locais › local de Comércio › aba \"Geral\" › marque \"Este local é um banco\".\n" +
 "• Só cidades grandes têm banco: ponha a agência dentro da cidade. A conta vale em todas as agências.\n" +
 "• Depositar, sacar, juros (padrão 2% por semana), empréstimo (padrão 300, prazo 21 dias, dívida +5% por semana; vencida, o banco se paga com o saldo), transferir entre o grupo, cofre de itens, extrato.\n\n" +
 "═══ 3. PERDER OURO AO CAIR EM BATALHA (PLANEJADO) ═══\n" +
@@ -1832,7 +1832,7 @@
 "• Validade 30 dias; depois o banco desconta com 10% de taxa.\n" +
 "• Missões e NPCs podem pagar em cheque. Lojas de cidade com banco aceitam (dá para desligar por loja).\n\n" +
 "═══ 8. ORDEM DE CONSTRUÇÃO ═══\n" +
-"1.131 perder ouro e saque em batalha · 1.132 segurança e batedor de carteira · 1.133 cheque e carta · 1.134 assalto ao banco. Depois: Poções, Bombas, Coliseu.\n";
+"1.132 perder ouro e saque em batalha · 1.133 segurança e batedor de carteira · 1.134 cheque e carta · 1.135 assalto ao banco (a IA2 usou o número 1.131). Depois: Poções, Bombas, Coliseu.\n";
   function semearGuias(c) {
     removerCritico(c);
     c.guias = c.guias && typeof c.guias === 'object' ? c.guias : {};
@@ -1850,8 +1850,12 @@
       c.guias.efeitos = 5;
     }
     if (!c.guias.banco) {
-      c.guias.banco = 1;
+      c.guias.banco = 3;
       c.anotacoes.push({ id: uid(), titulo: '📘 Guia: Dinheiro, Banco e Riscos', texto: GUIA_BANCO, atualizada: Date.now() });
+    } else if (c.guias.banco < 3) {
+      const n = c.anotacoes.find((a) => a.titulo === '📘 Guia: Dinheiro, Banco e Riscos');
+      if (n) (n.texto = GUIA_BANCO), (n.atualizada = Date.now());
+      c.guias.banco = 3;
     }
     if (!c.guias.criaturas) {
       c.guias.criaturas = 1;

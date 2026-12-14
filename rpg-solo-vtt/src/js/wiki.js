@@ -1536,11 +1536,11 @@
         e.criatura || (s.tipo === 'racas' && !emGrupo) || s.tipo === 'profissoes'
           ? null
           : vila
-          ? h('div', { class: 'we-linha-par' }, h('label', { class: 'we-linha' }, 'Tag ', h('input', { type: 'text', value: e.tag || '', placeholder: ponto ? 'ex.: LojaArmas' : tipoLocal(s, c) === 'interno' ? 'ex.: Residência' : 'ex.: Praça', onInput: (ev) => (ev.target.value.trim() ? (e.tag = ev.target.value.trim()) : delete e.tag, o.mudou()) })))
+          ? h('div', { class: 'we-linha-par' }, h('label', { class: 'we-linha' }, 'Tag ', h('input', { type: 'text', value: e.tag || '', placeholder: ponto ? 'ex.: LojaArmas' : tipoLocal(s, c) === 'interno' ? 'ex.: Residência' : 'ex.: Praça', onInput: (ev) => (ev.target.value.trim() ? (e.tag = ev.target.value.trim()) : delete e.tag, autoBanco(e), o.mudou()) })))
           : h(
               'div',
               { class: 'we-linha-par' },
-              h('label', { class: 'we-linha' }, 'Tag ', h('input', { type: 'text', list: 'dl-tags', value: e.tag || '', placeholder: 'ex.: Ataque, Implante…', onInput: (ev) => (ev.target.value.trim() ? (e.tag = ev.target.value.trim()) : delete e.tag, o.mudou()) })),
+              h('label', { class: 'we-linha' }, 'Tag ', h('input', { type: 'text', list: 'dl-tags', value: e.tag || '', placeholder: 'ex.: Ataque, Implante…', onInput: (ev) => (ev.target.value.trim() ? (e.tag = ev.target.value.trim()) : delete e.tag, autoBanco(e), o.mudou()) })),
               traco
                 ? null
                 : h('label', { class: 'we-linha' }, 'Peso ', h('input', { type: 'number', min: 0, step: 0.1, class: 'we-peso', value: e.peso || '', placeholder: 'ex.: 1', onInput: (ev) => { const n = parseFloat(ev.target.value); if (n > 0) e.peso = n; else delete e.peso; o.mudou(); } })),
@@ -1704,7 +1704,7 @@
           ['mapa', 'Mapa', mapa && mapa.children.length ? [mapa] : []],
           ['guilda', '🏅 Patentes e quadro', guildaEl ? [guildaEl] : []],
           ['comercio', '🛒 Comércio', [sec('comercio')]],
-          ['servicos', '🛏️ Serviços, banco e cassino', [sec('servicos')]],
+          ['servicos', '🛏️ Serviços e cassino', [sec('servicos')]],
           ['dialogos', '💬 Diálogos', [sec('dialogos')]],
           ['locais', 'Locais dentro', pontosEl ? [pontosEl] : []],
         ].filter(([id, , els]) => id === 'geral' || els.some(Boolean));
@@ -2387,7 +2387,8 @@
         { class: 'we-loja-form' },
         h('div', { class: 'we-sec', 'data-sec': 'geral' },
         h('label', { class: 'we-linha' }, 'Personagem dono (da Wiki) ', h('select', { class: 'sel', onChange: (ev) => (ev.target.value ? (e.proprietarioRef = ev.target.value) : delete e.proprietarioRef, o.mudou()) }, h('option', { value: '' }, '— nenhum (usar só o nome abaixo) —'), entradasDe('personagens').map((x) => h('option', { value: x.id, selected: e.proprietarioRef === x.id }, x.nome)))),
-        h('div', { class: 'we-linha-par' }, txt('Proprietário', 'proprietario', 'nome do dono'), horarioForm(e))
+        h('div', { class: 'we-linha-par' }, txt('Proprietário', 'proprietario', 'nome do dono'), horarioForm(e)),
+        bancoForm(e)
         ),
         h('div', { class: 'we-sec', 'data-sec': 'comercio' },
         ehGuilda(e) ? null : h('label', { class: 'we-linha' }, 'Paga em ', h('select', { class: 'sel', onChange: (ev) => { ev.target.value === 'mg' ? (e.moeda = 'mg') : delete e.moeda; o.mudou(); } }, h('option', { value: '', selected: e.moeda !== 'mg' }, RPG.moeda().nome), h('option', { value: 'mg', selected: e.moeda === 'mg' }, 'Moedas da Guilda (M.G.)'))),
@@ -2407,7 +2408,7 @@
         })(),
         venda
         ),
-        h('div', { class: 'we-sec', 'data-sec': 'servicos' }, servicosForm(e), casaForm(e), bancoForm(e), cassinoForm(e), (() => {
+        h('div', { class: 'we-sec', 'data-sec': 'servicos' }, servicosForm(e), casaForm(e), cassinoForm(e), (() => {
           const t = h('textarea', { class: 'we-desc-in', rows: 4, placeholder: 'Um rumor por linha. Ex.:\nDizem que há luzes estranhas na mina abandonada.\nO ferreiro anda devendo dinheiro a gente perigosa.', 'aria-label': 'Rumores da pousada', onInput: (ev) => { const l = ev.target.value.split('\n').map((x) => x.trim()).filter(Boolean); l.length ? (e.rumores = l) : delete e.rumores; autosize(ev.target); o.mudou(); } });
           t.value = (e.rumores || []).join('\n');
           requestAnimationFrame(() => autosize(t));
@@ -2453,12 +2454,16 @@
         num('fechadura', 'Dificuldade da fechadura (4 a 16, vazio = 9):', '9'),
         num('tesouro', 'Ouro escondido para quem arrombar:', '0'));
     }
+    // tag "Banco" liga o banco sozinha (só ao digitar a tag; dá para desmarcar depois)
+    let bancoRedesenhar = null;
+    function autoBanco(e) { if (RPG.norm(e.tag) === 'banco' && !e.banco) { e.banco = true; if (bancoRedesenhar) bancoRedesenhar(); } }
     function bancoForm(e) {
       const num = (k, rot, ph, max) => h('label', { class: 'we-linha' }, rot + ' ', h('input', { type: 'number', class: 'cr-num', min: 0, max, step: 1, value: e[k] != null ? e[k] : '', placeholder: ph, onInput: (ev) => { const n = parseFloat(ev.target.value); (Number.isFinite(n) && n >= 0 ? (e[k] = n) : delete e[k]); o.mudou(); } }));
       const raiz = h('div', { class: 'we-cassino' });
       const desenhar = () => raiz.replaceChildren(h('strong', {}, '🏦 Banco'),
         h('label', { class: 'chk' }, h('input', { type: 'checkbox', checked: !!e.banco, onChange: (ev) => { ev.target.checked ? (e.banco = true) : (delete e.banco, delete e.bancoJuros, delete e.bancoEmprestimo); o.mudou(); desenhar(); } }), ' Este local é um banco (guarda ouro, juros, empréstimo, cofre de itens)'),
         ...(e.banco ? [num('bancoJuros', 'Juros do saldo (% por semana, vazio = 2):', '2', 50), num('bancoEmprestimo', 'Limite do empréstimo (ouro, vazio = 300, 0 = sem empréstimo):', '300', 99999), h('p', { class: 'dica' }, 'Há um banco só: o saldo vale em todas as agências. Ponha a agência dentro de uma cidade grande, como Local de Comércio.')] : []));
+      bancoRedesenhar = desenhar;
       desenhar();
       return raiz;
     }
