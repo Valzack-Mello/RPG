@@ -36,6 +36,7 @@
       ...(c.fuga && Number(c.fuga.chance) > 0 ? { fuga: { chance: Math.max(1, Math.min(100, parseInt(c.fuga.chance, 10) || 1)), caixas: Math.max(1, Math.min(99, parseInt(c.fuga.caixas, 10) || (parseInt(c.fuga.abaixo, 10) > 0 ? Math.round(((parseInt(c.vida, 10) || 4) * Math.min(100, parseInt(c.fuga.abaixo, 10))) / 100) : 2))) } } : {}),
       ...(parseInt(c.regen, 10) > 0 ? { regen: Math.min(10, parseInt(c.regen, 10)) } : {}),
       ...(c.semSangue ? { semSangue: true } : {}),
+      ...(c.saqueia ? { saqueia: true, saqueiaPct: Math.max(1, Math.min(100, parseInt(c.saqueiaPct, 10) || 30)) } : {}),
       ...(Array.isArray(c.fraquezas) && c.fraquezas.some((x) => x && String(x.tipo || '').trim())
         ? { fraquezas: c.fraquezas.filter((x) => x && String(x.tipo || '').trim()).slice(0, 12).map((x) => (x.imune ? { tipo: String(x.tipo).trim().slice(0, 30), valor: 0, imune: true } : { tipo: String(x.tipo).trim().slice(0, 30), valor: Math.max(-9, Math.min(9, Math.round(Number(x.valor)) || 1)) })) }
         : {}),
@@ -1806,8 +1807,8 @@
 "• Wiki › Locais › local de Comércio › aba \"Geral\" › marque \"Este local é um banco\".\n" +
 "• Só cidades grandes têm banco: ponha a agência dentro da cidade. A conta vale em todas as agências.\n" +
 "• Depositar, sacar, juros (padrão 2% por semana), empréstimo (padrão 300, prazo 21 dias, dívida +5% por semana; vencida, o banco se paga com o saldo), transferir entre o grupo, cofre de itens, extrato.\n\n" +
-"═══ 3. PERDER OURO AO CAIR EM BATALHA (PLANEJADO) ═══\n" +
-"• Na criatura, um quadrinho \"Saqueia quem cai\" (bandido, soldado, ladrão, ou criatura obcecada por ouro). Desligado por padrão: sapo mutante não rouba.\n" +
+"═══ 3. PERDER OURO AO CAIR EM BATALHA (JÁ NO JOGO) ═══\n" +
+"• Na criatura (Wiki › Perigos › editar › aba Comportamento), um quadrinho \"Saqueia quem cai\" (bandido, soldado, ladrão, ou criatura obcecada por ouro). Desligado por padrão: sapo mutante não rouba.\n" +
 "• Campo \"% do bolso que leva\": padrão 30%.\n" +
 "• Personagem que cai com um saqueador vivo perde essa parte do PRÓPRIO bolso. O ouro vai para o saqueador.\n" +
 "• Se o grupo derrotar o saqueador, o ouro volta no butim. Se o grupo todo cair ou fugir, o ouro se perde e o Diário anota quem levou (pista de missão).\n\n" +
@@ -1850,12 +1851,12 @@
       c.guias.efeitos = 5;
     }
     if (!c.guias.banco) {
-      c.guias.banco = 3;
+      c.guias.banco = 4;
       c.anotacoes.push({ id: uid(), titulo: '📘 Guia: Dinheiro, Banco e Riscos', texto: GUIA_BANCO, atualizada: Date.now() });
-    } else if (c.guias.banco < 3) {
+    } else if (c.guias.banco < 4) {
       const n = c.anotacoes.find((a) => a.titulo === '📘 Guia: Dinheiro, Banco e Riscos');
       if (n) (n.texto = GUIA_BANCO), (n.atualizada = Date.now());
-      c.guias.banco = 3;
+      c.guias.banco = 4;
     }
     if (!c.guias.criaturas) {
       c.guias.criaturas = 1;

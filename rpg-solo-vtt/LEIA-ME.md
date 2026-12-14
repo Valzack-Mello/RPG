@@ -1,5 +1,12 @@
 # RPG Solo VTT — versão 1.63.0
 
+## Novidades da versão 1.132.0
+
+- **Saqueadores em batalha.** Na Wiki › Perigos › (criatura) › aba **Comportamento** há um quadrinho novo: **"Saqueia quem cai"** (bandido, soldado, ladrão, criatura obcecada por ouro), com o campo "% do ouro do bolso que leva" (padrão 30%). Desligado por padrão: o sapo mutante não rouba.
+- Quando um personagem cai com um saqueador vivo, o saqueador leva essa parte do **ouro do bolso** daquele personagem (cada um perde do seu). O **ouro do banco nunca é tocado**. A batalha avisa e o Diário anota.
+- Se o grupo derrotar o saqueador, o ouro volta para o dono, além do butim. Se o grupo todo cair, ou o saqueador fugir, o ouro se perde.
+- Por baixo: `RPG.banco.perder(ficha, quantia, motivo)` é o jeito único de tirar ouro do bolso por evento (vai ser usado pelo batedor de carteira).
+
 ## Novidades da versão 1.131.1
 
 - Junção: trabalho da IA2 (1.131.0) unido ao Banco (1.130.0 a 1.130.2). Nada mudou nas regras; só juntei os arquivos.

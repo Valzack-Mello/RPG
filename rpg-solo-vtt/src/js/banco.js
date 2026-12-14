@@ -146,5 +146,12 @@
     RPG.modal({ titulo: '🏦 ' + (ponto.nome || 'Banco'), corpo, botoes: [{ texto: '‹ Voltar', tipo: 'primario', onClick: volta }], classe: 'banco-modal', aoFechar: salvar });
   }
 
-  RPG.banco = { abrir, normalizar, acertar, conta, saldo, emRisco, db };
+  // ÚNICO jeito de tirar ouro do jogador por evento (batalha, ladrão…): tira só do bolso e devolve quanto saiu
+  function perder(f, n, motivo) {
+    n = Math.min(inteiro(n), inteiro(f.ouro));
+    if (n <= 0) return 0;
+    RPG.diario.darOuro(f, -n, motivo);
+    return n;
+  }
+  RPG.banco = { perder, abrir, normalizar, acertar, conta, saldo, emRisco, db };
 })();

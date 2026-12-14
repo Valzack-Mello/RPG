@@ -2962,6 +2962,8 @@
             h('div', { class: 'cr-ataques-t' }, '✨ Habilidades ', h('small', {}, '(opcional: passivas da criatura — veja o "Guia: Habilidades de Criaturas" nas Anotações)')),
             defesasForm(cr, '🛡️ Imunidades, fraquezas e resistências '),
             lin('🧪 Sem sangue vermelho (insetos, mortos-vivos…): a Sucção não recupera nada', h('input', { type: 'checkbox', checked: !!cr.semSangue, 'aria-label': 'Sem sangue vermelho', onChange: (ev) => { if (ev.target.checked) cr.semSangue = true; else delete cr.semSangue; o.mudou(); } })),
+            lin('🗡️ Saqueia quem cai (bandido, soldado, ladrão, criatura obcecada por ouro): leva parte do ouro do bolso', h('input', { type: 'checkbox', checked: !!cr.saqueia, 'aria-label': 'Saqueia quem cai', onChange: (ev) => { if (ev.target.checked) { cr.saqueia = true; cr.saqueiaPct = cr.saqueiaPct || 30; } else { delete cr.saqueia; delete cr.saqueiaPct; } o.mudou(); desenhar(); } })),
+            ...(cr.saqueia ? [lin('% do ouro do bolso que leva (o ouro do banco nunca é tocado)', nIn(cr.saqueiaPct || 30, 1, 100, (v) => (cr.saqueiaPct = v || 30), 'Percentual do bolso'))] : []),
             lin('💚 Regeneração: Vida por rodada (0 = nenhuma)', nIn(cr.regen || 0, 0, 10, (v) => (v ? (cr.regen = v) : delete cr.regen), 'Regeneração')),
             lin('😡 Enfurecer: com a Vida em até % (0 = nunca)', (() => { const el = nIn(cr.furia ? cr.furia.abaixo : 0, 0, 99, (v) => { if (!v) return delete cr.furia; cr.furia = cr.furia || { abaixo: 50, dano: 2, ini: 0 }; cr.furia.abaixo = v; }, 'Enfurecer abaixo de'); el.addEventListener('change', () => desenhar()); return el; })()),
             cr.furia ? lin('   … ganha +dano nos golpes', nIn(cr.furia.dano, 0, 10, (v) => (cr.furia.dano = v), 'Dano da fúria')) : null,

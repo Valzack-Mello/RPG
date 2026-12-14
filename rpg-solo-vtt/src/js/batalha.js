@@ -178,6 +178,26 @@
     // empate de Iniciativa: decidido no cara ou coroa (cara = o personagem, coroa = a criatura)
     const empatou = (J, I) => J && I && J.ini != null && I.ini != null && J.ini === I.ini && (J.sorte || 0) === (I.sorte || 0);
     const vidaDe = (f) => f.blocos.find((b) => b.auto === 'vida');
+    // 1.132 — saqueadores: criaturas com "Saqueia quem cai" levam parte do ouro do BOLSO de quem cai (o banco nunca é tocado)
+    const entDe = (i) => (i && i.ref ? RPG.wiki.achaEntrada(i.ref) : null);
+    const pctSaque = (i) => { const e = entDe(i); return e && e.criatura && e.criatura.saqueia ? e.criatura.saqueiaPct || 30 : 0; };
+    function saquearCaidos() {
+      bt.caidos = bt.caidos || {};
+      for (const f of camp.grupo) {
+        if (!jogCaidoF(f)) { delete bt.caidos[f.id]; continue; }
+        if (bt.caidos[f.id]) continue;
+        bt.caidos[f.id] = 1;
+        const vivos = bt.inimigos.filter((i) => i.vida > 0 && !i.fugiu && pctSaque(i));
+        if (!vivos.length || !RPG.banco) continue;
+        const i = vivos[Math.floor(Math.random() * vivos.length)];
+        const pct = pctSaque(i);
+        const n = RPG.banco.perder(f, Math.floor(((f.ouro || 0) * pct) / 100), `levado por ${i.nome} em batalha`);
+        if (n > 0) {
+          (i.levou = i.levou || []).push({ fid: f.id, n });
+          logar(`🗡️ ${i.nome} leva ${n} ${RPG.moeda().nl} de ${f.nome} (${pct}% do bolso)! Derrote-o para recuperar.`, 'dano');
+        }
+      }
+    }
     const jogCaidoF = (f) => {
       const v = vidaDe(f);
       return !!v && v.marcados <= 0;
@@ -1273,6 +1293,12 @@
           novos.push(i);
           const ent = i.ref ? RPG.wiki.achaEntrada(i.ref) : null;
           butim += Math.max(0, ((ent && ent.criatura && ent.criatura.ouro) || 0) - (i.ouroRoubado || 0));
+          for (const l of i.levou || []) {
+            const dono = camp.grupo.find((g) => g.id === l.fid);
+            if (dono && !i.fugiu) { RPG.diario.darOuro(dono, l.n, `recuperado de ${i.nome}`); logar(`🪙 ${dono.nome} recupera ${l.n} ${RPG.moeda().nl} de ${i.nome}.`, 'vitoria'); }
+            else logar(`${i.nome} fugiu levando ${l.n} ${RPG.moeda().nl}.`, 'info');
+          }
+          i.levou = [];
         }
         const quem = RPG.diario.ativa();
         if (butim > 0 && quem) {
@@ -1285,6 +1311,7 @@
       }
       camp.grupo.forEach((f) => B.passarRodada(f).forEach((t) => logar(t, 'info')));
       camp.grupo.forEach((f) => jogCaidoF(f) && ressuscitarJog(f));
+      saquearCaidos();
       if (camp.grupo.every((f) => jogCaidoF(f))) {
         logar('Derrota… todo o grupo caiu.', 'derrota');
         bt.emCombate = false;
@@ -1292,6 +1319,7 @@
         RPG.eventos.disparar('batalha_fim', RPG.eventos.ctxBase({ resultado: 'derrota' }));
       } else if (jogCaidoF(J.f)) logar(`${J.nome} caiu: escolha outro personagem na fila.`, 'troca');
       if (!bt.emCombate) {
+        bt.caidos = {};
         camp.grupo.forEach((f) => B.fimDoCombate(f).forEach((t) => logar(t, 'info')));
         bt.inimigos.forEach((x) => {
           x.efeitos = [];
@@ -1584,6 +1612,7 @@
                 h('div', { class: 'bat-cab' }, e.tag ? h('span', { class: 'tag-chip' }, e.tag) : null, h('span', { class: 'bat-chip' }, 'Ini ' + x.iniTxt), x.caido ? h('span', { class: 'bat-chip perigo' }, 'Derrotada') : null),
                 linha('Vida', h('div', { class: 'cr-vida-linha' }, fixos(cr.vida, i.vida, '#e5484d'), h('span', { class: 'tr-cont' }, `${i.vida}/${cr.vida}`))),
                 totArm > 0 ? linha('Armadura', h('div', { class: 'cr-vida-linha' }, fixos(totArm, Math.min(i.arm, totArm), '#ffffff'), h('span', { class: 'tr-cont' }, `${Math.min(i.arm, totArm)}/${totArm}`))) : null,
+                cr.saqueia ? h('div', { class: 'cr-recompensas' }, h('span', { class: 'at-rot' }, '🗡️ Saqueia'), h('span', { class: 'tag-chip' }, `leva ${cr.saqueiaPct || 30}% do ouro de quem cair`)) : null,
                 cr.ouro || (cr.loot || []).length ? h('div', { class: 'cr-recompensas' }, h('span', { class: 'at-rot' }, '🎁 Recompensas'), cr.ouro ? h('span', { class: 'tag-chip' }, `${cr.ouro} ${RPG.moeda().nl}`) : null, ...(cr.loot || []).map((l) => { const it = RPG.wiki.achaEntrada(l.ref); return h('span', { class: 'tag-chip', title: 'Chance de cair' }, `${it ? it.nome : '(item removido)'} ${l.chance}%`); })) : null,
                 h('div', { class: 'bat-acoes-t' }, 'Efeitos Ativos'), chips(i.efeitos))),
             h('div', { class: 'bat-acoes-t' }, 'Ações da criatura ', h('small', {}, '(chance de ser usada)')),
