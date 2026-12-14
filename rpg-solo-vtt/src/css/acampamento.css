@@ -1,0 +1,61 @@
+/* Cena do acampamento */
+.ca-tela { max-width: 1100px; margin: 0 auto; }
+.ca-cab { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+.ca-abas { display: flex; flex-wrap: wrap; gap: 6px; }
+.ca-cab .btn { margin: 0; }
+.ca-paineis { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; align-items: start; }
+
+.ca-cena { --ceu: linear-gradient(#79b7c9, #f2d9a0); position: relative; height: max(520px, calc(100vh - 170px)); border-radius: 12px; overflow: hidden; background: var(--ceu) top / 100% 55% no-repeat, #35472f; color: #eef0dc; isolation: isolate; }
+.ca-cena.tarde { --ceu: linear-gradient(#3b3f6b, #e8875a); }
+.ca-cena.noite { --ceu: linear-gradient(#0b1430, #27425a); background-color: #1d2a21; }
+.ca-cena > i { position: absolute; pointer-events: none; z-index: -1; }
+.ca-astro { top: 6%; right: 12%; width: 56px; height: 56px; border-radius: 50%; background: #ffe28a; box-shadow: 0 0 40px #ffe28a88; }
+.noite .ca-astro { background: #e8ecd8; box-shadow: 0 0 30px #e8ecd855; }
+.ca-mata { left: 0; right: 0; top: 30%; height: 27%; background: #2f5c45; clip-path: polygon(0 60%, 6% 20%, 12% 62%, 19% 5%, 27% 66%, 36% 30%, 44% 70%, 53% 12%, 61% 64%, 70% 28%, 78% 68%, 86% 8%, 93% 60%, 100% 25%, 100% 100%, 0 100%); }
+.noite .ca-mata { background: #12302a; }
+.ca-chao { left: 0; right: 0; bottom: 0; height: 45%; background: #00000014; }
+.ca-agua { right: 0; bottom: 0; width: 34%; height: 40%; background: repeating-linear-gradient(#2f7a86 0 14px, #3a8d96 14px 16px); clip-path: polygon(100% 0, 55% 14%, 25% 48%, 0 100%, 100% 100%); }
+.noite .ca-agua { filter: brightness(0.6); }
+.ca-cena.chuva::after, .ca-cena.neve::after { content: ''; position: absolute; inset: -40px 0 0; pointer-events: none; z-index: 4; background: repeating-linear-gradient(105deg, transparent 0 22px, #cfe6f055 22px 23px, transparent 23px 47px); animation: ca-cai .5s linear infinite; }
+.ca-cena.neve::after { background: radial-gradient(#fff 2px, transparent 3px) 0 0 / 46px 40px; animation-duration: 3s; }
+@keyframes ca-cai { to { transform: translateY(40px); } }
+
+.ca-roda { position: absolute; left: 0; right: 0; bottom: 250px; display: flex; justify-content: center; align-items: flex-end; gap: clamp(10px, 3vw, 34px); }
+.ca-card { position: relative; width: clamp(92px, 9vw, 132px); padding: 0; background: #193a3f; border: 3px solid #e2b453; border-radius: 10px; color: #eef0dc; font: inherit; cursor: pointer; box-shadow: 0 10px 22px #0009, 0 14px 30px #e8702a44; transition: transform .2s; animation: ca-balanco 4s ease-in-out infinite alternate; }
+.ca-card:nth-child(odd) { rotate: -3deg; }
+.ca-card:first-child, .ca-card:last-child { margin-bottom: -22px; }
+.ca-card:nth-child(even) { rotate: 2deg; }
+.ca-card.sel { transform: translateY(14px) scale(1.08); border-color: #ffe28a; z-index: 2; }
+.ca-card.feito .ca-arte { filter: brightness(.62); }
+.ca-card:focus-visible, .ca-obj:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+@keyframes ca-balanco { to { translate: 0 4px; } }
+.ca-arte { display: flex; align-items: center; justify-content: center; aspect-ratio: 5 / 7; overflow: hidden; border-radius: 7px 7px 0 0; font-size: 3rem; }
+.ca-arte img { width: 100%; height: 100%; object-fit: cover; }
+.ca-nome { display: block; padding: 4px 6px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ca-selo { position: absolute; top: -10px; right: -10px; padding: 4px 7px; border-radius: 50%; background: #e2b453; color: #10262b; }
+
+.ca-fogo { position: absolute; left: 50%; bottom: 150px; width: 90px; height: 90px; translate: -50% 0; pointer-events: none; }
+.ca-fogo::before { content: ''; position: absolute; inset: auto -40px -12px; height: 30px; border-radius: 50%; background: #ef9f2744; }
+.ca-fogo::after { content: ''; position: absolute; left: -4px; right: -4px; bottom: 0; height: 12px; border-radius: 6px; background: #6b4a2e; }
+.ca-fogo i { position: absolute; bottom: 6px; left: 20px; width: 50px; height: 50px; background: #e8702a; border-radius: 50% 0 50% 50%; rotate: -45deg; animation: ca-chama .45s ease-in-out infinite alternate; }
+.ca-fogo i:nth-child(2) { left: 28px; width: 36px; height: 36px; background: #ffa033; animation-delay: -.2s; }
+.ca-fogo i:nth-child(3) { left: 36px; width: 20px; height: 20px; background: #ffd45c; animation-delay: -.33s; }
+@keyframes ca-chama { to { scale: 1.12 .92; translate: 0 -4px; } }
+
+.ca-obj { position: absolute; display: flex; align-items: flex-end; justify-content: center; border: 0; background: none; color: #eef0dc; font: 700 0.95rem/1 inherit; padding: 0 0 4px; cursor: pointer; text-shadow: 0 1px 4px #000; }
+.ca-obj::before { content: ''; position: absolute; inset: 0 0 22px; z-index: -1; }
+.ca-obj:hover:not(:disabled) { filter: brightness(1.25); }
+.ca-obj:disabled { opacity: .6; cursor: default; }
+.ca-tenda { left: 3%; bottom: 150px; width: 160px; height: 130px; }
+.ca-tenda::before { background: linear-gradient(#2b1d12, #2b1d12) bottom / 30% 55% no-repeat, #a5674a; clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+.ca-panela { left: 25%; bottom: 150px; width: 90px; height: 80px; }
+.ca-panela::before { inset: 14px 14px 24px; background: #7d8791; border-top: 7px solid #a9b2bb; border-radius: 4px 4px 50% 50%; }
+.ca-vara { right: 8%; bottom: 150px; width: 90px; height: 130px; }
+.ca-vara::before { background: #c99a62; clip-path: polygon(10% 100%, 92% 0, 100% 4%, 20% 100%); }
+
+.ca-balao { position: absolute; left: 50%; bottom: 12px; translate: -50% 0; z-index: 5; width: min(640px, calc(100% - 24px)); padding: 10px 14px; border-radius: 10px; background: #10262bee; border: 1px solid #e2b45388; text-align: center; }
+.ca-balao p { margin: 6px 0; }
+.ca-ativs { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-top: 8px; }
+.ca-ativs .btn, .ca-balao .btn { margin: 0; }
+@media (max-width: 760px) { .ca-tenda { width: 100px; } .ca-panela { left: 22%; } }
+@media (prefers-reduced-motion: reduce) { .ca-card, .ca-fogo i, .ca-cena::after { animation: none !important; } }

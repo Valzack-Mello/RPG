@@ -1,5 +1,12 @@
 # RPG Solo VTT — versão 1.63.0
 
+## Novidades da versão 1.133.0
+
+- **Acampamento com cena:** fogueira, tenda (dormir), panela (cozinha) e os cards em volta do fogo. Com água no hexágono aparecem o rio e a vara.
+- Abas Acampamento, Grupo, Viagem e Diário.
+- **Moral na Gaveta:** saiu da tela e não influencia mais nenhum dado.
+- Junta o saque em batalha da 1.132.0 (IA1).
+
 ## Novidades da versão 1.132.0
 
 - **Saqueadores em batalha.** Na Wiki › Perigos › (criatura) › aba **Comportamento** há um quadrinho novo: **"Saqueia quem cai"** (bandido, soldado, ladrão, criatura obcecada por ouro), com o campo "% do ouro do bolso que leva" (padrão 30%). Desligado por padrão: o sapo mutante não rouba.

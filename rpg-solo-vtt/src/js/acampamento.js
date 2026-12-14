@@ -11,7 +11,7 @@
   const nivelGeral = (v) => { let r = GERAL[0]; for (const g of GERAL) if (v >= g[0]) r = g; return r; };
   const nivelLaco = (v) => (v <= 2 ? ['Rivais', '⚔️'] : v <= 4 ? ['Tensos', '😠'] : v === 5 ? ['Neutros', '😶'] : v <= 8 ? ['Amigos', '🤝'] : ['Inseparáveis', '💞']);
   const chave = (a, b) => (a < b ? a + '|' + b : b + '|' + a);
-  const modMoral = (m) => (m.geral >= 8 ? 1 : m.geral <= 3 ? -1 : 0);
+  const modMoral = () => 0; // moral na Gaveta: não influencia dados
   const modExtra = (f) => (RPG.clima ? RPG.clima.modFogo(camp()) : 0) + (RPG.males && f ? RPG.males.modFogo(f) : 0);
 
   function db() {
@@ -51,13 +51,13 @@
   }
   const ATIVS = [
     { id: 'cozinhar', ic: '🍲', rot: 'Cozinhar', dica: 'Gasta 1 de comida; o grupo come bem.', ok: () => { const v = mant(); return !v || v.comida >= 1 ? '' : 'Sem comida nos mantimentos.'; },
-      fazer: (f, r, o) => { const v = mant(); if (v) v.comida -= 1; if (r >= 12) { saciarGrupo(3); mexerGeral(1); return `${f.nome} preparou um banquete! O grupo matou a fome (+3) e a moral subiu.`; } if (r >= 7) { saciarGrupo(2); return `${f.nome} cozinhou uma refeição quente (fome +2).`; } saciarGrupo(1); return `${f.nome} queimou o jantar… mas deu pra comer (fome +1).`; } },
+      fazer: (f, r, o) => { const v = mant(); if (v) v.comida -= 1; if (r >= 12) { saciarGrupo(3); mexerGeral(1); return `${f.nome} preparou um banquete! O grupo matou a fome (+3).`; } if (r >= 7) { saciarGrupo(2); return `${f.nome} cozinhou uma refeição quente (fome +2).`; } saciarGrupo(1); return `${f.nome} queimou o jantar… mas deu pra comer (fome +1).`; } },
     { id: 'cacar', ic: '🏹', rot: 'Caçar', dica: 'Traz comida; pode se ferir.', ok: () => '',
       fazer: (f, r) => { const v = mant(); if (r >= 14) { if (v) v.comida += 3; return `${f.nome} abateu uma boa presa (+3 de comida).`; } if (r >= 7) { if (v) v.comida += 1; return `${f.nome} caçou um animalzinho (+1 de comida).`; } if (r <= 3) { const b = vidaBloco(f); if (b) b.marcados = Math.max(1, (b.marcados || 0) - 1); return `${f.nome} voltou de mãos vazias e ferido (−1 de vida).`; } return `${f.nome} não achou nada.`; } },
     { id: 'pescar', ic: '🎣', rot: 'Pescar', dica: 'Só funciona perto de água.', ok: () => (!camp().mapa || !camp().mapa.grupo || AGUA.test(terrenoNome()) ? '' : 'Não há água por perto (' + (terrenoNome() || 'terreno desconhecido') + ').'),
       fazer: (f, r) => { const v = mant(); if (r >= 12) { if (v) v.comida += 3; return `${f.nome} pescou bastante (+3 de comida).`; } if (r >= 6) { if (v) v.comida += 1; return `${f.nome} fisgou um peixe (+1 de comida).`; } return `${f.nome} não pegou nada.`; } },
     { id: 'vigiar', ic: '👁️', rot: 'Vigiar', dica: 'Protege o sono do grupo.', ok: () => '',
-      fazer: (f, r) => { if (r >= 8) return `${f.nome} vigiou a noite toda: o acampamento está seguro.`; if (r <= 3) { mexerGeral(-1); return `${f.nome} cochilou no posto… a noite foi tensa (moral −1).`; } return `${f.nome} vigiou, mas com sono. Noite sem sustos.`; } },
+      fazer: (f, r) => { if (r >= 8) return `${f.nome} vigiou a noite toda: o acampamento está seguro.`; if (r <= 3) { mexerGeral(-1); return `${f.nome} cochilou no posto… a noite foi tensa.`; } return `${f.nome} vigiou, mas com sono. Noite sem sustos.`; } },
     { id: 'consertar', ic: '🔧', rot: 'Consertar / afiar', dica: 'Deixa as armas melhores por um tempo.', ok: () => '',
       fazer: (f, r) => { if (r >= 8) { RPG.blocos.aplicarCondicao(f.efeitos = f.efeitos || [], { tipo: 'Aumento de dano', valor: 1, rodadas: 3 }); return `${f.nome} afiou as armas: +1 de dano por golpe na próxima batalha.`; } return `${f.nome} tentou consertar, mas sem resultado.`; } },
     { id: 'conversar', ic: '🗣️', rot: 'Conversar', dica: 'Escolha com quem; melhora (ou piora) o laço.', par: true, ok: () => ((camp().grupo || []).length > 1 ? '' : 'Precisa de mais alguém no grupo.'),
@@ -106,41 +106,13 @@
     const M = db();
     const F = fogoDb();
     const salvar = () => o.mudou();
-    const geralEl = h('div', { class: 'ac-geral' });
-    const lacosEl = h('div', { class: 'ac-lacos' });
-    const fogoEl = h('div', { class: 'ac-fogo' });
-    const logEl = h('div', { class: 'ac-log' });
     const escolha = {}; // personagem → par escolhido (para "Conversar")
+    let aba = 'cena';
+    let sel = null; // card escolhido
 
     function nota(txt) { M.log.unshift({ id: RPG.uid(), dia: camp().relogio.dia, texto: String(txt).slice(0, 300) }); M.log.length = Math.min(M.log.length, 60); RPG.diario.registrar('🔥 ' + txt); }
+    const temAgua = () => !ATIVS.find((a) => a.id === 'pescar').ok();
 
-    function desenharGeral() {
-      const g = nivelGeral(M.geral);
-      geralEl.replaceChildren(
-        h('div', { class: 'ac-geral-topo' },
-          h('span', { class: 'ac-face' }, g[2]),
-          h('div', {}, h('b', {}, g[1]), h('small', { class: 'dica' }, g[3])),
-          h('div', { class: 'ac-botoes' },
-            h('button', { type: 'button', class: 'btn-mini', 'aria-label': 'Diminuir moral', onClick: () => (mexerGeral(-1), salvar(), desenharTudo()) }, '−'),
-            h('button', { type: 'button', class: 'btn-mini', 'aria-label': 'Aumentar moral', onClick: () => (mexerGeral(1), salvar(), desenharTudo()) }, '+'))),
-        h('div', { class: 'ac-barra', role: 'img', 'aria-label': `Moral ${M.geral} de 10` }, h('i', { style: `width:${M.geral * 10}%` })),
-        h('small', { class: 'dica' }, `Moral ${M.geral}/10`));
-    }
-    function desenharLacos() {
-      const g = camp().grupo || [];
-      const pares = [];
-      for (let i = 0; i < g.length; i++) for (let j = i + 1; j < g.length; j++) pares.push([g[i], g[j]]);
-      lacosEl.replaceChildren(...(pares.length ? pares.map(([a, b]) => {
-        const v = laco(a.id, b.id);
-        const n = nivelLaco(v);
-        return h('div', { class: 'ac-laco' + (v <= 2 ? ' mau' : v >= 9 ? ' bom' : '') },
-          h('span', { class: 'ac-laco-nomes' }, `${a.nome} ↔ ${b.nome}`),
-          h('span', { class: 'ac-laco-nivel' }, `${n[1]} ${n[0]}`),
-          h('button', { type: 'button', class: 'btn-mini', 'aria-label': 'Piorar laço', onClick: () => (mexerLaco(a.id, b.id, -1), salvar(), desenharLacos()) }, '−'),
-          h('b', { class: 'ac-laco-v' }, String(v)),
-          h('button', { type: 'button', class: 'btn-mini', 'aria-label': 'Melhorar laço', onClick: () => (mexerLaco(a.id, b.id, 1), salvar(), desenharLacos()) }, '+'));
-      }) : [h('p', { class: 'vazio' }, 'Com dois ou mais personagens no grupo, os laços aparecem aqui.')]));
-    }
     function pescarNaTela(f, a) {
       RPG.pesca.abrir({
         ficha: f, terreno: terrenoNome(),
@@ -171,24 +143,6 @@
       salvar();
       desenharTudo();
     }
-    function desenharFogo() {
-      const g = camp().grupo || [];
-      fogoEl.replaceChildren(...(g.length ? g.map((f) => {
-        const feito = F.feito[f.id];
-        const sel = h('select', { class: 'sel', 'aria-label': 'Com quem conversar', onChange: (e) => (escolha[f.id] = e.target.value) }, h('option', { value: '' }, 'com quem…'), ...g.filter((x) => x.id !== f.id).map((x) => h('option', { value: x.id, selected: escolha[f.id] === x.id }, x.nome)));
-        return h('div', { class: 'ac-membro' + (feito ? ' feito' : '') },
-          h('div', { class: 'ac-membro-nome' }, h('b', {}, f.nome), feito ? h('small', { class: 'dica' }, 'já agiu hoje') : h('small', { class: 'dica' }, 'escolha uma atividade')),
-          feito ? h('div', {}, h('p', { class: 'ac-res' }, feito.res),
-            RPG.pesca && !ATIVS.find((a) => a.id === 'pescar').ok() ? h('button', { type: 'button', class: 'btn pequeno', title: 'Sem gastar a atividade do dia e sem ganhar comida', onClick: () => RPG.pesca.abrir({ ficha: f, terreno: terrenoNome(), diversao: true, aoFim: () => salvar() }) }, '🎣 Pescar por diversão') : null) : h('div', { class: 'ac-ativs' }, ...ATIVS.map((a) => {
-            const bloq = a.ok();
-            return h('button', { type: 'button', class: 'btn pequeno', title: bloq || a.dica, disabled: !!bloq, onClick: () => fazer(f, a) }, `${a.ic} ${a.rot}`);
-          }), h('span', { class: 'ac-conv' }, sel)));
-      }) : [h('p', { class: 'vazio' }, 'Nenhum personagem no grupo.')]),
-      h('div', { class: 'ac-noite' },
-        h('button', { type: 'button', class: 'btn', title: 'Combine ingredientes, escolha o método e cuide do ponto', onClick: () => RPG.cozinha.abrir({ salvar, aoFim: () => desenharTudo() }) }, '🍲 Cozinha'),
-        h('button', { type: 'button', class: 'btn', disabled: F.noite, onClick: encerrarNoite }, F.noite ? '🌙 Noite encerrada' : '🌙 Encerrar a noite (checar brigas)'),
-        h('small', { class: 'dica' }, 'Pares com laço 2 ou menos podem brigar durante a noite (1 em 6).')));
-    }
     function encerrarNoite() {
       const g = camp().grupo || [];
       const achou = [];
@@ -204,27 +158,93 @@
         else if (pantano && d(8) === 1) { RPG.males.dar(f, RPG.males.preset('Febre do pântano')); doentes.push(`${f.nome} pegou Febre do pântano`); }
       }
       F.noite = true;
-      nota((achou.length ? `Briga no acampamento: ${achou.join('; ')} (laço −1, moral −1).` : 'A noite passou em paz.') + (doentes.length ? ' ' + doentes.join('; ') + '.' : ''));
+      nota((achou.length ? `Briga no acampamento: ${achou.join('; ')} (laço −1).` : 'A noite passou em paz.') + (doentes.length ? ' ' + doentes.join('; ') + '.' : ''));
       salvar();
       desenharTudo();
     }
-    function desenharLog() {
-      logEl.replaceChildren(h('h3', {}, '📜 Últimas do acampamento'), ...(M.log.length ? M.log.slice(0, 12).map((x) => h('div', { class: 'or-item' }, h('div', { class: 'or-item-txt' }, h('small', {}, 'Dia ' + x.dia), h('span', {}, x.texto)))) : [h('p', { class: 'vazio' }, 'Nada ainda. As atividades do fogo aparecem aqui e no Diário.')]));
-    }
-    function desenharTudo() { desenharGeral(); desenharLacos(); desenharFogo(); desenharLog(); }
 
-    container.replaceChildren(h('div', { class: 'or-pagina' },
-      h('header', { class: 'mapa-cab' }, h('h2', { class: 'wiki-titulo-fixo' }, '🏕️ Acampamento'), h('button', { type: 'button', class: 'btn pequeno', onClick: () => RPG.irPara('mapa') }, '← Desmontar e voltar ao mapa'), h('span', { class: 'dica' }, `Dia ${camp().relogio.dia} · cada personagem faz uma atividade por dia`)),
-      h('div', { class: 'or-grade' },
-        h('div', { class: 'or-col' },
-          h('section', { class: 'or-card' }, h('h3', {}, '💪 Moral do grupo'), geralEl, h('h4', {}, 'Laços'), lacosEl),
-          h('section', { class: 'or-card' }, logEl),
-          cardReputacao(salvar, () => render(container, c0, o))),
-        h('div', { class: 'or-col' },
-          h('section', { class: 'or-card' }, h('h3', {}, '🔥 Fogo de acampamento'), h('p', { class: 'dica' }, 'Cada um rola um d20 (moral alta dá +1, baixa dá −1). Os efeitos entram sozinhos: comida, vida, medidores e laços.'), fogoEl)),
-          RPG.males ? RPG.males.card(salvar, () => render(container, c0, o)) : null,
-          RPG.transporte ? RPG.transporte.card(salvar, () => render(container, c0, o)) : null,
-          RPG.clima ? RPG.clima.card(salvar, () => render(container, c0, o)) : null)));
+    const botao = (rot, fn, extra) => h('button', { type: 'button', class: 'btn pequeno', onClick: fn, ...extra }, rot);
+    const diversao = (f) => RPG.pesca.abrir({ ficha: f, terreno: terrenoNome(), diversao: true, aoFim: () => salvar() });
+    const cozinha = () => RPG.cozinha.abrir({ salvar, aoFim: () => desenharTudo() });
+
+    // balão do personagem escolhido
+    function balao(f) {
+      const g = camp().grupo || [];
+      const feito = F.feito[f.id];
+      if (feito) return h('div', { class: 'ca-balao' }, h('b', {}, f.nome), h('p', {}, feito.res),
+        temAgua() && RPG.pesca ? botao('🎣 Pescar por diversão', () => diversao(f)) : null);
+      const com = h('select', { class: 'sel', 'aria-label': 'Com quem conversar', onChange: (e) => (escolha[f.id] = e.target.value) },
+        h('option', { value: '' }, 'com quem…'), ...g.filter((x) => x.id !== f.id).map((x) => h('option', { value: x.id, selected: escolha[f.id] === x.id }, x.nome)));
+      return h('div', { class: 'ca-balao' }, h('b', {}, f.nome + ': o que fazer?'),
+        h('div', { class: 'ca-ativs' },
+          ...ATIVS.filter((a) => a.id !== 'pescar' || temAgua()).map((a) => botao(`${a.ic} ${a.rot}`, () => fazer(f, a), { title: a.ok() || a.dica, disabled: !!a.ok() })),
+          g.length > 1 ? com : null));
+    }
+
+    // objetos clicáveis da cena
+    const objeto = (classe, rot, fn, extra) => h('button', { type: 'button', class: 'ca-obj ' + classe, onClick: fn, ...extra }, rot);
+
+    function cena() {
+      const g = camp().grupo || [];
+      const min = camp().relogio.min;
+      const ceu = min < 300 || min >= 1140 ? 'noite' : min < 420 || min >= 1020 ? 'tarde' : 'dia';
+      const clima = String((camp().mapa || {}).clima || '');
+      const agua = temAgua();
+      if (!g.some((f) => f.id === sel)) sel = (g.find((f) => !F.feito[f.id]) || g[0] || {}).id;
+      const quem = g.find((f) => f.id === sel);
+      return h('div', { class: `ca-cena ${ceu}${/chuva|tempestade/.test(clima) ? ' chuva' : ''}${/neve/.test(clima) ? ' neve' : ''}${agua ? ' com-agua' : ''}` },
+        h('i', { class: 'ca-astro', 'aria-hidden': 'true' }),
+        h('i', { class: 'ca-mata', 'aria-hidden': 'true' }),
+        h('i', { class: 'ca-chao', 'aria-hidden': 'true' }),
+        agua ? h('i', { class: 'ca-agua', 'aria-hidden': 'true' }) : null,
+        h('div', { class: 'ca-roda' }, ...(g.length ? g.map((f) => {
+          const feito = F.feito[f.id];
+          const a = feito && ATIVS.find((x) => x.id === feito.ativ);
+          return h('button', { type: 'button', class: 'ca-card' + (f.id === sel ? ' sel' : '') + (feito ? ' feito' : ''), 'aria-pressed': String(f.id === sel), onClick: () => ((sel = f.id), desenharTudo()) },
+            h('span', { class: 'ca-arte' }, f.imagem ? h('img', { src: f.imagem, alt: '' }) : h('span', {}, String(f.nome || '?').charAt(0).toUpperCase())),
+            a ? h('span', { class: 'ca-selo', title: a.rot }, a.ic) : null,
+            h('span', { class: 'ca-nome' }, f.nome));
+        }) : [h('p', {}, 'Nenhum personagem no grupo.')])),
+        h('div', { class: 'ca-fogo', 'aria-hidden': 'true' }, h('i', {}), h('i', {}), h('i', {})),
+        objeto('ca-tenda', F.noite ? 'Noite encerrada' : 'Dormir', encerrarNoite, { disabled: F.noite, title: 'Encerrar a noite (pares com laço 2 ou menos podem brigar)' }),
+        RPG.cozinha ? objeto('ca-panela', 'Cozinha', cozinha, { title: 'Combine ingredientes e cozinhe' }) : null,
+        agua && quem ? objeto('ca-vara', 'Pescar', () => (F.feito[quem.id] ? diversao(quem) : fazer(quem, ATIVS.find((a) => a.id === 'pescar'))), { title: 'Pescar com ' + quem.nome }) : null,
+        quem ? balao(quem) : null);
+    }
+
+    function abaGrupo() {
+      const g = camp().grupo || [];
+      const pares = [];
+      for (let i = 0; i < g.length; i++) for (let j = i + 1; j < g.length; j++) pares.push([g[i], g[j]]);
+      return h('div', { class: 'ca-paineis' },
+        h('section', { class: 'or-card' }, h('h3', {}, '🤝 Laços'), ...(pares.length ? pares.map(([a, b]) => {
+          const v = laco(a.id, b.id);
+          const n = nivelLaco(v);
+          return h('div', { class: 'ac-laco' + (v <= 2 ? ' mau' : v >= 9 ? ' bom' : '') },
+            h('span', { class: 'ac-laco-nomes' }, `${a.nome} ↔ ${b.nome}`),
+            h('span', { class: 'ac-laco-nivel' }, `${n[1]} ${n[0]}`),
+            botao('−', () => (mexerLaco(a.id, b.id, -1), salvar(), desenharTudo()), { 'aria-label': 'Piorar laço' }),
+            h('b', { class: 'ac-laco-v' }, String(v)),
+            botao('+', () => (mexerLaco(a.id, b.id, 1), salvar(), desenharTudo()), { 'aria-label': 'Melhorar laço' }));
+        }) : [h('p', { class: 'vazio' }, 'Com dois ou mais personagens, os laços aparecem aqui.')])),
+        RPG.males ? RPG.males.card(salvar, desenharTudo) : null);
+    }
+    const abaViagem = () => h('div', { class: 'ca-paineis' },
+      RPG.transporte ? RPG.transporte.card(salvar, desenharTudo) : null,
+      RPG.clima ? RPG.clima.card(salvar, desenharTudo) : null,
+      cardReputacao(salvar, desenharTudo));
+    const abaDiario = () => h('div', { class: 'ca-paineis' }, h('section', { class: 'or-card' }, h('h3', {}, '📜 Últimas do acampamento'),
+      ...(M.log.length ? M.log.slice(0, 12).map((x) => h('div', { class: 'or-item' }, h('div', { class: 'or-item-txt' }, h('small', {}, 'Dia ' + x.dia), h('span', {}, x.texto)))) : [h('p', { class: 'vazio' }, 'Nada ainda.')])));
+
+    const ABAS = [['cena', '🔥 Acampamento', cena], ['grupo', '🤝 Grupo', abaGrupo], ['viagem', '🧭 Viagem', abaViagem], ['diario', '📜 Diário', abaDiario]];
+    function desenharTudo() {
+      container.replaceChildren(h('div', { class: 'ca-tela' },
+        h('header', { class: 'ca-cab' },
+          h('nav', { class: 'ca-abas' }, ...ABAS.map(([id, rot]) => botao(rot, () => ((aba = id), desenharTudo()), { class: 'btn pequeno' + (aba === id ? ' primario' : ''), 'aria-pressed': String(aba === id) }))),
+          h('span', { class: 'dica', title: 'Cada personagem faz uma atividade por dia: clique no card e escolha. Os efeitos (comida, vida, medidores e laços) entram sozinhos.' }, `Dia ${camp().relogio.dia} · ?`),
+          botao('← Desmontar acampamento', () => RPG.irPara('mapa'))),
+        ABAS.find((x) => x[0] === aba)[2]()));
+    }
     desenharTudo();
   }
 

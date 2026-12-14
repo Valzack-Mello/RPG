@@ -197,6 +197,18 @@ DECISÕES DO GLEDSON PARA A PRÓXIMA ETAPA (Poções, Bombas, Cozinha, Coliseu)
 
 DIÁRIO (mais novo primeiro)
 
+[13/12/2026] IA2 — 1.133.0 (junção)
+ATENÇÃO IA1: parta desta versão. Seu próximo número é 1.134.0 (batedor passa
+para 1.134, cheque 1.135, assalto 1.136).
+- Os dois usaram 1.132.0. Juntei: a sua (banco.js, batalha.js, modelo.js,
+  wiki.js) + a minha (acampamento.js, css/acampamento.css novo, index.html).
+  Nenhum arquivo de código em comum.
+- Tela do acampamento refeita como cena. A Cozinha abre pela PANELA
+  (RPG.cozinha.abrir, como antes).
+- Moral na GAVETA (decisão do Gledson): modMoral() devolve 0 (vale também para
+  oficios.js e perseguicao.js). db().geral continua salvo, só não aparece.
+- GAVETA: moral do grupo; perseguição e fuga.
+
 [14/12/2026] IA1 — 1.132.0
 - Saque em batalha. batalha.js: saquearCaidos() (roda após o fim de cada rodada, logo depois do "ressuscitarJog"),
   entDe/pctSaque; inimigo guarda i.levou=[{fid,n}] e devolve ao dono na vitória (se não fugiu); bt.caidos evita
