@@ -469,6 +469,7 @@
       ...(['incomum', 'rara', 'epica', 'lendaria'].includes(e.raridade) ? { raridade: e.raridade } : {}),
       ...(e.efeitoSempre ? { efeitoSempre: true } : {}),
       ...(e.zona ? { zona: true } : {}),
+      ...(e.naoAceitaCheque === true ? { naoAceitaCheque: true } : {}),
       ...(e.banco === true ? { banco: true, ...(e.bancoJuros != null && e.bancoJuros !== '' && Number(e.bancoJuros) >= 0 ? { bancoJuros: Math.min(50, Number(e.bancoJuros)) } : {}), ...(e.bancoEmprestimo != null && e.bancoEmprestimo !== '' && Number(e.bancoEmprestimo) >= 0 ? { bancoEmprestimo: Math.min(99999, Math.round(Number(e.bancoEmprestimo))) } : {}) } : {}),
       ...(e.cassino === true ? { cassino: true, ...(Number(e.fichaCompra) > 0 ? { fichaCompra: Number(e.fichaCompra) } : {}), ...(Number(e.fichaResgate) > 0 ? { fichaResgate: Number(e.fichaResgate) } : {}), ...(Array.isArray(e.vip) && e.vip.length ? { vip: [...new Set(e.vip.map(String))] } : {}), ...(Number(e.pokerBlind) >= 2 ? { pokerBlind: Math.min(1000, Math.round(Number(e.pokerBlind))) } : {}), ...(e.casaGrupo === true ? { casaGrupo: true } : {}), ...(Number(e.casaPreco) > 0 ? { casaPreco: Math.round(Number(e.casaPreco)) } : {}), ...(Number(e.tesouro) > 0 ? { tesouro: Math.round(Number(e.tesouro)) } : {}), ...(Number(e.fechadura) >= 4 && Number(e.fechadura) <= 16 && Number(e.fechadura) !== 9 ? { fechadura: Math.round(Number(e.fechadura)) } : {}), ...(e.fiadoMax != null && e.fiadoMax !== '' && Number(e.fiadoMax) >= 0 ? { fiadoMax: Math.min(99999, Math.round(Number(e.fiadoMax))) } : {}), ...(Number(e.vipApostado) > 0 ? { vipApostado: Math.round(Number(e.vipApostado)) } : {}), ...(Number(e.torneioEntrada) > 0 ? { torneioEntrada: Math.round(Number(e.torneioEntrada)) } : {}), ...(Array.isArray(e.premios) && e.premios.length ? { premios: e.premios.map((x) => ({ id: x.id || uid(), ref: String(x.ref || ''), fichas: Math.max(1, Math.round(Number(x.fichas) || 1)) })) } : {}) } : {}),
       ...(Array.isArray(e.cidades) && e.cidades.length ? { cidades: [...new Set(e.cidades.map(String))] } : {}),
@@ -1820,21 +1821,21 @@
 "• Chance por visita (dobra se o bolso passar de 500): segurança 1 = 15%, 2 = 10%, 3 = 6%, 4 = 3%, 5 = 1%.\n" +
 "• Com mais de 100 no bolso aparece o aviso \"Alguém te observa\".\n" +
 "• Você rola 2d6 + bônus contra 8. Notou: gritar por guardas, perseguir ou deixar. Não notou: perde 10% do bolso (mínimo 5, máximo 150).\n" +
-"• Cheque ao portador também poderá ser roubado (quando o cheque existir).\n\n" +
+"• O batedor de carteira tem 50% de chance de levar também o maior cheque ao portador de quem foi roubado.\n\n" +
 "═══ 6. ASSALTO AO BANCO, EVENTO RARO (PLANEJADO) ═══\n" +
 "• Chance por dia na cidade: segurança 1 = 6%, 2 = 3%, 3 = 1,5%, 4 = 0,5%, 5 = 0%.\n" +
 "• Os assaltantes são uma criatura ou grupo escolhido na Wiki, no banco.\n" +
 "• Escolhas: ENFRENTAR (Batalha; vencendo, o banco paga recompensa e o banqueiro vira amigo), FICAR QUIETO (banco fecha 2 dias), ADERIR (ganha parte do saque, fica Procurado 7 dias: guardas hostis, banco bloqueado, reputação cai).\n" +
 "• O dinheiro dos clientes NÃO é roubado (o banco tem seguro).\n" +
 "• Planejar um assalto próprio (reconhecer, arrombar o cofre, fugir) fica para depois, se quisermos.\n\n" +
-"═══ 7. CHEQUE E CARTA DE CRÉDITO (PLANEJADO) ═══\n" +
-"• São itens no inventário, emitidos no banco. O valor sai da conta na emissão (não existe cheque sem fundos).\n" +
+"═══ 7. CHEQUE E CARTA DE CRÉDITO (JÁ NO JOGO) ═══\n" +
+"• No banco, botão \"Cheques e cartas de crédito\". São itens no inventário (com o campo Código). O valor sai da conta na emissão (não existe cheque sem fundos).\n" +
 "• Cheque ao portador: quem tiver o papel desconta. Taxa 2%. Pode ser dado, usado como pagamento e roubado.\n" +
 "• Carta de crédito: só o dono desconta, só na agência de destino escolhida. Taxa 1%. Perdeu? Segunda via (5%, 7 dias) e a antiga é anulada.\n" +
 "• Validade 30 dias; depois o banco desconta com 10% de taxa.\n" +
 "• Missões e NPCs podem pagar em cheque. Lojas de cidade com banco aceitam (dá para desligar por loja).\n\n" +
 "═══ 8. ORDEM DE CONSTRUÇÃO ═══\n" +
-"FEITOS: saque em batalha (1.132) e segurança + batedor de carteira (1.134). FALTAM: cheque e carta de crédito · assalto ao banco. Depois: Poções, Bombas, Coliseu.\n";
+"FEITOS: saque em batalha (1.132), segurança + batedor de carteira (1.134) e cheque + carta de crédito (1.135). FALTA: assalto ao banco. Depois: Poções, Bombas, Coliseu.\n";
   function semearGuias(c) {
     removerCritico(c);
     c.guias = c.guias && typeof c.guias === 'object' ? c.guias : {};
@@ -1852,12 +1853,12 @@
       c.guias.efeitos = 5;
     }
     if (!c.guias.banco) {
-      c.guias.banco = 5;
+      c.guias.banco = 6;
       c.anotacoes.push({ id: uid(), titulo: '📘 Guia: Dinheiro, Banco e Riscos', texto: GUIA_BANCO, atualizada: Date.now() });
-    } else if (c.guias.banco < 5) {
+    } else if (c.guias.banco < 6) {
       const n = c.anotacoes.find((a) => a.titulo === '📘 Guia: Dinheiro, Banco e Riscos');
       if (n) (n.texto = GUIA_BANCO), (n.atualizada = Date.now());
-      c.guias.banco = 5;
+      c.guias.banco = 6;
     }
     if (!c.guias.criaturas) {
       c.guias.criaturas = 1;

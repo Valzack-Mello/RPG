@@ -2462,6 +2462,7 @@
       const num = (k, rot, ph, max) => h('label', { class: 'we-linha' }, rot + ' ', h('input', { type: 'number', class: 'cr-num', min: 0, max, step: 1, value: e[k] != null ? e[k] : '', placeholder: ph, onInput: (ev) => { const n = parseFloat(ev.target.value); (Number.isFinite(n) && n >= 0 ? (e[k] = n) : delete e[k]); o.mudou(); } }));
       const raiz = h('div', { class: 'we-cassino' });
       const desenhar = () => raiz.replaceChildren(h('strong', {}, '🏦 Banco'),
+        h('label', { class: 'chk' }, h('input', { type: 'checkbox', checked: !!e.naoAceitaCheque, onChange: (ev) => { ev.target.checked ? (e.naoAceitaCheque = true) : delete e.naoAceitaCheque; o.mudou(); } }), ' 📜 Esta loja não aceita trocar cheque por ouro'),
         h('label', { class: 'chk' }, h('input', { type: 'checkbox', checked: !!e.banco, onChange: (ev) => { ev.target.checked ? (e.banco = true) : (delete e.banco, delete e.bancoJuros, delete e.bancoEmprestimo); o.mudou(); desenhar(); } }), ' Este local é um banco (guarda ouro, juros, empréstimo, cofre de itens)'),
         ...(e.banco ? [num('bancoJuros', 'Juros do saldo (% por semana, vazio = 2):', '2', 50), num('bancoEmprestimo', 'Limite do empréstimo (ouro, vazio = 300, 0 = sem empréstimo):', '300', 99999), h('p', { class: 'dica' }, 'Há um banco só: o saldo vale em todas as agências. Ponha a agência dentro de uma cidade grande, como Local de Comércio.')] : []));
       bancoRedesenhar = desenhar;

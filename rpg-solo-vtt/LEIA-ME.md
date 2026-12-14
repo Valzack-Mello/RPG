@@ -1,5 +1,13 @@
 # RPG Solo VTT — versão 1.63.0
 
+## Novidades da versão 1.135.0
+
+- **Cheque e carta de crédito.** No banco há o botão **📜 Cheques e cartas de crédito**. O valor sai da conta na hora (não existe cheque sem fundos) e o papel vira um item no inventário, com o campo Código. Vale 30 dias; vencido, o banco desconta 10%.
+- **Cheque ao portador** (taxa 2%): quem tiver o papel desconta em qualquer agência, em dinheiro ou depositando na conta. **Pode ser roubado** pelo batedor de carteira (50% de chance de ele levar também o maior cheque).
+- **Carta de crédito** (taxa 1%): nominal; só quem emitiu desconta, e só na agência de destino escolhida. Se perder, **2ª via** (5%, 7 dias): o banco anula a carta antiga e devolve o valor menos 5%.
+- **Lojas** com itens à venda trocam cheque ao portador por ouro e ficam com 5% (botão "Trocar cheque por ouro"). Na Wiki, o quadrinho "Esta loja não aceita trocar cheque" desliga isso.
+- NPCs e missões podem pagar em cheque (`RPG.banco.darCheque`).
+
 ## Novidades da versão 1.134.0
 
 - **Segurança da cidade.** Na Wiki, em um local Externo (cidade ou bairro) há o campo novo **🛡️ Segurança** de 1 a 5 (padrão 3; o bairro usa a da cidade se ficar vazio).

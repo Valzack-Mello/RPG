@@ -197,6 +197,14 @@ DECISÕES DO GLEDSON PARA A PRÓXIMA ETAPA (Poções, Bombas, Cozinha, Coliseu)
 
 DIÁRIO (mais novo primeiro)
 
+[14/12/2026] IA1 — 1.135.0
+- Cheque e carta (banco.js). camp.banco.cheques=[{id,valor,emissor,emissorNome,tipo:'portador'|'carta',destino,destinoNome,dia,validade,via}].
+  O papel é um item do inventário com tag 'Cheque' e campo 'Código' = id; só vale se o registro existir. API: emitir, descontar,
+  darCheque(f,valor,nome), pedirSegundaVia, roubarCheque (usado pelo batedor.js), trocarNaLoja (botão em local.js). Campo do local:
+  naoAceitaCheque (wiki.js bancoForm + modelo.js).
+- Testado: emitir (100+2, carta 200+2), saldo insuficiente, carta no banco errado, carta no destino, receber em dinheiro, vencido (−10%),
+  2ª via (+95 após 8 dias), loja (+190), roubo. Não testado: telas pequenas, inventário cheio ao emitir.
+
 [14/12/2026] IA1 — 1.134.0
 - Batedor de carteira (src/js/batedor.js, RPG.batedor). Gancho: local.js, no card de um ponto dentro de abrirVila, chama
   RPG.batedor.checar(vila, ent, ctx, seguir, trilha) antes de janelaLocal. Campo novo seguranca (1-5) nos locais

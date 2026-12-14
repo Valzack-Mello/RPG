@@ -24,11 +24,13 @@
       if (!c || typeof c !== 'object') continue;
       contas[id] = { saldo: inteiro(c.saldo), dia: Math.max(1, inteiro(c.dia) || 1), divida: inteiro(c.divida), diaDivida: Math.max(0, inteiro(c.diaDivida)) };
     }
-    return { contas, extrato: (Array.isArray(x.extrato) ? x.extrato : []).slice(-40).filter((e) => e && e.txt).map((e) => ({ dia: Math.max(1, inteiro(e.dia) || 1), txt: String(e.txt).slice(0, 140) })) };
+    const cheques = (Array.isArray(x.cheques) ? x.cheques : []).slice(-100).filter((c) => c && c.id && inteiro(c.valor) > 0).map((c) => ({ id: String(c.id).slice(0, 12), valor: inteiro(c.valor), emissor: String(c.emissor || ''), emissorNome: String(c.emissorNome || '').slice(0, 40), tipo: c.tipo === 'carta' ? 'carta' : 'portador', destino: String(c.destino || ''), destinoNome: String(c.destinoNome || '').slice(0, 40), dia: Math.max(1, inteiro(c.dia) || 1), validade: Math.max(1, inteiro(c.validade) || 1), via: inteiro(c.via) }));
+    return { contas, cheques, extrato: (Array.isArray(x.extrato) ? x.extrato : []).slice(-40).filter((e) => e && e.txt).map((e) => ({ dia: Math.max(1, inteiro(e.dia) || 1), txt: String(e.txt).slice(0, 140) })) };
   }
   function db() {
     const c = camp();
     if (!c.banco || typeof c.banco.contas !== 'object') c.banco = normalizar(c.banco);
+    if (!Array.isArray(c.banco.cheques)) c.banco.cheques = [];
     return c.banco;
   }
   function conta(f) {
@@ -71,6 +73,8 @@
     const aviso = [];
     let f = D.ativa();
     for (const g of RPG.getCamp().grupo || []) for (const l of acertar(g, ponto)) if (g === f) aviso.push(l);
+    aviso.push(...processarSegundaVias());
+    let modo = 'conta';
     const corpo = h('div', { class: 'banco' });
     let valor = 0;
     const ouroDoBolso = () => inteiro(f.ouro);
@@ -110,7 +114,36 @@
       aviso.length = 0; salvar(); desenhar();
     }
 
+    function desenharCheques() {
+      const c = conta(f);
+      const grupo = RPG.getCamp().grupo || [];
+      const inp = h('input', { type: 'number', min: 1, step: 1, value: valor || '', placeholder: 'Valor', class: 'bk-valor', 'aria-label': 'Valor do papel', onInput: (e) => (valor = inteiro(e.target.value)) });
+      const outras = bancos().filter((b) => b.id !== ponto.id);
+      const dest = h('select', { class: 'sel', 'aria-label': 'Agência de destino' }, ...(outras.length ? outras : [{ id: '', nome: '(só existe este banco)' }]).map((b) => h('option', { value: b.id }, b.nome)));
+      const emitirAcao = (tipo) => () => { const d = outras.find((b) => b.id === dest.value); const erro = emitir(f, tipo, valor, tipo === 'carta' ? d : null); if (erro) return RPG.toast(erro); aviso.length = 0; salvar(); desenharCheques(); };
+      const papeisAgora = papeis();
+      const minhas = cx().filter((ch) => ch.tipo === 'carta' && ch.emissor === f.id);
+      const pinta = (...x) => corpo.replaceChildren(...x.filter(Boolean));
+      pinta(
+        ...aviso.map((t) => h('p', { class: 'banco-aviso' }, t)),
+        h('div', { class: 'banco-saldos' }, h('div', {}, h('small', {}, `👛 Bolso de ${f.nome}`), h('b', {}, `${inteiro(f.ouro)} ${nl()}`)), h('div', { class: 'seguro' }, h('small', {}, '🏦 Saldo'), h('b', {}, `${c.saldo} ${nl()}`))),
+        h('div', { class: 'or-linha' }, h('button', { type: 'button', class: 'btn pequeno', onClick: () => { modo = 'conta'; aviso.length = 0; desenhar(); } }, '‹ Voltar à conta')),
+        h('p', { class: 'dica' }, 'O valor sai da sua conta na hora (não existe cheque sem fundos). Vale 30 dias; vencido, o banco desconta 10%.'),
+        h('h4', { class: 'sub-titulo' }, 'Emitir'),
+        h('div', { class: 'or-linha' }, inp, h('button', { type: 'button', class: 'btn pequeno', onClick: emitirAcao('portador'), title: 'Qualquer um com o papel desconta; pode ser roubado' }, '📜 Cheque ao portador (taxa 2%)')),
+        h('div', { class: 'or-linha' }, h('span', {}, 'Carta para'), dest, h('button', { type: 'button', class: 'btn pequeno', disabled: !outras.length, onClick: emitirAcao('carta'), title: 'Só você desconta, só na agência escolhida' }, '✉️ Carta de crédito (taxa 1%)')),
+        h('h4', { class: 'sub-titulo' }, 'Papéis no grupo'),
+        ...(papeisAgora.length ? papeisAgora.map((p) => {
+          if (!p.ch) return h('div', { class: 'of-mat' }, h('span', { class: 'of-mat-n' }, `📜 ${p.it.nome} (anulado ou já descontado)`), h('button', { type: 'button', class: 'btn-mini', onClick: () => { tirarPapel(codigoDe(p.it)); desenharCheques(); } }, 'Jogar fora'));
+          const venc = hoje() > p.ch.validade, resta = p.ch.validade - hoje();
+          const acao = (modoD, rot) => h('button', { type: 'button', class: 'btn pequeno', onClick: () => { const e = descontar(f, p.ch, modoD, ponto); if (e) return RPG.toast(e); aviso.length = 0; salvar(); desenharCheques(); } }, rot);
+          return h('div', { class: 'of-mat' }, h('span', { class: 'of-mat-n' }, `${p.ch.tipo === 'carta' ? '✉️' : '📜'} ${p.ch.valor} · ${p.ch.tipo === 'carta' ? 'carta para ' + p.ch.destinoNome : 'ao portador'} · de ${p.ch.emissorNome} · ${venc ? 'VENCIDO' : resta + ' dia' + (resta === 1 ? '' : 's')} · com ${p.f.nome}`), acao('depositar', `Depositar (${f.nome})`), acao('sacar', 'Receber em dinheiro'));
+        }) : [h('p', { class: 'vazio' }, 'Nenhum cheque ou carta no inventário do grupo.')]),
+        minhas.length ? h('h4', { class: 'sub-titulo' }, 'Perdeu uma carta?') : null,
+        ...minhas.map((ch) => h('div', { class: 'of-mat' }, h('span', { class: 'of-mat-n' }, `✉️ ${ch.valor} para ${ch.destinoNome}${ch.via ? ' · 2ª via em ' + Math.max(0, ch.via - hoje()) + ' dia(s)' : ''}`), ch.via ? null : h('button', { type: 'button', class: 'btn pequeno', title: 'Em 7 dias o banco anula a carta e devolve o valor menos 5%', onClick: () => { pedirSegundaVia(ch); salvar(); desenharCheques(); } }, 'Pedir 2ª via (5%, 7 dias)'))));
+    }
     function desenhar() {
+      if (modo === 'cheques') return desenharCheques();
       const c = conta(f);
       const grupo = RPG.getCamp().grupo || [];
       const outros = grupo.filter((g) => g !== f);
@@ -137,13 +170,106 @@
         c.divida > 0
           ? h('div', { class: 'or-linha' }, h('span', { class: 'dica' }, `Cresce ${Math.round(DIVIDA_SEMANAL * 100)}% por semana. Se passar do prazo, o banco se paga com o seu saldo.`), quick('Pagar a quantia', () => mover('pag', valor)), quick('Quitar tudo', () => mover('pag', c.divida)))
           : max > 0 ? h('div', { class: 'or-linha' }, h('span', { class: 'dica' }, `Até ${max} ${nl()}, prazo de ${PRAZO_DIVIDA} dias.`), quick('Pedir a quantia', () => mover('emp', valor)), quick(`Pedir ${max}`, () => mover('emp', max))) : h('p', { class: 'dica' }, 'Este banco não faz empréstimos.'),
+        h('h4', { class: 'sub-titulo' }, '📜 Cheques e cartas de crédito'),
+        h('div', { class: 'or-linha' }, h('span', { class: 'dica' }, 'Leve dinheiro em papel e desconte em outra agência.'), quick('Abrir', () => { modo = 'cheques'; aviso.length = 0; desenhar(); })),
         h('h4', { class: 'sub-titulo' }, '📦 Cofre de itens'),
         h('div', { class: 'or-linha' }, h('span', { class: 'dica' }, 'Guarde itens e armas em segurança. Vale em todas as agências.'), quick('Abrir o cofre', () => { const fundo = corpo.closest('.modal-fundo'); if (fundo) fundo.remove(); salvar(); RPG.casa.bau({ id: '__banco', nome: 'Cofre do Banco', semOuro: true }, { mudou: salvar }, () => abrir(ponto, volta)); })),
         h('h4', { class: 'sub-titulo' }, '📄 Extrato'),
         ...(extratoDoGrupo.length ? extratoDoGrupo.map((e) => h('div', { class: 'banco-ext' }, h('small', { class: 'dica' }, `dia ${e.dia}`), ' ' + e.txt)) : [h('p', { class: 'vazio' }, 'Sem movimentos ainda.')]));
     }
     desenhar();
-    RPG.modal({ titulo: '🏦 ' + (ponto.nome || 'Banco'), corpo, botoes: [{ texto: '‹ Voltar', tipo: 'primario', onClick: volta }], classe: 'banco-modal', aoFechar: salvar });
+    RPG.modal({ titulo: '🏦 ' + (ponto.nome || 'Banco'), corpo, botoes: [{ texto: '‹ Voltar', tipo: 'primario', onClick: () => volta() }], classe: 'banco-modal', aoFechar: salvar });
+  }
+
+  // ---------- Cheques e cartas de crédito (1.135) ----------
+  // O papel é um item do inventário com o campo "Código"; só vale se o registro existir em camp.banco.cheques.
+  const TAXA = { portador: 0.02, carta: 0.01 }, TAXA_VENCIDO = 0.10, TAXA_2VIA = 0.05, VALIDADE = 30, DIAS_2VIA = 7;
+  const cx = () => db().cheques;
+  const codigoDe = (it) => { const c = (it.campos || []).find((k) => k.rotulo === 'Código'); return c ? c.valor : ''; };
+  const itensDe = (f) => { const b = RPG.blocos.blocoItens(f); return b ? b.itens : []; };
+  function bancos() {
+    const out = [];
+    for (const sec of (RPG.getCamp().wiki && RPG.getCamp().wiki.secoes) || []) for (const k of sec.categorias || []) for (const e of k.entradas || []) if (e.banco) out.push({ id: e.id, nome: e.nome });
+    return out;
+  }
+  function papeis() {
+    const out = [];
+    for (const f of RPG.getCamp().grupo || []) for (const it of itensDe(f)) if (it.tag === 'Cheque' && codigoDe(it)) out.push({ f, it, ch: cx().find((c) => c.id === codigoDe(it)) || null });
+    return out;
+  }
+  const tirarPapel = (cod) => { for (const f of RPG.getCamp().grupo || []) { const l = itensDe(f); const i = l.findIndex((it) => it.tag === 'Cheque' && codigoDe(it) === cod); if (i >= 0) { l.splice(i, 1); return true; } } return false; };
+  function criarPapel(f, ch) {
+    const nomeBanco = ch.tipo === 'carta' ? `Carta de crédito de ${ch.valor} (para ${ch.destinoNome})` : `Cheque ao portador de ${ch.valor}`;
+    const it = RPG.blocos.copiarDaWiki('lista', { id: 'cheque', nome: nomeBanco, tag: 'Cheque', campos: [{ rotulo: 'Código', valor: ch.id }, { rotulo: 'Valor', valor: String(ch.valor) }, { rotulo: 'Emitido por', valor: ch.emissorNome }, { rotulo: 'Vale até o dia', valor: String(ch.validade) }], descricao: ch.tipo === 'carta' ? `Só ${ch.emissorNome} desconta, só em ${ch.destinoNome}.` : 'Quem tiver o papel desconta em qualquer agência. Pode ser roubado.' });
+    const b = RPG.blocos.blocoItens(f);
+    if (!b) return false;
+    b.itens.push(it);
+    return true;
+  }
+  const novoId = () => Math.random().toString(36).slice(2, 8);
+  function emitir(f, tipo, valor, destino) {
+    const c = conta(f), v = inteiro(valor);
+    if (v <= 0) return 'Digite uma quantia.';
+    const taxa = Math.max(1, Math.ceil(v * TAXA[tipo]));
+    if (c.saldo < v + taxa) return `Saldo insuficiente: o papel custa ${v} + taxa de ${taxa}.`;
+    if (tipo === 'carta' && !destino) return 'Escolha a agência de destino.';
+    const ch = { id: novoId(), valor: v, emissor: f.id, emissorNome: f.nome, tipo, destino: destino ? destino.id : '', destinoNome: destino ? destino.nome : '', dia: hoje(), validade: hoje() + VALIDADE, via: 0 };
+    if (!criarPapel(f, ch)) return 'Sem espaço no inventário para o papel.';
+    c.saldo -= v + taxa; cx().push(ch);
+    extrato(f, `emitiu ${tipo === 'carta' ? 'carta' : 'cheque'} de ${v} (taxa ${taxa})`);
+    RPG.diario.registrar(`🏦 ${f.nome} emitiu ${tipo === 'carta' ? 'uma carta de crédito' : 'um cheque ao portador'} de ${v} ${nl()}.`);
+    return '';
+  }
+  // NPCs e missões podem pagar em cheque ao portador (sem sair da conta de ninguém)
+  function darCheque(f, valor, emissorNome) {
+    const ch = { id: novoId(), valor: inteiro(valor), emissor: '', emissorNome: emissorNome || 'Banco', tipo: 'portador', destino: '', destinoNome: '', dia: hoje(), validade: hoje() + VALIDADE, via: 0 };
+    if (ch.valor <= 0 || !criarPapel(f, ch)) return false;
+    cx().push(ch); return true;
+  }
+  // desconta um papel; devolve a mensagem de erro ou ''. modo: 'depositar' (na conta de quem desconta) ou 'sacar' (dinheiro no bolso)
+  function descontar(quem, ch, modo, ponto) {
+    if (!cx().includes(ch)) return 'Este papel não vale mais.';
+    if (ch.tipo === 'carta') {
+      if (ch.emissor !== quem.id) return 'Carta de crédito: só quem a emitiu pode descontar.';
+      if (ch.destino && ponto && ponto.id !== ch.destino) return `Esta carta só vale em ${ch.destinoNome}.`;
+    }
+    const vencido = hoje() > ch.validade;
+    const liquido = ch.valor - (vencido ? Math.ceil(ch.valor * TAXA_VENCIDO) : 0);
+    tirarPapel(ch.id); cx().splice(cx().indexOf(ch), 1);
+    if (modo === 'sacar') RPG.diario.darOuro(quem, liquido, 'cheque descontado no banco'); else conta(quem).saldo += liquido;
+    extrato(quem, `descontou ${ch.tipo === 'carta' ? 'carta' : 'cheque'} de ${ch.valor}${vencido ? ' (vencido, −10%)' : ''}: +${liquido}`);
+    return '';
+  }
+  // pedido de segunda via de uma carta: 7 dias depois, o banco anula o papel e devolve o valor menos 5%
+  function pedirSegundaVia(ch) { ch.via = hoje() + DIAS_2VIA; }
+  function processarSegundaVias() {
+    const linhas = [];
+    for (const ch of cx().slice()) {
+      if (!ch.via || hoje() < ch.via) continue;
+      const dono = (RPG.getCamp().grupo || []).find((g) => g.id === ch.emissor);
+      const liq = ch.valor - Math.ceil(ch.valor * TAXA_2VIA);
+      cx().splice(cx().indexOf(ch), 1);
+      if (dono) { conta(dono).saldo += liq; extrato(dono, `2ª via da carta de ${ch.valor}: +${liq} (papel antigo anulado)`); linhas.push(`📜 Segunda via pronta: ${liq} ${nl()} voltaram para ${dono.nome}. A carta antiga não vale mais.`); }
+    }
+    return linhas;
+  }
+  // batedor de carteira: 50% de levar também o maior cheque ao portador do personagem
+  function roubarCheque(f) {
+    const meus = papeis().filter((p) => p.f === f && p.ch && p.ch.tipo === 'portador').sort((a, b) => b.ch.valor - a.ch.valor);
+    if (!meus.length || Math.random() >= 0.5) return '';
+    tirarPapel(meus[0].ch.id);
+    return `o ${meus[0].it.nome}`;
+  }
+  const chequesPortador = () => papeis().filter((p) => p.ch && p.ch.tipo === 'portador');
+  // a loja troca o cheque por ouro, ficando com 5%
+  function trocarNaLoja(ponto, volta) {
+    const corpo = h('div', {});
+    const desenhar = () => {
+      const l = chequesPortador();
+      corpo.replaceChildren(...[h('p', { class: 'dica' }, 'A loja troca o cheque ao portador por ouro e fica com 5%. Cheque vencido não é aceito aqui; leve ao banco.'), ...(l.length ? l.map((p) => { const ok = hoje() <= p.ch.validade; const net = p.ch.valor - Math.ceil(p.ch.valor * 0.05); return h('div', { class: 'of-mat' }, h('span', { class: 'of-mat-n' }, `📜 ${p.ch.valor} (de ${p.ch.emissorNome}) · ${ok ? 'vale até o dia ' + p.ch.validade : 'vencido'}`), h('button', { type: 'button', class: 'btn pequeno', disabled: !ok, onClick: () => { tirarPapel(p.ch.id); cx().splice(cx().indexOf(p.ch), 1); RPG.diario.darOuro(p.f, net, `cheque trocado em ${ponto.nome || 'loja'}`); RPG.toast(`+${net} ${nl()}`); desenhar(); } }, `Trocar por ${net}`)); }) : [h('p', { class: 'vazio' }, 'Nenhum cheque ao portador no grupo.')])].filter(Boolean));
+    };
+    desenhar();
+    RPG.modal({ titulo: '📜 Trocar cheque', corpo, botoes: [{ texto: '‹ Voltar', tipo: 'primario', onClick: volta }] });
   }
 
   // ÚNICO jeito de tirar ouro do jogador por evento (batalha, ladrão…): tira só do bolso e devolve quanto saiu
@@ -153,5 +279,5 @@
     RPG.diario.darOuro(f, -n, motivo);
     return n;
   }
-  RPG.banco = { perder, abrir, normalizar, acertar, conta, saldo, emRisco, db };
+  RPG.banco = { perder, emitir, descontar, darCheque, roubarCheque, trocarNaLoja, chequesPortador, papeis, bancos, pedirSegundaVia, abrir, normalizar, acertar, conta, saldo, emRisco, db };
 })();
