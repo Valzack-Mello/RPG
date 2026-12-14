@@ -2452,6 +2452,9 @@
         h('strong', {}, '🏠 Residência'),
         h('label', { class: 'chk' }, h('input', { type: 'checkbox', checked: !!e.casaGrupo, onChange: (ev) => { ev.target.checked ? (e.casaGrupo = true) : delete e.casaGrupo; o.mudou(); } }), ' Já é a casa do grupo (cama, baú e visitas)'),
         num('casaPreco', 'À venda por (ouro, vazio = não vende):', '0'),
+        num('casaAluguel', 'Aluguel por semana (ouro, vazio = não aluga):', '0'),
+        h('div', { class: 'we-estacoes' }, h('small', { class: 'dica' }, 'Estações da casa (vazio = padrão: cama, baú, fogão e visitas). A imagem do local vira o fundo da tela da casa.'),
+          ...RPG.casa.ESTACOES.map((s) => h('label', { class: 'chk' }, h('input', { type: 'checkbox', checked: (e.casaEstacoes || RPG.casa.PADRAO).includes(s.k), onChange: (ev) => { const l = new Set(e.casaEstacoes || RPG.casa.PADRAO); ev.target.checked ? l.add(s.k) : l.delete(s.k); e.casaEstacoes = RPG.casa.ESTACOES.map((x) => x.k).filter((k) => l.has(k)); o.mudou(); } }), ` ${s.ic} ${s.nome}${s.breve ? ' (ainda sem função)' : ''}`))),
         num('fechadura', 'Dificuldade da fechadura (4 a 16, vazio = 9):', '9'),
         num('tesouro', 'Ouro escondido para quem arrombar:', '0'));
     }

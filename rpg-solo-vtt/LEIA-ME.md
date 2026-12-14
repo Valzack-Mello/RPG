@@ -1,5 +1,12 @@
 # RPG Solo VTT — versão 1.63.0
 
+## Novidades da versão 1.137.0
+
+- **Aluguel de residência (por semana).** Na Wiki, no local da casa (Aba "Serviços e cassino" › Residência), preencha **Aluguel por semana**. No jogo aparece "🔑 Alugar": paga-se adiantado (de uma em uma semana, no máximo 4 semanas à frente). Vencido, a porta se tranca (os itens ficam guardados no baú) e renovar custa +10%. A tela da casa avisa quando faltam 2 dias ou menos.
+- **Tela da casa.** "🏠 Entrar na casa" abre a imagem do local ao fundo com as **estações** em cartões: Cama (dormir), Fogão (cozinhar), Baú, Sala de visitas. Estação que a casa não tem aparece trancada.
+- **Estações por casa.** Na Wiki marque quais estações cada casa tem (sem marcar = cama, baú, fogão e visitas). Alquimia, Forja, Carpintaria e Mesa de estudo já podem ser marcadas, mas **ainda não têm função** (chegam com Poções, Forja etc.).
+- Compra da casa continua como antes.
+
 ## Novidades da versão 1.136.0
 
 - **Assalto ao banco (evento raro).** Ao entrar num banco, há chance por dia conforme a **Segurança** da cidade (1 a 5): 6 / 3 / 1,5 / 0,5 / 0 %. Só acontece se o banco tiver **Assaltantes** definidos na Wiki (criatura, quantidade e recompensa).

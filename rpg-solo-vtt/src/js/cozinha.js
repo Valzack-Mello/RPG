@@ -238,7 +238,7 @@
       if (cfg.aoFim) cfg.aoFim(p);
     }
 
-    modal = RPG.modal({ titulo: '🍲 Cozinha', corpo, botoes: [{ texto: 'Fechar' }], aoFechar: () => { salvar(); }, classe: 'cozinha-modal' });
+    modal = RPG.modal({ titulo: '🍲 Cozinha', corpo, botoes: [{ texto: 'Fechar' }], aoFechar: () => { salvar(); if (cfg.aoFechar) cfg.aoFechar(); }, classe: 'cozinha-modal' });
     telaEscolha();
     return { corpo, E };
   }

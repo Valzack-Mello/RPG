@@ -197,6 +197,12 @@ DECISÕES DO GLEDSON PARA A PRÓXIMA ETAPA (Poções, Bombas, Cozinha, Coliseu)
 
 DIÁRIO (mais novo primeiro)
 
+[14/12/2026] IA1 — 1.137.0
+- casa.js: aluguel por semana + tela da casa (abrirCasa). Campos do local: casaAluguel, casaEstacoes (chaves de RPG.casa.ESTACOES; sem lista = PADRAO cama/bau/fogao/visitas).
+  camp.casas[id].ate = último dia pago. minha(ponto) agora também é true se alugando(ponto). cozinha.abrir aceita cfg.aoFechar (volta à tela da casa).
+  Estações alquimia/forja/carpintaria/estudo marcadas como "breve" (sem função). Próximos: ligar Poções à alquimia, Forja, horta.
+- Testado em Playwright: alugar, renovar, vencer (+10%), limite de 4 semanas, tela, baú/cama/fogão e volta, normalização. Não testado: aparência com imagem real, telas pequenas, Wiki clicando de verdade.
+
 [14/12/2026] IA1 — 1.136.0
 - Assalto ao banco: novo src/js/assalto.js (carrega antes de banco.js). Disparo: batedor.checar() desvia para RPG.assalto.checar quando o ponto é banco.
   Dados em camp.banco: assalto{bancoId,bancoNome,ids,recompensa}, procurado{ate,cidadeId,cidadeNome}, fechado{bancoId:dia}, amigo{bancoId:true}, chk.

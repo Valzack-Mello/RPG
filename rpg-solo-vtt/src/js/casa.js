@@ -1,4 +1,6 @@
-// Casa do grupo e residências: comprar, dormir, baú, convidar amigos e arrombar portas.
+// Casa do grupo e residências: comprar, ALUGAR (por semana), tela da casa com estações, dormir, baú, convidar amigos e arrombar portas.
+// Campos do local na Wiki: casaGrupo, casaPreco (compra), casaAluguel (ouro por semana), casaEstacoes (lista de chaves de ESTACOES; sem lista = cama, baú, fogão e visitas).
+// Aluguel: camp.casas[id].ate = último dia pago (pago adiantado, no máximo 4 semanas à frente). Vencido: a porta se tranca (itens ficam no baú); renovar depois do vencimento custa +10%.
 (function () {
   const RPG = (window.RPG = window.RPG || {});
   const h = (t, p, ...k) => RPG.h(t, p, ...k.filter((x) => x != null && x !== false));
@@ -6,7 +8,21 @@
   const hoje = () => (camp().relogio && camp().relogio.dia) || 1;
   const salva = () => RPG.aoMudarRelogio && RPG.aoMudarRelogio();
   const dados = (id) => { const c = camp(); c.casas = c.casas || {}; const d = (c.casas[id] = c.casas[id] || { bau: [], ouro: 0, convites: {}, comprada: false, saque: false }); d.bau = d.bau || []; d.convites = d.convites || {}; d.ouro = d.ouro || 0; return d; };
-  const minha = (ponto) => !!ponto && (ponto.casaGrupo === true || dados(ponto.id).comprada === true);
+  const alugando = (ponto) => !!ponto && Number(ponto.casaAluguel) > 0 && (dados(ponto.id).ate || 0) >= hoje();
+  const minha = (ponto) => !!ponto && (ponto.casaGrupo === true || dados(ponto.id).comprada === true || alugando(ponto));
+  const ESTACOES = [
+    { k: 'cama', ic: '🛏️', nome: 'Cama', dica: 'Dormir 8h e descansar o grupo' },
+    { k: 'fogao', ic: '🍲', nome: 'Fogão', dica: 'Cozinhar (ponto perfeito mais largo)' },
+    { k: 'bau', ic: '📦', nome: 'Baú', dica: 'Guardar itens e ouro' },
+    { k: 'visitas', ic: '🎉', nome: 'Sala de visitas', dica: 'Convidar amigos e aliados' },
+    { k: 'alquimia', ic: '⚗️', nome: 'Bancada de alquimia', dica: 'Poções', breve: true },
+    { k: 'forja', ic: '🔨', nome: 'Forja e bigorna', dica: 'Consertar e melhorar equipamento', breve: true },
+    { k: 'carpintaria', ic: '🪚', nome: 'Bancada de carpintaria', dica: 'Flechas, ferramentas e armadilhas', breve: true },
+    { k: 'estudo', ic: '📚', nome: 'Mesa de estudo', dica: 'Mapas, livros e pistas', breve: true },
+  ];
+  const PADRAO = ['cama', 'bau', 'fogao', 'visitas'];
+  const estacoesDe = (ponto) => (Array.isArray(ponto.casaEstacoes) ? ponto.casaEstacoes : PADRAO);
+  const SEMANA = 7, MAX_ADIANTADO = 28;
   const moedaNl = () => RPG.moeda().nl;
   const clone = (x) => JSON.parse(JSON.stringify(x));
   const moradoresDe = (ent) => { const l = []; for (const sec of camp().wiki.secoes) if (sec.tipo === 'personagens') for (const c of sec.categorias) for (const p of c.entradas) if (p.residenciaRef === ent.id) l.push(p); return l; };
@@ -24,6 +40,57 @@
         RPG.toast('Casa comprada!'); ctx.mudou(); salva(); volta();
       } }],
     });
+  }
+
+  function alugar(ponto, ctx, volta) {
+    const f = RPG.diario.ativa(), d = dados(ponto.id), preco = Number(ponto.casaAluguel) || 0;
+    const vencida = (d.ate || 0) > 0 && d.ate < hoje();
+    const multa = vencida ? Math.ceil(preco * 0.1) : 0, custo = preco + multa;
+    const base = d.ate >= hoje() ? d.ate : hoje() - 1;
+    const cheio = base + SEMANA - hoje() + 1 > MAX_ADIANTADO;
+    RPG.modal({
+      titulo: '🔑 ' + (ponto.nome || 'Casa'),
+      corpo: h('div', { class: 'local-dialogo' },
+        h('p', {}, `Aluguel: ${preco} ${moedaNl()} por semana, pago adiantado. Uma semana paga vai até o dia ${base + SEMANA}.`),
+        vencida ? h('p', { class: 'dica' }, `O aluguel venceu no dia ${d.ate}: renovar agora custa +10% de multa (${multa} ${moedaNl()}).`) : null,
+        cheio ? h('p', { class: 'dica' }, 'Já está pago por quatro semanas: não dá para adiantar mais.') : null,
+        h('p', { class: 'dica' }, `${f.nome} tem ${f.ouro || 0} ${moedaNl()}.`)),
+      botoes: [{ texto: 'Voltar', onClick: volta }, ...(cheio ? [] : [{ texto: `Pagar uma semana (${custo})`, tipo: 'primario', onClick: () => {
+        if ((f.ouro || 0) < custo) { RPG.toast('Ouro insuficiente.'); return volta(); }
+        RPG.diario.darOuro(f, -custo, 'aluguel de ' + (ponto.nome || 'casa'));
+        d.ate = base + SEMANA;
+        RPG.diario.registrar(`🔑 O grupo pagou o aluguel de ${ponto.nome || 'uma casa'} (${custo} ${moedaNl()}), pago até o dia ${d.ate}.`);
+        RPG.toast(`Aluguel pago até o dia ${d.ate}.`); ctx.mudou(); salva(); volta();
+      } }])],
+    });
+  }
+
+  // tela da casa: imagem do local ao fundo e as estações como cartões por cima
+  function abrirCasa(ponto, ctx, volta) {
+    const d = dados(ponto.id), tem = estacoesDe(ponto);
+    const aqui = () => abrirCasa(ponto, ctx, volta);
+    const sair = (corpo, fn) => { const m = corpo.closest('.modal-fundo'); if (m) m.remove(); fn(); };
+    const acao = {
+      cama: () => dormir(ponto, ctx, aqui),
+      bau: () => bau(ponto, ctx, aqui),
+      visitas: () => convidar(ponto, ctx, aqui),
+      fogao: () => RPG.cozinha.abrir({ salvar: ctx.mudou, local: { nome: ponto.nome || 'Casa', bonus: 0.06 }, aoFechar: aqui }),
+    };
+    const corpo = h('div', { class: 'casa-cena' + (ponto.imagem ? '' : ' sem-img'), style: ponto.imagem ? `background-image:url("${String(ponto.imagem).replace(/"/g, '%22')}")` : '' });
+    const falta = (d.ate || 0) - hoje();
+    const alugada = Number(ponto.casaAluguel) > 0 && !ponto.casaGrupo && !d.comprada;
+    corpo.append(h('div', { class: 'casa-faixa' },
+      h('strong', {}, ponto.nome || 'Casa'),
+      alugada ? h('span', { class: 'casa-prazo' + (falta <= 2 ? ' alerta' : '') }, `Aluguel pago até o dia ${d.ate} (${falta === 0 ? 'vence hoje' : falta + ' dia' + (falta === 1 ? '' : 's')})`) : null,
+      alugada ? h('button', { type: 'button', class: 'btn pequeno', onClick: () => sair(corpo, () => alugar(ponto, ctx, aqui)) }, 'Renovar') : null),
+      h('div', { class: 'casa-estacoes' }, ESTACOES.map((s) => {
+        const ok = tem.includes(s.k);
+        return h('button', { type: 'button', class: 'casa-est' + (ok ? '' : ' falta'), disabled: !ok, title: ok ? s.dica : 'Esta casa não tem ' + s.nome.toLowerCase(), onClick: () => {
+          if (s.breve) return RPG.toast(`${s.nome}: ainda sem função, chega numa próxima versão.`);
+          sair(corpo, acao[s.k]);
+        } }, h('span', { class: 'ic' }, ok ? s.ic : '🔒'), h('span', { class: 'nm' }, s.nome), h('small', {}, ok ? (s.breve ? 'em breve' : s.dica) : 'não tem'));
+      })));
+    RPG.modal({ titulo: '🏠 ' + (ponto.nome || 'Casa'), corpo, botoes: [{ texto: '‹ Voltar', tipo: 'primario', onClick: volta }], classe: 'casa-modal' });
   }
 
   function dormir(ponto, ctx, volta) {
@@ -133,11 +200,10 @@
   // opções para a janela do local: [{ txt, fn }]
   function opcoes(ponto, ctx, volta) {
     const l = [];
-    if (minha(ponto)) {
-      const d = dados(ponto.id);
-      l.push({ txt: '🛏️ Dormir em casa (8h)', fn: () => dormir(ponto, ctx, volta) }, { txt: `📦 Baú da casa (${d.bau.length} itens${d.ouro ? ', ' + d.ouro + ' ' + moedaNl() : ''})`, fn: () => bau(ponto, ctx, volta) }, { txt: '🍲 Cozinhar em casa', fn: () => RPG.cozinha.abrir({ salvar: ctx.mudou, local: { nome: ponto.nome || 'Casa', bonus: 0.06 } }) }, { txt: '🎉 Convidar alguém', fn: () => convidar(ponto, ctx, volta) });
-    } else if (Number(ponto.casaPreco) > 0) l.push({ txt: `🏠 Comprar esta casa (${ponto.casaPreco} ${moedaNl()})`, fn: () => comprar(ponto, ctx, volta) });
+    if (minha(ponto)) l.push({ txt: '🏠 Entrar na casa', fn: () => abrirCasa(ponto, ctx, volta) });
+    else if (Number(ponto.casaAluguel) > 0) { const v = (dados(ponto.id).ate || 0) > 0; l.push({ txt: `🔑 ${v ? 'Renovar aluguel' : 'Alugar'} (${ponto.casaAluguel} ${moedaNl()} por semana)`, fn: () => alugar(ponto, ctx, volta) }); }
+    if (!minha(ponto) && Number(ponto.casaPreco) > 0) l.push({ txt: `🏠 Comprar esta casa (${ponto.casaPreco} ${moedaNl()})`, fn: () => comprar(ponto, ctx, volta) });
     return l;
   }
-  RPG.casa = { minha, opcoes, arrombar, dados, bau };
+  RPG.casa = { minha, opcoes, arrombar, dados, bau, abrirCasa, alugar, alugando, ESTACOES, PADRAO };
 })();

@@ -5352,3 +5352,16 @@ svg[data-tok="1"] .grupo-mini .grupo-tk { display: inline; }
 .banco-aviso { color: #7fd48a; margin: 0; }
 .bk-valor { width: 110px; }
 .banco-ext { font-size: 13px; }
+
+/* 1.137 — tela da casa */
+.casa-modal .modal { max-width: 720px; }
+.casa-cena { position: relative; min-height: 340px; border-radius: 10px; overflow: hidden; background: #2a2118 center/cover no-repeat; display: flex; flex-direction: column; justify-content: space-between; gap: 12px; padding: 10px; }
+.casa-cena::before { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,.45), rgba(0,0,0,.15) 40%, rgba(0,0,0,.55)); pointer-events: none; }
+.casa-cena > * { position: relative; }
+.casa-faixa { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; color: #fff; text-shadow: 0 1px 3px #000; }
+.casa-prazo { font-size: .85rem; } .casa-prazo.alerta { color: #ffd37a; font-weight: 700; }
+.casa-estacoes { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; }
+.casa-est { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 10px 6px; border-radius: 10px; border: 1px solid rgba(255,255,255,.35); background: rgba(20,16,12,.72); color: #fff; cursor: pointer; text-align: center; }
+.casa-est:hover:not(:disabled), .casa-est:focus-visible { background: rgba(60,45,30,.9); border-color: #ffd37a; }
+.casa-est .ic { font-size: 1.6rem; } .casa-est .nm { font-weight: 700; font-size: .9rem; } .casa-est small { opacity: .8; font-size: .72rem; }
+.casa-est.falta { opacity: .45; cursor: not-allowed; }
