@@ -1,5 +1,13 @@
 # RPG Solo VTT — versão 1.63.0
 
+## Novidades da versão 1.138.0
+
+- **Bancada de Alquimia (poções e bombas).** Na casa, o cartão ⚗️ abre o caldeirão: até 3 ingredientes, cada um com propriedades de 1 a 3 (💚 Cura, ☠️ Veneno, 🔥 Fogo, ❄️ Gelo). O jogo já conhece ervas, cogumelos, enxofre, gelo, venenos etc., e em "⚙ Ingredientes" você ensina o resto.
+- **Regras:** Cura e Veneno se **anulam**; Fogo e Gelo se **anulam**. O eixo que sobrar com mais força decide: Poção de cura, Frasco de veneno, Bomba de fogo ou Bomba de gelo. A prévia mostra o resultado antes de misturar.
+- **Potência** fraca, média ou forte (1 a 3), limitada pelo **nível da bancada** (nível 1: até média). O nível é escolhido na Wiki, ao marcar a estação Alquimia na casa.
+- **Dados à mostra:** 2d6 + bônus (nível −1; +1 se Alquimista). 10 ou mais = obra-prima (+1 potência); 3 ou menos = falha (−1; zerou = estragou). **Mistura instável** (cura/veneno e fogo/gelo juntos) pode **explodir**: perde os ingredientes e leva 1d6 de dano (sempre sobra 1 de Vida).
+- O resultado é um item no inventário de quem mexeu, com efeitos próprios: poção cura na ficha; bombas e veneno agem na Batalha (a bomba forte atinge todos). Cada mistura leva 60 min.
+
 ## Novidades da versão 1.137.0
 
 - **Aluguel de residência (por semana).** Na Wiki, no local da casa (Aba "Serviços e cassino" › Residência), preencha **Aluguel por semana**. No jogo aparece "🔑 Alugar": paga-se adiantado (de uma em uma semana, no máximo 4 semanas à frente). Vencido, a porta se tranca (os itens ficam guardados no baú) e renovar custa +10%. A tela da casa avisa quando faltam 2 dias ou menos.

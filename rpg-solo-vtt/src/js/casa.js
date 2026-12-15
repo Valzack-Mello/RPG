@@ -15,13 +15,14 @@
     { k: 'fogao', ic: '🍲', nome: 'Fogão', dica: 'Cozinhar (ponto perfeito mais largo)' },
     { k: 'bau', ic: '📦', nome: 'Baú', dica: 'Guardar itens e ouro' },
     { k: 'visitas', ic: '🎉', nome: 'Sala de visitas', dica: 'Convidar amigos e aliados' },
-    { k: 'alquimia', ic: '⚗️', nome: 'Bancada de alquimia', dica: 'Poções', breve: true },
+    { k: 'alquimia', ic: '⚗️', nome: 'Bancada de alquimia', dica: 'Poções e bombas', nivel: true },
     { k: 'forja', ic: '🔨', nome: 'Forja e bigorna', dica: 'Consertar e melhorar equipamento', breve: true },
     { k: 'carpintaria', ic: '🪚', nome: 'Bancada de carpintaria', dica: 'Flechas, ferramentas e armadilhas', breve: true },
     { k: 'estudo', ic: '📚', nome: 'Mesa de estudo', dica: 'Mapas, livros e pistas', breve: true },
   ];
   const PADRAO = ['cama', 'bau', 'fogao', 'visitas'];
   const estacoesDe = (ponto) => (Array.isArray(ponto.casaEstacoes) ? ponto.casaEstacoes : PADRAO);
+  const nivelDe = (ponto, k) => Math.max(1, Math.min(3, parseInt(ponto.casaNiveis && ponto.casaNiveis[k], 10) || 1));
   const SEMANA = 7, MAX_ADIANTADO = 28;
   const moedaNl = () => RPG.moeda().nl;
   const clone = (x) => JSON.parse(JSON.stringify(x));
@@ -74,6 +75,7 @@
       cama: () => dormir(ponto, ctx, aqui),
       bau: () => bau(ponto, ctx, aqui),
       visitas: () => convidar(ponto, ctx, aqui),
+      alquimia: () => RPG.alquimia.abrir({ salvar: ctx.mudou, nivel: nivelDe(ponto, 'alquimia'), local: { nome: ponto.nome || 'Casa' }, aoFechar: aqui }),
       fogao: () => RPG.cozinha.abrir({ salvar: ctx.mudou, local: { nome: ponto.nome || 'Casa', bonus: 0.06 }, aoFechar: aqui }),
     };
     const corpo = h('div', { class: 'casa-cena' + (ponto.imagem ? '' : ' sem-img'), style: ponto.imagem ? `background-image:url("${String(ponto.imagem).replace(/"/g, '%22')}")` : '' });
@@ -88,7 +90,7 @@
         return h('button', { type: 'button', class: 'casa-est' + (ok ? '' : ' falta'), disabled: !ok, title: ok ? s.dica : 'Esta casa não tem ' + s.nome.toLowerCase(), onClick: () => {
           if (s.breve) return RPG.toast(`${s.nome}: ainda sem função, chega numa próxima versão.`);
           sair(corpo, acao[s.k]);
-        } }, h('span', { class: 'ic' }, ok ? s.ic : '🔒'), h('span', { class: 'nm' }, s.nome), h('small', {}, ok ? (s.breve ? 'em breve' : s.dica) : 'não tem'));
+        } }, h('span', { class: 'ic' }, ok ? s.ic : '🔒'), h('span', { class: 'nm' }, s.nome), h('small', {}, ok ? (s.breve ? 'em breve' : s.dica + (s.nivel ? ' · nível ' + nivelDe(ponto, s.k) : '')) : 'não tem'));
       })));
     RPG.modal({ titulo: '🏠 ' + (ponto.nome || 'Casa'), corpo, botoes: [{ texto: '‹ Voltar', tipo: 'primario', onClick: volta }], classe: 'casa-modal' });
   }
@@ -205,5 +207,5 @@
     if (!minha(ponto) && Number(ponto.casaPreco) > 0) l.push({ txt: `🏠 Comprar esta casa (${ponto.casaPreco} ${moedaNl()})`, fn: () => comprar(ponto, ctx, volta) });
     return l;
   }
-  RPG.casa = { minha, opcoes, arrombar, dados, bau, abrirCasa, alugar, alugando, ESTACOES, PADRAO };
+  RPG.casa = { minha, opcoes, arrombar, dados, bau, abrirCasa, alugar, alugando, ESTACOES, PADRAO, nivelDe };
 })();

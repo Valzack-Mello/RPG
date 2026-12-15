@@ -197,6 +197,13 @@ DECISÕES DO GLEDSON PARA A PRÓXIMA ETAPA (Poções, Bombas, Cozinha, Coliseu)
 
 DIÁRIO (mais novo primeiro)
 
+[15/12/2026] IA1 — 1.138.0
+- Novo src/js/alquimia.js (carrega antes de casa.js). RPG.alquimia.abrir({ficha,nivel,salvar,local,aoFechar}); camp.alquimia={ingr:[{nome,props:{cura,veneno,fogo,gelo}}]} (normalizado em modelo.js).
+  Regras no cabeçalho do arquivo. O produto é item de inventário com `efeitos` próprios (sem entrada na Wiki): tag 'Poção' ou 'Bomba', usado por blocos.usarItem (Cura instantânea; Dano/Condição só na Batalha).
+  Estação alquimia deixou de ser "breve" em casa.js (ESTACOES.nivel=true). Campo do local: casaNiveis {alquimia:2|3} (wiki.js select ao lado da estação; modelo.js normaliza; casa.nivelDe).
+- Testado em Playwright: soma/anulação, tetos de potência por nível, instável, inerte, obra-prima, explosão (vida mínima 1), item criado, poção usada (cura), bomba bloqueada fora de batalha, normalização.
+  Não testado: bomba usada numa Batalha de verdade, Wiki clicando, aparência, telas pequenas.
+
 [14/12/2026] IA1 — 1.137.0
 - casa.js: aluguel por semana + tela da casa (abrirCasa). Campos do local: casaAluguel, casaEstacoes (chaves de RPG.casa.ESTACOES; sem lista = PADRAO cama/bau/fogao/visitas).
   camp.casas[id].ate = último dia pago. minha(ponto) agora também é true se alugando(ponto). cozinha.abrir aceita cfg.aoFechar (volta à tela da casa).
