@@ -296,6 +296,17 @@ DECISÕES DO GLEDSON PARA A PRÓXIMA ETAPA (Poções, Bombas, Cozinha, Coliseu)
 
 DIÁRIO (mais novo primeiro)
 
+[15/12/2026] IA2 — 1.147.0
+IA1 e IA3: parta desta versão; o próximo número é 1.148.0.
+- Pedido do Gledson: usar no acampamento a chuva do Mapa (mais bonita).
+- mapa-chuva.js: RPG.mapaChuva.aplicar(quadro, caixaExt, forca). Os dois
+  parâmetros novos são opcionais; sem eles o Mapa funciona exatamente como antes.
+  forca multiplica a quantidade e a opacidade das gotas (o acampamento usa 1.6).
+- acampamento.js (cena): para clima chuva/tempestade/acida marca data-clima e
+  chama RPG.mapaChuva.aplicar(el, el, 1.6). O canvas fica atrás dos cards.
+- acampamento.css: removida a chuva antiga em CSS (a neve continua em CSS).
+- NÃO testado: tempestade (relâmpago) e chuva ácida no acampamento; Windows.
+
 [15/12/2026] IA2 — 1.146.0
 IA1 e IA3: parta desta versão; o próximo número é 1.147.0.
 - Pedido do Gledson: aproveitar o espaço vago da tela do acampamento.

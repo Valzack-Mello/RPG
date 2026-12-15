@@ -19,7 +19,8 @@
 .dia .ca-luz { opacity: 0.35; }
 @keyframes ca-brilho { to { opacity: 0.7; } }
 /* chuva e neve passam atrás dos personagens e objetos */
-.ca-cena.chuva::after, .ca-cena.neve::after { content: ''; position: absolute; inset: -40px 0 0; pointer-events: none; z-index: 0; background: repeating-linear-gradient(105deg, transparent 0 22px, #cfe6f066 22px 23px, transparent 23px 47px); animation: ca-cai .5s linear infinite; }
+.ca-cena .mapa-chuva-cv { z-index: 0; } /* chuva do Mapa: atrás dos cards e objetos, para não cobrir rostos e textos */
+.ca-cena.neve::after { content: ''; position: absolute; inset: -40px 0 0; pointer-events: none; z-index: 0; background: repeating-linear-gradient(105deg, transparent 0 22px, #cfe6f066 22px 23px, transparent 23px 47px); animation: ca-cai .5s linear infinite; }
 .ca-cena.neve::after { background: radial-gradient(#fff 2px, transparent 3px) 0 0 / 46px 40px; animation-duration: 3s; }
 @keyframes ca-cai { to { transform: translateY(40px); } }
 

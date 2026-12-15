@@ -5,9 +5,10 @@
   const COR = { chuva: [205, 225, 255], tempestade: [195, 212, 240], acida: [170, 255, 110] };
   const estado = new WeakMap(); // quadro -> { cv, raf, ... }
 
-  function aplicar(quadro) {
+  // caixaExt (opcional, IA2 1.147): outro elemento para receber o canvas (usado pela cena do acampamento)
+  function aplicar(quadro, caixaExt, forca) {
     const clima = quadro.dataset.clima || '';
-    const caixa = quadro.querySelector('.mapa-clima');
+    const caixa = caixaExt || quadro.querySelector('.mapa-clima');
     let st = estado.get(quadro);
     if (!COR[clima] || !caixa) {
       if (st) { cancelAnimationFrame(st.raf); st.ro.disconnect(); st.cv.remove(); estado.delete(quadro); }
@@ -24,6 +25,7 @@
       st.ro = ro;
     }
     st.tipo = clima;
+    st.forca = forca || 1; // 1 = igual ao Mapa; maior = mais gotas e mais visíveis (fundos claros)
     ajustar(st);
     cancelAnimationFrame(st.raf);
     st.t0 = 0;
@@ -37,7 +39,7 @@
     st.w = Math.max(1, r.width); st.h = Math.max(1, r.height); st.dpr = dpr;
     st.cv.width = Math.round(st.w * dpr); st.cv.height = Math.round(st.h * dpr);
     const reduzido = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const forte = st.tipo === 'tempestade' ? 1.5 : 1;
+    const forte = (st.tipo === 'tempestade' ? 1.5 : 1) * (st.forca || 1);
     const n = Math.round(Math.min(900, (st.w * st.h) / 1600) * forte * (reduzido ? 0.4 : 1));
     st.gotas = Array.from({ length: n }, () => nova(st, true));
     st.pingos = [];
@@ -70,7 +72,7 @@
     // gotas, uma camada por vez (um traçado só por camada)
     for (let c = 0; c < 3; c++) {
       ctx.beginPath();
-      ctx.strokeStyle = `rgba(${r},${g},${b},${[0.24, 0.4, 0.62][c]})`;
+      ctx.strokeStyle = `rgba(${r},${g},${b},${Math.min(1, [0.24, 0.4, 0.62][c] * (st.forca || 1))})`;
       ctx.lineWidth = [0.7, 1, 1.5][c];
       for (const d of st.gotas) {
         if (d.c !== c) continue;

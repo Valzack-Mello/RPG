@@ -1,5 +1,9 @@
 # RPG Solo VTT — versão 1.145.1
 
+## Novidades da versão 1.147.0
+
+- **Chuva do Mapa no acampamento:** a cena usa o mesmo efeito do Mapa (gotas em três profundidades, respingos, névoa baixa e relâmpagos na tempestade), por trás dos cards, para não cobrir rostos e textos.
+
 ## Novidades da versão 1.146.0
 
 - **Acampamento sem abas:** Grupo (laços e doenças), Viagem (transporte, clima e reputação) e Diário do acampamento aparecem em painéis de madeira logo abaixo da cena, sempre visíveis. A cena se ajusta à altura da janela.

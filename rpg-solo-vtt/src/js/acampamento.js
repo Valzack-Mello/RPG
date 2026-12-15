@@ -203,7 +203,7 @@
       };
       const meio = Math.ceil(g.length / 2); // metade de cada lado do fogo
       const hora = ceu === 'noite' ? 'A noite cerca o acampamento' : ceu === 'tarde' ? 'O sol está baixo sobre o acampamento' : 'O dia corre tranquilo no acampamento';
-      return h('div', { class: `ca-cena ${ceu}${chuva ? ' chuva' : ''}${neve ? ' neve' : ''}${g.length > 2 ? ' cheio' : ''}` },
+      const el = h('div', { class: `ca-cena ${ceu}${chuva ? ' chuva' : ''}${neve ? ' neve' : ''}${g.length > 2 ? ' cheio' : ''}` },
         h('i', { class: 'ca-fundo', 'aria-hidden': 'true' }),
         h('i', { class: 'ca-luz', 'aria-hidden': 'true' }),
         h('i', { class: 'ca-luz tenda', 'aria-hidden': 'true' }),
@@ -215,6 +215,9 @@
         h('div', { class: 'ca-faixa' },
           h('small', {}, `${hora}${chuva ? ', sob a chuva' : neve ? ', sob a neve' : ''}.`),
           quem ? balao(quem) : h('p', {}, 'Nenhum personagem no grupo.')));
+      // a mesma chuva do Mapa (gotas em 3 profundidades, respingos, névoa e relâmpagos)
+      if (RPG.mapaChuva && ['chuva', 'tempestade', 'acida'].includes(clima)) { el.dataset.clima = clima; RPG.mapaChuva.aplicar(el, el, 1.6); }
+      return el;
     }
 
     // painéis sob a cena (1.146): Grupo, Viagem e Diário, sempre visíveis
