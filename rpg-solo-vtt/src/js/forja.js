@@ -27,9 +27,11 @@
     return [...mapa.values()];
   }
   const total = (re) => estoque(re).reduce((a, x) => a + x.qtd, 0);
+  // gasta n do que casar com re e devolve o que foi gasto: { nome: quantidade }
   function gastar(re, n) {
-    const O = RPG.oficios.db();
-    for (const x of estoque(re)) { while (n > 0 && x.qtd > 0) { RPG.oficios.gastar(O, x.nome, 1); x.qtd--; n--; } if (n <= 0) break; }
+    const O = RPG.oficios.db(), gasto = {};
+    for (const x of estoque(re)) { while (n > 0 && x.qtd > 0) { RPG.oficios.gastar(O, x.nome, 1); x.qtd--; n--; gasto[x.nome] = (gasto[x.nome] || 0) + 1; } if (n <= 0) break; }
+    return gasto;
   }
 
   const camposDe = (it) => it.campos || [];
@@ -172,5 +174,5 @@
     return { corpo, E };
   }
 
-  RPG.forja = { abrir, reparaveis, melhoraveis, consertar, melhorar, estoque, somar, total, RE_METAL, RE_CARVAO };
+  RPG.forja = { abrir, reparaveis, melhoraveis, consertar, melhorar, estoque, gastar, somar, total, RE_METAL, RE_CARVAO };
 })();

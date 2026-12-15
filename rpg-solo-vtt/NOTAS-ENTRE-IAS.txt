@@ -197,6 +197,12 @@ DECISÕES DO GLEDSON PARA A PRÓXIMA ETAPA (Poções, Bombas, Cozinha, Coliseu)
 
 DIÁRIO (mais novo primeiro)
 
+[15/12/2026] IA1 — 1.140.0
+- Novo src/js/carpintaria.js (depois de forja.js: usa RPG.forja.total/gastar, que agora devolve o que foi gasto). RPG.carpintaria.abrir({ficha,nivel,salvar,local,aoFechar}); regras no cabeçalho.
+  Receitas em RECEITAS (flechas→Materiais; ferramentas→entrada da Wiki por nome via eventos.entradaPorNome/darItem, senão Materiais; armadilhas→item tag 'Bomba' com efeitos próprios).
+  Material reconhecido por regex de nome (RE em carpintaria.js; RE_METAL/RE_CARVAO em forja.js). Reembolso de obra-prima volta aos Materiais com nomes canônicos (Madeira, Pena, Barra de ferro, Corda).
+- Testado em Playwright: lotes por nível, flechas, obra/ok/desperdício/estragou, armadilha criada e bloqueada fora da Batalha, ferramenta da Wiki, falta de material. Não testado: armadilha usada numa Batalha de verdade, Wiki clicando, aparência.
+
 [15/12/2026] IA1 — 1.139.0
 - Novo src/js/forja.js (antes de casa.js). RPG.forja.abrir({ficha,nivel,salvar,local,aoFechar}). Regras no cabeçalho do arquivo.
   Item melhorado guarda it.forja (0..3) e it.forjaBase (valor original do campo Dano/Defesa); o campo é recalculado a partir da base (forja.somar). Nome ganha " +n" (a ligação com a Wiki é por wikiId, não pelo nome).

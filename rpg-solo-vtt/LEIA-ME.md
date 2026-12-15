@@ -1,5 +1,12 @@
 # RPG Solo VTT — versão 1.63.0
 
+## Novidades da versão 1.140.0
+
+- **Bancada de Carpintaria (flechas, ferramentas e armadilhas).** Na casa, o cartão 🪚 abre a carpintaria. Madeira, penas, metal e corda saem dos Materiais e dos inventários do grupo (o jogo reconhece pelo nome: madeira/tábua/tronco, pena, ferro/aço/barra, corda/fibra/cipó). Nível 1 a 3 escolhido na Wiki, como nas outras bancadas.
+- **Lotes.** Dá para fazer a receita 1, 2 ou 3 vezes de uma vez (custo e produção multiplicam). Lote máximo = nível da bancada + 1 (até ×3). Cada lote leva 30 min.
+- **Receitas:** Flechas (2 madeira + 2 penas → 10 flechas); Caixa de Ferramentas e Jogo de Panelas (itens da Wiki, um por vez); **Armadilha de espinhos** (dano 2d6 + sangramento) e **Armadilha de rede** (lentidão + 40% de perder a vez). Armadilhas são itens que se usam na Batalha e se gastam ao usar.
+- **Dados à mostra:** 2d6 + bônus (nível −1; +1 para carpinteiro ou artesão) contra a dificuldade. Dificuldade +4: **obra-prima** (volta metade do material). Atingiu: tudo certo. Até 3 abaixo: **desperdício** (rende metade). Pior, ou 3 no dado: estragou tudo.
+
 ## Novidades da versão 1.139.0
 
 - **Bancada da Forja (reparar e melhorar).** Na casa, o cartão 🔨 abre a forja. Metal (ferro, aço, barra, lingote…) e carvão saem dos Materiais e dos inventários do grupo. O nível da forja (1 a 3) é escolhido na Wiki, ao marcar a estação na casa.
