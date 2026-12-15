@@ -1,5 +1,10 @@
 # RPG Solo VTT — versão 1.63.0
 
+## Novidades da versão 1.144.0
+
+- **A pesca não dá mais comida direta:** dá **carne de peixe** (ingrediente da Cozinha, com porções pelo peso) e **partes do peixe** (Materiais, por chance).
+- A ficha da Fauna ganhou: porções de carne por kg, nutrição, propriedades e partes.
+
 ## Novidades da versão 1.143.0
 
 - **Coliseu (torneios).** Na Wiki, num local (ex.: Comércio), marque "Este local é um coliseu" (aba Geral). Para cada rank (🥉 Bronze, 🥈 Prata, 🥇 Ouro, 🏆 Campeão) defina taxa de entrada, prêmio e **escolha os lutadores** (criaturas da Wiki). No jogo, na cidade: "🏟️ Entrar no coliseu".

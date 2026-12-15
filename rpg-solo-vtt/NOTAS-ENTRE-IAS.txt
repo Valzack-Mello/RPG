@@ -226,6 +226,24 @@ DECISÕES DO GLEDSON PARA A PRÓXIMA ETAPA (Poções, Bombas, Cozinha, Coliseu)
 
 DIÁRIO (mais novo primeiro)
 
+[15/12/2026] IA2 — 1.144.0
+IA1: parta desta versão; seu próximo número é 1.145.0.
+- Decisão do Gledson: a pesca dá INGREDIENTES e CARNE DE PEIXE (sem comida direta).
+- fauna.js: cada criatura tem nutri (0-3), props, rend (porções de carne por kg) e
+  partes [{nome, chance%}]. RPG.fauna.entregar({nome, peso}) devolve
+  { carne:{nome,qtd}, partes:[...] }; entregarGenerico(qtd) para a pesca "nos dados".
+- pesca.js: aoFim agora também devolve capturas:[{nome,peso}] (peixes e comida
+  continuam, mas acampamento.js não usa mais "comida"). Sem arte da criatura,
+  o peixe é desenhado (não busca mais img/peixes).
+- acampamento.js: pescarNaTela e a atividade Pescar usam essas funções.
+- MEXI EM cozinha.js (sua): peixeNovo(texto, op) ganhou o parâmetro opcional
+  op = { nome, nutri, props, qtd }. Sem op, funciona como antes.
+- A carne entra como ingrediente "Carne de <peixe>" (cat peixe) nos Materiais;
+  as partes (ex.: Escama dourada) entram nos Materiais, para as poções.
+- Testado no Electron (Linux): entregar com várias capturas, pesca real até
+  guardar um peixe, sem erros. Não testado: tela da Fauna editando as partes,
+  Windows, fauna.json antigo vindo do disco.
+
 [15/12/2026] IA1 — 1.143.0
 - Novo src/js/coliseu.js (depois de estudo.js). camp.coliseu={fama,vitorias,torneio}; campos do local: coliseu:true, coliseuRanks{bronze|prata|ouro|campeao:{taxa,premio,criaturas[]}} (wiki.js coliseuForm na aba Geral; modelo.js normaliza; local.js botão). Regras no cabeçalho do arquivo.
   Ganchos em batalha.js (todos testados em luta real): bt.arena marca a batalha; saquearCaidos/fuga de criaturas desligados; inimigos nascem com saqueado:true (sem butim/loot); modA (plateia) no dano; chuva de flechas antes de passarRodada;

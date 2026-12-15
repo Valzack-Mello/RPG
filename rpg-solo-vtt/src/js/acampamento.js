@@ -55,7 +55,7 @@
     { id: 'cacar', ic: '🏹', rot: 'Caçar', dica: 'Traz comida; pode se ferir.', ok: () => '',
       fazer: (f, r) => { const v = mant(); if (r >= 14) { if (v) v.comida += 3; return `${f.nome} abateu uma boa presa (+3 de comida).`; } if (r >= 7) { if (v) v.comida += 1; return `${f.nome} caçou um animalzinho (+1 de comida).`; } if (r <= 3) { const b = vidaBloco(f); if (b) b.marcados = Math.max(1, (b.marcados || 0) - 1); return `${f.nome} voltou de mãos vazias e ferido (−1 de vida).`; } return `${f.nome} não achou nada.`; } },
     { id: 'pescar', ic: '🎣', rot: 'Pescar', dica: 'Só funciona perto de água.', ok: () => (!camp().mapa || !camp().mapa.grupo || AGUA.test(terrenoNome()) ? '' : 'Não há água por perto (' + (terrenoNome() || 'terreno desconhecido') + ').'),
-      fazer: (f, r) => { const v = mant(); if (r >= 12) { if (v) v.comida += 3; return `${f.nome} pescou bastante (+3 de comida).`; } if (r >= 6) { if (v) v.comida += 1; return `${f.nome} fisgou um peixe (+1 de comida).`; } return `${f.nome} não pegou nada.`; } },
+      fazer: (f, r) => { if (r >= 12) { RPG.fauna.entregarGenerico(3); return `${f.nome} pescou bastante (+3 de carne de peixe).`; } if (r >= 6) { RPG.fauna.entregarGenerico(1); return `${f.nome} fisgou um peixe (+1 de carne de peixe).`; } return `${f.nome} não pegou nada.`; } },
     { id: 'vigiar', ic: '👁️', rot: 'Vigiar', dica: 'Protege o sono do grupo.', ok: () => '',
       fazer: (f, r) => { if (r >= 8) return `${f.nome} vigiou a noite toda: o acampamento está seguro.`; if (r <= 3) { mexerGeral(-1); return `${f.nome} cochilou no posto… a noite foi tensa.`; } return `${f.nome} vigiou, mas com sono. Noite sem sustos.`; } },
     { id: 'consertar', ic: '🔧', rot: 'Consertar / afiar', dica: 'Deixa as armas melhores por um tempo.', ok: () => '',
@@ -118,10 +118,9 @@
         ficha: f, terreno: terrenoNome(),
         aoDados: () => fazer(f, a, true),
         aoFim: (r) => {
-          const v = mant();
-          if (v) v.comida += r.comida;
-          if (RPG.cozinha) r.peixes.forEach((x) => RPG.cozinha.peixeNovo(x));
-          const txt = r.peixes.length ? `${f.nome} pescou ${r.peixes.join(', ')} (+${r.comida} de comida).` : `${f.nome} não pegou nada.`;
+          // a pesca não dá comida direta: dá carne de peixe (ingrediente) e partes do peixe
+          const itens = (r.capturas || []).map((x) => { const e = RPG.fauna.entregar(x); return `${x.nome} (${x.peso.toLocaleString('pt-BR')} kg) → ${e.carne.qtd}× ${e.carne.nome}${e.partes.length ? ' + ' + e.partes.join(', ') : ''}`; });
+          const txt = itens.length ? `${f.nome} pescou: ${itens.join('; ')}.` : `${f.nome} não pegou nada.`;
           if (RPG.medidores) RPG.medidores.gatilho('atividade', a.rot, [f]);
           F.feito[f.id] = { ativ: a.id, res: txt, d: 0 };
           nota(txt);

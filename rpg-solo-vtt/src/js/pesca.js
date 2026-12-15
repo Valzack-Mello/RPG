@@ -48,7 +48,7 @@ function abrir({ficha,terreno,mod=0,diversao,somente,aoDados,aoFim}){
   const calmo=matchMedia('(prefers-reduced-motion: reduce)').matches;
   const retrato=new Image(); if(ficha.imagem) retrato.src=ficha.imagem;
   let fase='parado', t0=0, antes=0, espera=0, peixe=null, peso=0, tensao=50, avanco=0, segurando=false;
-  let carga=0, miraX=470, soltou=0, pegoEm=null; const cesta=[];
+  let carga=0, miraX=470, soltou=0, pegoEm=null; const cesta=[], capturas=[];
   let restam=3, comida=0, alvoPeixe=null, recusa=false, quadroId=0; const pegos=[];
   const mira={x:470,y:320};
 
@@ -97,7 +97,7 @@ function abrir({ficha,terreno,mod=0,diversao,somente,aoDados,aoFim}){
     msg(`Você pegou: ${n}, ${peso.toLocaleString('pt-BR')} kg.${pegoEm.recorde?' Novo recorde!':''} Guardar ou libertar?`); mostrar();
   }
   function guardar(){
-    cesta.push(pegoEm); comida=Math.min(3,comida+(pegoEm.peso>=3?2:1)); pegos.push(`${pegoEm.n} (${pegoEm.peso.toLocaleString('pt-BR')} kg)`);
+    cesta.push(pegoEm); comida=Math.min(3,comida+(pegoEm.peso>=3?2:1)); pegos.push(`${pegoEm.n} (${pegoEm.peso.toLocaleString('pt-BR')} kg)`); capturas.push({nome:pegoEm.n,peso:pegoEm.peso});
   }
   function decidir(fica){
     if(fase!=='decidir') return;
@@ -277,7 +277,7 @@ function desenhar(agora){
   }
   }
   function desenharFigura(n,x,y,tam,dir){
-    const p=PEIXES.find(q=>q[0]===n), x0=p[11], img=x0.arte?imagem(x0.arte):arte(n);
+    const p=PEIXES.find(q=>q[0]===n), x0=p[11], img=x0.arte?imagem(x0.arte):null;
     if(x0.efeito==='brilho'){ c.save(); c.globalAlpha=.3; c.shadowColor=x0.cor; c.shadowBlur=40; elipse(x,y,tam*1.3,tam*.8,x0.cor); c.restore(); }
     if(x0.efeito==='bolhas'){ const t=performance.now()/600; for(let i=0;i<7;i++) elipse(x+Math.sin(i*2.3)*tam*1.4,y+tam-((t+i*.4)%2)*tam,3+i%3,3+i%3,x0.cor+'aa'); }
     if(!img) return desenharPeixe(x,y,tam,p[7],dir);
@@ -323,7 +323,7 @@ function desenhar(agora){
   const eventos=[['keydown',tecla],['keyup',tecla],['pointerup',soltar],['pointercancel',cancelar],['blur',cancelar]];
   function limpar(){ cancelAnimationFrame(quadroId); eventos.forEach(([n,f])=>removeEventListener(n,f,true)); }
   function fechar(){ limpar(); fundo.remove(); }
-  function sair(){ if(fase==='decidir') guardar(); fechar(); if(restam<3) aoFim({comida,peixes:pegos}); }
+  function sair(){ if(fase==='decidir') guardar(); fechar(); if(restam<3) aoFim({comida,peixes:pegos,capturas}); }
 
   const ponto=e=>{ const r=cena.getBoundingClientRect(); return {x:Math.max(130,Math.min(820,(e.clientX-r.left)*960/r.width)),y:(e.clientY-r.top)*540/r.height}; };
   cena.addEventListener('pointerdown',e=>{

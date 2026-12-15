@@ -57,12 +57,14 @@
     return [...mapa.values()].map((x) => ({ ...x, def: definicao(x.nome) })).filter((x) => x.def).sort((a, b) => a.nome.localeCompare(b.nome));
   }
   // peixe pescado vira ingrediente (Materiais) e já nasce classificado
-  function peixeNovo(texto) {
-    const nome = String(texto || '').replace(/\s*\(.*$/, '').trim().slice(0, 40);
+  // op (opcional, IA2 1.144): { nome, nutri, props, qtd } — carne de peixe com nutrição, propriedades e quantidade
+  function peixeNovo(texto, op) {
+    op = op || {};
+    const nome = String(op.nome || texto || '').replace(/\s*\(.*$/, '').trim().slice(0, 40);
     if (!nome) return;
     const D = db();
-    if (!D.ingr.some((i) => sem(i.nome) === sem(nome))) D.ingr.push({ nome, cat: 'peixe', nutri: 2, props: [] });
-    RPG.oficios.mexerMat(RPG.oficios.db(), nome, 1);
+    if (!D.ingr.some((i) => sem(i.nome) === sem(nome))) D.ingr.push({ nome, cat: 'peixe', nutri: lim(parseInt(op.nutri, 10), 0, 3) || (op.nutri === 0 ? 0 : 2), props: (op.props || []).filter((p) => PROPS[p]) });
+    RPG.oficios.mexerMat(RPG.oficios.db(), nome, lim(parseInt(op.qtd, 10) || 1, 1, 20));
   }
 
   // por que a combinação não serve para o método (vazio = serve)
