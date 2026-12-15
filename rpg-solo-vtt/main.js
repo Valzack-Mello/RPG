@@ -25,7 +25,7 @@ if (!app.requestSingleInstanceLock()) {
 }
 
 // Seus dados ficam numa pasta visivel: Documentos/RPG Solo
-const PASTA_REAL = path.join(app.getPath('documents'), 'RPG Solo');
+const PASTA_REAL = process.env.RPG_PASTA_TESTES || path.join(app.getPath('documents'), 'RPG Solo'); // RPG_PASTA_TESTES: só para os testes automáticos (testes/)
 const PASTA = TESTE ? PASTA_REAL + ' Teste' : PASTA_REAL;
 // na primeira vez, o teste começa com uma CÓPIA das campanhas (o original nunca é alterado)
 if (TESTE && !fs.existsSync(PASTA) && fs.existsSync(PASTA_REAL)) {
@@ -89,7 +89,7 @@ function gravar(id, dados) {
   geracao[id] = (geracao[id] || 0) + 1;
   const tmp = arq(id) + '.tmp-sync'; // nome próprio: não colide com a gravação normal em andamento
   fs.writeFileSync(tmp, paraDisco(id, dados), 'utf8');
-  fs.renameSync(tmp, arq(id)); // troca atomica: nunca deixa arquivo pela metade
+  armazem.renomear(tmp, arq(id)); // troca atomica: nunca deixa arquivo pela metade (repete se o Windows bloquear)
   fazerBackup(id, false);
 }
 
@@ -103,7 +103,9 @@ function gravarAsync(id, dados) {
     const tmp = arq(id) + '.tmp';
     await fs.promises.writeFile(tmp, paraDisco(id, dados), 'utf8');
     if ((geracao[id] || 0) !== minha) { await fs.promises.unlink(tmp).catch(() => {}); return; } // já houve uma gravação mais nova
-    await fs.promises.rename(tmp, arq(id));
+    // repete se o Windows bloquear o arquivo; desiste se, enquanto isso, uma gravação mais nova (ao fechar) já foi feita
+    const trocou = await armazem.renomearAsync(tmp, arq(id), () => (geracao[id] || 0) === minha);
+    if (!trocou) { await fs.promises.unlink(tmp).catch(() => {}); return; }
     fazerBackup(id, false);
   });
   filaGravar = tarefa.catch(() => {});
@@ -247,7 +249,7 @@ app.whenReady().then(() => {
     try {
       if (!idOk(id) || !fs.existsSync(arq(id))) return false;
       fs.mkdirSync(LIXEIRA, { recursive: true });
-      fs.renameSync(arq(id), path.join(LIXEIRA, `${id}_${carimbo()}.json`));
+      armazem.renomear(arq(id), path.join(LIXEIRA, `${id}_${carimbo()}.json`));
       return true;
     } catch (e) {
       return false;
@@ -306,7 +308,7 @@ app.whenReady().then(() => {
     try {
       fs.mkdirSync(path.dirname(FAUNA), { recursive: true });
       fs.writeFileSync(FAUNA + '.tmp', texto, 'utf8');
-      fs.renameSync(FAUNA + '.tmp', FAUNA);
+      armazem.renomear(FAUNA + '.tmp', FAUNA);
       return true;
     } catch (e) { registrar('falha ao salvar a fauna', e); return false; }
   });

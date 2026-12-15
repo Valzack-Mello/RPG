@@ -10,6 +10,38 @@ const MIME = Object.fromEntries(Object.entries(EXT).map(([m, e]) => [e, m]));
 const EMBUTIDA = /"data:(image\/(?:png|jpeg|webp|gif|svg\+xml));base64,([A-Za-z0-9+/]+={0,2})"/g;
 const REFERENCIA = /"@img:([0-9a-f]{40})\.(png|jpg|webp|gif|svg)"/g;
 
+// ---------- trocar o arquivo temporário pelo definitivo, com novas tentativas ----------
+// No Windows, antivírus, OneDrive e o indexador seguram o arquivo por instantes: o rename falha com
+// EPERM/EBUSY/EACCES e, sem repetir, a gravação (e a última edição ao fechar) se perdia.
+const BLOQUEIO = new Set(['EPERM', 'EBUSY', 'EACCES']);
+const ESPERAS_SYNC = [10, 20, 40, 80, 160, 320, 640]; // ~1,3 s no pior caso (usado ao fechar a janela)
+const ESPERAS_ASYNC = [20, 40, 80, 160, 320, 640, 1000, 1000]; // ~3,3 s
+const dormir = (ms) => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
+function renomear(de, para) {
+  for (let i = 0; ; i++) {
+    try {
+      return fs.renameSync(de, para);
+    } catch (e) {
+      if (!BLOQUEIO.has(e.code) || i >= ESPERAS_SYNC.length) throw e;
+      dormir(ESPERAS_SYNC[i]);
+    }
+  }
+}
+// `continuar` (opcional) é consultado antes de CADA tentativa: se devolver false, desiste e devolve false
+// (usado para não gravar por cima de uma gravação mais nova feita enquanto esta esperava)
+async function renomearAsync(de, para, continuar) {
+  for (let i = 0; ; i++) {
+    if (continuar && !continuar()) return false;
+    try {
+      await fs.promises.rename(de, para);
+      return true;
+    } catch (e) {
+      if (!BLOQUEIO.has(e.code) || i >= ESPERAS_ASYNC.length) throw e;
+      await new Promise((r) => setTimeout(r, ESPERAS_ASYNC[i]));
+    }
+  }
+}
+
 // troca as imagens embutidas por referências, gravando os arquivos que faltarem
 function separar(texto, pasta) {
   const dir = path.join(pasta, 'imagens');
@@ -21,7 +53,7 @@ function separar(texto, pasta) {
     if (!fs.existsSync(destino)) {
       fs.mkdirSync(dir, { recursive: true });
       fs.writeFileSync(destino + '.tmp', bytes);
-      fs.renameSync(destino + '.tmp', destino);
+      renomear(destino + '.tmp', destino);
     }
     return `"@img:${nome}"`;
   });
@@ -54,4 +86,4 @@ function sobrando(nomes, recentes = 10, dias = 14) {
   return ordem.filter((n) => !manter.has(n));
 }
 
-module.exports = { separar, juntar, sobrando };
+module.exports = { separar, juntar, sobrando, renomear, renomearAsync };

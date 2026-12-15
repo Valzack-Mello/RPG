@@ -165,7 +165,18 @@
       g.tacada(ang, pot); status(); desenhar();
       if (reduz) { let n = 0; while (g.passo() && n++ < 6000); return fimTacada(); }
       cancelAnimationFrame(raf);
-      const q = () => { if (!vivo) return; if (g.passo()) { desenhar(); raf = requestAnimationFrame(q); } else fimTacada(); };
+      // 60 passos de física por segundo, em qualquer taxa de quadros (monitor de 144 Hz não acelera a tacada)
+      const DT = 1000 / 60; let ult = 0, acc = 0;
+      const q = (agora) => {
+        if (!vivo) return;
+        if (!ult) ult = agora;
+        acc += Math.min(100, agora - ult); ult = agora;
+        let mov = true, n = 0;
+        while (acc >= DT && n < 6) { acc -= DT; n++; if (!(mov = g.passo())) break; }
+        if (!mov) return fimTacada();
+        if (n) desenhar(); // quadro sem passo novo não precisa redesenhar
+        raf = requestAnimationFrame(q);
+      };
       raf = requestAnimationFrame(q);
     }
     function fimTacada() {

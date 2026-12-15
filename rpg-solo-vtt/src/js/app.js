@@ -381,7 +381,7 @@
       corpo.append(
         h('p', { class: 'bkp-aviso' }, '⚠ Não consegui abrir o arquivo da campanha (' + aviso + '). Nada foi apagado. Escolha um backup para restaurar ou comece uma campanha nova.')
       );
-    else corpo.append(h('p', { class: 'dica' }, 'O programa guarda sozinho cópias datadas (as 10 mais recentes). Restaurar substitui a campanha atual.'));
+    else corpo.append(h('p', { class: 'dica' }, 'O programa guarda sozinho cópias datadas (as 10 mais recentes e a última de cada um dos 14 dias mais recentes). Restaurar substitui a campanha atual.'));
     if (!lista.length) corpo.append(h('p', { class: 'dica' }, 'Ainda não há backups.'));
     let fechar;
     for (const b of lista) {

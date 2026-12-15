@@ -1,0 +1,4 @@
+# Arquivos do Windows precisam de CRLF: com so LF o cmd pode nao achar os labels do goto.
+*.bat text eol=crlf
+*.vbs text eol=crlf
+*.sh text eol=lf

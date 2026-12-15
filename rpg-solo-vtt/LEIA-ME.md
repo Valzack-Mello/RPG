@@ -1,4 +1,13 @@
-# RPG Solo VTT — versão 1.63.0
+# RPG Solo VTT — versão 1.145.1
+
+## Novidades da versão 1.145.1
+
+- **Salvar ficou mais seguro no Windows.** Se o antivírus ou o OneDrive segurarem o arquivo por um instante, o jogo tenta de novo em vez de falhar. Vale também ao **fechar a janela** (antes a última edição podia se perder).
+- **Sinuca:** a tacada anda na mesma velocidade em qualquer monitor (em 120 ou 144 Hz ficava mais rápida).
+- A tela de **Backups** agora diz certo quanto tempo as cópias duram (as 10 mais recentes e a última de cada um dos 14 dias mais recentes).
+- `Iniciar.bat`, `Iniciar-Teste.bat` e `Abrir RPG Solo.vbs` passam a usar o fim de linha do Windows (CRLF), que o `cmd` exige para achar os rótulos do `goto`.
+- Novo: **IA3**, responsável por testes e correções. Pasta `testes/` com a bateria automática (o jogo não usa essa pasta; veja `testes/LEIA-ME.txt`).
+- Para quem usa git: `RPG Solo.lnk` passa a ser ignorado (guarda o caminho da máquina de quem o criou).
 
 ## Novidades da versão 1.145.0
 

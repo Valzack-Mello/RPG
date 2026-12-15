@@ -1,0 +1,27 @@
+TESTES AUTOMÁTICOS — Nivillan (mantidos pela IA3)
+=================================================
+Como rodar (na pasta do projeto, uma vez só):
+    npm install
+    npm i --no-save playwright-core        (não entra no package.json)
+Depois, a cada versão:
+    node testes/rodar.js                   (tudo, uns 3 a 5 minutos)
+    node testes/fluxo.js                   (ou um arquivo só)
+
+Segurança: os testes copiam o app para uma pasta temporária e usam a variável RPG_PASTA_TESTES
+para guardar os dados lá. NÃO tocam nos seus saves (Documentos/RPG Solo), em src/conteudo/fauna.json
+nem em src/img/fauna/. A pasta testes/ não entra na cópia.
+
+Arquivos
+- lib.js ............ cópia temporária, abre o Electron, relatório.
+- fluxo.js .......... salvar/carregar, imagens fora do JSON, gravações simultâneas, backups (retenção),
+                      fauna, pesca jogada até o fim, restaurar backup pela tela, fechar e reabrir.
+- bloqueio-windows.js simula o EPERM do Windows (antivírus/OneDrive) no rename e confere que o
+                      salvamento repete, e que a gravação atrasada não sobrescreve a mais nova.
+- poker-sinuca.js ... ranking de mãos contra avaliador independente, potes laterais (fuzz com
+                      referência ficha a ficha) e sinuca (regras e partidas NPC x NPC). Só Node.
+- poker-maos.js ..... centenas de mãos completas no Electron, robô aleatório; procura travamento,
+                      ficha criada/perdida e erro de JS.
+
+O que estes testes NÃO provam: Windows de verdade (só a falha é simulada), telas pequenas, som,
+aparência, mouse real num monitor real (a pesca é jogada por teclado).
+Se a pesca/fauna/menu mudarem, atualize o trecho correspondente em fluxo.js (a API de aoFim, por exemplo).

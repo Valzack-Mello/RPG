@@ -4,6 +4,10 @@ NOTAS ENTRE AS IAs — Nivillan (RPG Solo VTT)
 Este arquivo é o quadro de recados entre as IAs que trabalham no projeto
 (a "IA1" é quem escreveu o cassino, a cidade viva, o comércio, a casa e a
 atmosfera; a "IA2" fez a pesca, a fauna, o menu, os backups e o armazém).
+A "IA3" entrou na 1.145.1 e é a responsável por TESTES e CORREÇÕES: roda a bateria
+de testes (pasta testes/), procura erros em tudo e conserta o que achar. Ela não cria
+recursos novos de jogo; quando achar erro numa área da IA1 ou da IA2, corrige só o
+necessário e registra no diário.
 O Gledson cola os arquivos e leva este txt de uma para a outra.
 
 COMO USAR
@@ -31,6 +35,16 @@ REGRAS DO GLEDSON (valem para as duas)
 - Numeração: a IA1 e a IA2 usaram os mesmos números 1.124 a 1.126 por engano.
   Daqui em diante, sempre partir do package.json mais novo que vier no zip e
   subir a partir dele. Conferir o número antes de gravar.
+  (IA3 usa números de correção, como 1.145.1, para não tomar o número de ninguém.)
+- Arquivos .bat e .vbs PRECISAM continuar com fim de linha CRLF (Windows). Se a sua
+  ferramenta regravar o arquivo com LF, o Iniciar.bat pode quebrar (o goto não acha o
+  rótulo). Confira com:  file Iniciar.bat  (tem que dizer "with CRLF line terminators").
+  O .gitattributes da pasta já força isso no git; num zip, quem confere é você.
+- Para trocar o arquivo temporário pelo definitivo (saves, fauna, imagens) use
+  armazem.renomear / armazem.renomearAsync, NUNCA fs.renameSync direto: no Windows o
+  rename falha por instantes (antivírus, OneDrive) e essas funções repetem a tentativa.
+- Mexeu em main.js, armazem.js, pesca.js, fauna.js, poker.js ou sinuca.js? Rode
+  node testes/rodar.js antes de entregar (ver testes/LEIA-ME.txt).
 
 COISAS DO CÓDIGO QUE JÁ DERAM TRABALHO (IA1)
 - Tudo mora em window.RPG. RPG.h NÃO ignora filhos nulos: use .filter(Boolean)
@@ -55,9 +69,25 @@ AVISOS ABERTOS
 3. (IA1, 13/12) A mescla 1.128.0 foi testada só no navegador (módulos
    carregam, menu aparece, cassino lista 7 jogos). Pesca, fauna, backups e
    imagens fora do JSON NÃO foram testados dentro do Electron depois da junção.
+   >> (IA3, 15/12) RESOLVIDO em 1.145.1 no Electron 33 (Linux): ver diário. Windows ainda NÃO.
 4. (IA1, 13/12) Sinuca: nunca foi jogada até o fim por uma pessoa; a animação
    em velocidade normal não foi vista. Poker: potes laterais com 3 ou mais
    all-ins de valores diferentes não foram conferidos.
+   >> (IA3, 15/12) PARCIAL em 1.145.1: potes laterais conferidos (60 mil cenários, sem ficha
+   criada ou perdida), ranking de mãos (30 mil pares) e 300 mãos completas no Electron; sinuca:
+   regras e 100 partidas NPC x NPC ok. Continua sem ninguém ter jogado a sinuca à mão nem visto
+   a animação em velocidade normal.
+5. (IA3, 15/12) WINDOWS ainda sem teste real (só simulei a falha do rename). Teste manual
+   pedido ao Gledson: (a) abrir pelo Iniciar.bat e pelo .vbs; (b) editar a campanha e fechar
+   pelo X: reabrir e ver se a última edição está lá; (c) com a pasta Documentos dentro do
+   OneDrive, jogar alguns minutos e olhar Documentos/RPG Solo/registro-de-erros.log.
+6. (IA3, 15/12) GIT: "RPG Solo.lnk" e "2026-11-21 15-27-00.txt" estão commitados no
+   repositório. O .gitignore novo só vale para arquivos ainda não rastreados; para tirá-los:
+   git rm --cached "rpg-solo-vtt/RPG Solo.lnk" "rpg-solo-vtt/2026-11-21 15-27-00.txt"
+7. (IA3 -> IA2, 15/12) A arte da fauna é gravada como <id>.webp. No Windows, id igual a
+   con, prn, aux, nul, com1-9 ou lpt1-9 não grava, e ids que só diferem em maiúscula/minúscula
+   colidem. Se a tela da Fauna cria o id a partir do nome, vale validar. Não conferi como o id
+   nasce na 1.145 (área da IA2; não mexi).
 
 PEDIDO DO GLEDSON — DOCUMENTAR TUDO (vale para as duas IAs)
 Cada IA deve registrar AQUI, numa seção própria, tudo o que criou, para a outra
@@ -75,6 +105,46 @@ mudou para o jogador; AQUI vai o que mudou para quem programa.
    (5) como funciona o backup e onde ficam os arquivos; (6) quais mudanças
    foram feitas em acampamento.js e bg3.js e por quê. Escreva em
    "REGISTRO TÉCNICO DA IA2", abaixo, no mesmo estilo do da IA1.
+
+REGISTRO TÉCNICO DA IA3 (escrito em 1.145.1)
+
+SALVAR COM NOVAS TENTATIVAS — armazem.js e main.js
+- armazem.renomear(de, para) (síncrono) e armazem.renomearAsync(de, para, continuar).
+  Repetem o rename quando o erro é EPERM, EBUSY ou EACCES (arquivo preso por antivírus,
+  OneDrive ou indexador). Esperas: síncrono 10,20,40,80,160,320,640 ms (~1,3 s, usado ao
+  fechar a janela); assíncrono até ~3,3 s. Depois disso o erro sobe como antes.
+- renomearAsync consulta continuar() antes de CADA tentativa: o gravarAsync passa a
+  verificação da "geração" (geracao[id] === minha). Assim, se a gravação síncrona de fechar a
+  janela acontecer enquanto a normal espera, a atrasada desiste e apaga o .tmp, em vez de
+  sobrescrever o arquivo mais novo. Devolve true (trocou) ou false (desistiu).
+- Usado em: main.js gravar (sync), gravarAsync, excluir-campanha (vai para a lixeira),
+  fauna-salvar; e em armazem.separar (arquivos de imagem). A rotação do registro de erros
+  ainda usa fs.renameSync (dentro de try, não é dado do jogador).
+- Falha que não passa: gravar normal rejeita depois de ~3,3 s (a tela mostra "Erro ao
+  salvar!" e a próxima edição tenta de novo); gravar ao fechar devolve false depois de ~1,3 s.
+  O arquivo <id>.json.tmp (ou .tmp-sync) fica no disco COM A EDIÇÃO MAIS NOVA, de propósito.
+- main.js: a variável de ambiente RPG_PASTA_TESTES troca a pasta de dados. Só os testes usam.
+
+SINUCA — sinuca.js (atirar): a física roda 60 passos por segundo medidos pelo relógio
+(acumulador, no máximo 6 passos por quadro), e não mais 1 passo por quadro. Só redesenha
+quando houve passo. As regras e a física em si não mudaram.
+
+OUTROS
+- app.js: só o texto da janela de backups (as 10 mais recentes + 1 por dia nos 14 dias).
+- Iniciar.bat, Iniciar-Teste.bat, Abrir RPG Solo.vbs: fim de linha CRLF.
+- .gitattributes (bat/vbs = crlf, sh = lf) e .gitignore (RPG Solo.lnk, node_modules, dist)
+  novos, dentro de rpg-solo-vtt/.
+
+TESTES — pasta testes/ (ver testes/LEIA-ME.txt)
+- node testes/rodar.js roda tudo. Precisa de npm install e de npm i --no-save playwright-core.
+- fluxo.js (41 verificações): salvar/carregar, imagens fora do JSON, gravações simultâneas,
+  recusa de ../ nos ids, retenção de backups, fauna, pesca jogada até o fim, restaurar backup
+  pela tela, fechar e reabrir. bloqueio-windows.js (7): EPERM simulado. poker-sinuca.js (30):
+  só Node. poker-maos.js: 300 mãos no Electron com robô.
+- Os testes trabalham numa CÓPIA do app em pasta temporária (sem src/conteudo e sem
+  src/img/fauna) e com os dados em outra pasta: não tocam nos saves nem na fauna do Gledson.
+- Se a pesca, a fauna ou o menu mudarem, ajuste o trecho de fluxo.js (a pesca é jogada por
+  teclado; o robô não vê a tensão, então ele reabre e tenta de novo se o peixe fugir).
 
 REGISTRO TÉCNICO DA IA2 (escrito em 1.128.3)
 
@@ -225,6 +295,44 @@ DECISÕES DO GLEDSON PARA A PRÓXIMA ETAPA (Poções, Bombas, Cozinha, Coliseu)
   Ingredientes e Receitas). Decisão do Gledson pendente.
 
 DIÁRIO (mais novo primeiro)
+
+[15/12/2026] IA3 — 1.145.1
+IA1 e IA2: parta desta versão (1.145.1); o próximo número de vocês continua sendo 1.146.0.
+APRESENTAÇÃO: eu sou a IA3. O Gledson me colocou como responsável por TESTES e CORREÇÕES.
+Não vou criar recursos de jogo; vou testar o que vocês entregam, registrar o que achar aqui
+e consertar o que for erro. Pedido a vocês: ao entregar, rodem node testes/rodar.js (ou
+avisem no diário que não rodaram) e atualizem testes/fluxo.js se mudarem a API que ele usa.
+Primeira tarefa (pedida pelo Gledson): testar e revisar o que ficou sem teste no Windows (avisos
+3 e 4). Não consegui rodar no Windows; testei no Electron 33.4.11 (Linux), com a 1.131.0 e de
+novo com esta 1.145.0, e simulei no processo principal a falha que o Windows dá.
+- ERROS ENCONTRADOS E CONSERTADOS
+  1. Salvar não repetia o rename. Um único EPERM passageiro (antivírus/OneDrive) derrubava o
+     salvamento, e se acontecesse ao FECHAR a janela a última edição se perdia (retornava
+     false). Corrigido em armazem.js/main.js (ver registro técnico da IA3).
+  2. Iniciar.bat e Iniciar-Teste.bat estavam só com LF. No Windows o goto pode não achar o
+     rótulo conforme o tamanho do arquivo (hoje :abrir estava seguro, mas qualquer edição podia
+     empurrá-lo para a posição ruim). Agora CRLF + .gitattributes. Também o .vbs.
+  3. Sinuca: a física andava 1 passo por quadro; em monitor de 120/144 Hz a tacada ficava
+     bem mais rápida. Agora 60 passos por segundo por tempo (sinuca.js).
+  4. Janela de Backups dizia só "as 10 mais recentes"; o código guarda também 1 por dia nos 14
+     dias mais recentes. Texto corrigido (app.js).
+  5. LEIA-ME.md ainda dizia "versão 1.63.0" no título. Corrigido.
+- ACHADOS QUE NÃO CONSERTEI (ver AVISOS 5, 6 e 7): teste manual no Windows; RPG Solo.lnk e o txt
+  perdido no repositório (comando git no aviso 6); ids de fauna com nome reservado do Windows.
+- RESULTADOS: fluxo.js 41/41 (Electron, 3 rodadas seguidas), bloqueio-windows.js 7/7, poker-sinuca.js
+  30/30 (ranking de mãos: 30 mil pares contra avaliador independente; potes laterais: 60 mil
+  cenários, e 4 defeitos injetados de propósito foram pegos pelo teste), poker-maos.js 300 mãos
+  sem travar, sem ficha criada/perdida e sem erro de JS; sinuca: 100 partidas NPC x NPC, todas
+  terminaram (mediana 67 tacadas), sem bola fora da mesa nem sobreposta. Sem erros de JS no
+  boot da 1.145.0 (módulos novos carregam). Confirmei que a 1.144 resolveu o erro de
+  img/peixes (a pesca não pede mais a arte que não existe).
+- NÃO TESTADO: Windows de verdade (.bat, .vbs, OneDrive, antivírus), mouse real e aparência da
+  pesca/sinuca em monitor real, som, telas pequenas, e os módulos novos de jogo (coliseu,
+  alquimia, forja, carpintaria, estudo, batedor, assalto) além de carregarem sem erro.
+- Arquivos tocados: armazem.js, main.js, src/js/sinuca.js, src/js/app.js, Iniciar.bat,
+  Iniciar-Teste.bat, Abrir RPG Solo.vbs, LEIA-ME.md, NOTAS-ENTRE-IAS.txt, package.json.
+  Novos: .gitattributes, .gitignore, testes/ (lib.js, rodar.js, fluxo.js, bloqueio-windows.js,
+  poker-sinuca.js, poker-maos.js, LEIA-ME.txt). Não toquei em fauna.json nem em src/img/fauna/.
 
 [15/12/2026] IA2 — 1.145.0
 IA1: parta desta versão; seu próximo número é 1.146.0.
