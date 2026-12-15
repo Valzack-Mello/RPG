@@ -1,5 +1,12 @@
 # RPG Solo VTT — versão 1.63.0
 
+## Novidades da versão 1.139.0
+
+- **Bancada da Forja (reparar e melhorar).** Na casa, o cartão 🔨 abre a forja. Metal (ferro, aço, barra, lingote…) e carvão saem dos Materiais e dos inventários do grupo. O nível da forja (1 a 3) é escolhido na Wiki, ao marcar a estação na casa.
+- **Reparar (1 carvão, 30 min):** escolha um item gasto (com usos) e bata no metal quando o marcador do calor estiver na faixa verde. **No ponto:** todos os usos voltam. **Frio:** metade. **Queimado:** nada, e o carvão se perde. Em modo "sem animação" o calor vira uma barra que você ajusta.
+- **Melhorar (60 min):** +1, +2 ou +3 no Dano (ou Defesa/Redução) do item. Custa tantos metais quanto o nível novo, mais 1 carvão. 2d6 + bônus precisa de 7, 9 ou 11 (bônus: nível da forja −1, +1 para ferreiro, mecânico ou artesão). **Falhou:** só perde o material. **No +3, falhar quebra o item.** A tela avisa antes. Nível 1 melhora até +2; nível 2 ou 3, até +3.
+- O item passa a se chamar, por exemplo, "Espada +2" e mostra o dano novo.
+
 ## Novidades da versão 1.138.0
 
 - **Bancada de Alquimia (poções e bombas).** Na casa, o cartão ⚗️ abre o caldeirão: até 3 ingredientes, cada um com propriedades de 1 a 3 (💚 Cura, ☠️ Veneno, 🔥 Fogo, ❄️ Gelo). O jogo já conhece ervas, cogumelos, enxofre, gelo, venenos etc., e em "⚙ Ingredientes" você ensina o resto.

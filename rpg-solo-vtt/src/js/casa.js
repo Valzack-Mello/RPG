@@ -16,7 +16,7 @@
     { k: 'bau', ic: '📦', nome: 'Baú', dica: 'Guardar itens e ouro' },
     { k: 'visitas', ic: '🎉', nome: 'Sala de visitas', dica: 'Convidar amigos e aliados' },
     { k: 'alquimia', ic: '⚗️', nome: 'Bancada de alquimia', dica: 'Poções e bombas', nivel: true },
-    { k: 'forja', ic: '🔨', nome: 'Forja e bigorna', dica: 'Consertar e melhorar equipamento', breve: true },
+    { k: 'forja', ic: '🔨', nome: 'Forja e bigorna', dica: 'Reparar e melhorar equipamento', nivel: true },
     { k: 'carpintaria', ic: '🪚', nome: 'Bancada de carpintaria', dica: 'Flechas, ferramentas e armadilhas', breve: true },
     { k: 'estudo', ic: '📚', nome: 'Mesa de estudo', dica: 'Mapas, livros e pistas', breve: true },
   ];
@@ -76,6 +76,7 @@
       bau: () => bau(ponto, ctx, aqui),
       visitas: () => convidar(ponto, ctx, aqui),
       alquimia: () => RPG.alquimia.abrir({ salvar: ctx.mudou, nivel: nivelDe(ponto, 'alquimia'), local: { nome: ponto.nome || 'Casa' }, aoFechar: aqui }),
+      forja: () => RPG.forja.abrir({ salvar: ctx.mudou, nivel: nivelDe(ponto, 'forja'), local: { nome: ponto.nome || 'Casa' }, aoFechar: aqui }),
       fogao: () => RPG.cozinha.abrir({ salvar: ctx.mudou, local: { nome: ponto.nome || 'Casa', bonus: 0.06 }, aoFechar: aqui }),
     };
     const corpo = h('div', { class: 'casa-cena' + (ponto.imagem ? '' : ' sem-img'), style: ponto.imagem ? `background-image:url("${String(ponto.imagem).replace(/"/g, '%22')}")` : '' });

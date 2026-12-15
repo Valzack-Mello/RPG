@@ -197,6 +197,12 @@ DECISÕES DO GLEDSON PARA A PRÓXIMA ETAPA (Poções, Bombas, Cozinha, Coliseu)
 
 DIÁRIO (mais novo primeiro)
 
+[15/12/2026] IA1 — 1.139.0
+- Novo src/js/forja.js (antes de casa.js). RPG.forja.abrir({ficha,nivel,salvar,local,aoFechar}). Regras no cabeçalho do arquivo.
+  Item melhorado guarda it.forja (0..3) e it.forjaBase (valor original do campo Dano/Defesa); o campo é recalculado a partir da base (forja.somar). Nome ganha " +n" (a ligação com a Wiki é por wikiId, não pelo nome).
+  Metal/carvão: regex por NOME em Materiais + inventários (RE_METAL, RE_CARVAO). Reparar usa blocos.usosInfo (precisa de entrada da Wiki com usosMax). Estação forja: casa.js ESTACOES.nivel=true, casaNiveis.forja.
+- Testado em Playwright: somar, aba melhorar (+1 ok, +2 falha, +2 ok, +3 quebra e remove), reparar perfeito/frio/queimado, consumo de metal e carvão. Não testado: Wiki clicando, aparência, melhorar armadura/defesa, telas pequenas, usar a arma melhorada numa Batalha.
+
 [15/12/2026] IA1 — 1.138.0
 - Novo src/js/alquimia.js (carrega antes de casa.js). RPG.alquimia.abrir({ficha,nivel,salvar,local,aoFechar}); camp.alquimia={ingr:[{nome,props:{cura,veneno,fogo,gelo}}]} (normalizado em modelo.js).
   Regras no cabeçalho do arquivo. O produto é item de inventário com `efeitos` próprios (sem entrada na Wiki): tag 'Poção' ou 'Bomba', usado por blocos.usarItem (Cura instantânea; Dano/Condição só na Batalha).
