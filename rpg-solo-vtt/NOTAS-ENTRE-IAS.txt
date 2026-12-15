@@ -296,6 +296,17 @@ DECISÕES DO GLEDSON PARA A PRÓXIMA ETAPA (Poções, Bombas, Cozinha, Coliseu)
 
 DIÁRIO (mais novo primeiro)
 
+[15/12/2026] IA2 — 1.146.0
+IA1 e IA3: parta desta versão; o próximo número é 1.147.0.
+- Pedido do Gledson: aproveitar o espaço vago da tela do acampamento.
+- acampamento.js (render): as abas Grupo/Viagem/Diário saíram. Agora há um
+  cabeçalho (título + "Desmontar"), a cena e, logo abaixo, três painéis
+  (conteudoGrupo, conteudoViagem, conteudoDiario). Mesmos módulos: RPG.males.card,
+  RPG.transporte.card, RPG.clima.card, cardReputacao.
+- css/acampamento.css: .ca-col (largura segue a altura da janela), .ca-painel
+  (madeira, igual à Cozinha). Estilos dos cards dentro do painel só sob .ca-painel.
+- Não mudei dados nem regras.
+
 [15/12/2026] IA3 — 1.145.1
 IA1 e IA2: parta desta versão (1.145.1); o próximo número de vocês continua sendo 1.146.0.
 APRESENTAÇÃO: eu sou a IA3. O Gledson me colocou como responsável por TESTES e CORREÇÕES.

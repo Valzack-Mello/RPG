@@ -107,7 +107,6 @@
     const F = fogoDb();
     const salvar = () => o.mudou();
     const escolha = {}; // personagem → par escolhido (para "Conversar")
-    let aba = 'cena';
     let sel = null; // card escolhido
 
     function nota(txt) { M.log.unshift({ id: RPG.uid(), dia: camp().relogio.dia, texto: String(txt).slice(0, 300) }); M.log.length = Math.min(M.log.length, 60); RPG.diario.registrar('🔥 ' + txt); }
@@ -218,12 +217,14 @@
           quem ? balao(quem) : h('p', {}, 'Nenhum personagem no grupo.')));
     }
 
-    function abaGrupo() {
+    // painéis sob a cena (1.146): Grupo, Viagem e Diário, sempre visíveis
+    function conteudoGrupo() {
       const g = camp().grupo || [];
       const pares = [];
       for (let i = 0; i < g.length; i++) for (let j = i + 1; j < g.length; j++) pares.push([g[i], g[j]]);
-      return h('div', { class: 'ca-paineis' },
-        h('section', { class: 'or-card' }, h('h3', {}, '🤝 Laços'), ...(pares.length ? pares.map(([a, b]) => {
+      return [
+        h('h4', {}, '🤝 Laços'),
+        ...(pares.length ? pares.map(([a, b]) => {
           const v = laco(a.id, b.id);
           const n = nivelLaco(v);
           return h('div', { class: 'ac-laco' + (v <= 2 ? ' mau' : v >= 9 ? ' bom' : '') },
@@ -232,24 +233,30 @@
             botao('−', () => (mexerLaco(a.id, b.id, -1), salvar(), desenharTudo()), { 'aria-label': 'Piorar laço' }),
             h('b', { class: 'ac-laco-v' }, String(v)),
             botao('+', () => (mexerLaco(a.id, b.id, 1), salvar(), desenharTudo()), { 'aria-label': 'Melhorar laço' }));
-        }) : [h('p', { class: 'vazio' }, 'Com dois ou mais personagens, os laços aparecem aqui.')])),
-        RPG.males ? RPG.males.card(salvar, desenharTudo) : null);
+        }) : [h('p', { class: 'vazio' }, 'Com dois ou mais personagens, os laços aparecem aqui.')]),
+        RPG.males ? RPG.males.card(salvar, desenharTudo) : null];
     }
-    const abaViagem = () => h('div', { class: 'ca-paineis' },
+    const conteudoViagem = () => [
       RPG.transporte ? RPG.transporte.card(salvar, desenharTudo) : null,
       RPG.clima ? RPG.clima.card(salvar, desenharTudo) : null,
-      cardReputacao(salvar, desenharTudo));
-    const abaDiario = () => h('div', { class: 'ca-paineis' }, h('section', { class: 'or-card' }, h('h3', {}, '📜 Últimas do acampamento'),
-      ...(M.log.length ? M.log.slice(0, 12).map((x) => h('div', { class: 'or-item' }, h('div', { class: 'or-item-txt' }, h('small', {}, 'Dia ' + x.dia), h('span', {}, x.texto)))) : [h('p', { class: 'vazio' }, 'Nada ainda.')])));
+      cardReputacao(salvar, desenharTudo)];
+    const conteudoDiario = () => M.log.length
+      ? M.log.slice(0, 12).map((x) => h('div', { class: 'or-item' }, h('div', { class: 'or-item-txt' }, h('small', {}, 'Dia ' + x.dia), h('span', {}, x.texto))))
+      : [h('p', { class: 'vazio' }, 'Nada ainda. As atividades do fogo aparecem aqui e no Diário.')];
+    const painel = (cls, titulo, filhos) => h('section', { class: 'ca-painel ' + cls }, h('h3', {}, titulo), h('div', { class: 'ca-painel-corpo' }, ...filhos));
 
-    const ABAS = [['cena', '🔥 Acampamento', cena], ['grupo', '🤝 Grupo', abaGrupo], ['viagem', '🧭 Viagem', abaViagem], ['diario', '📜 Diário', abaDiario]];
     function desenharTudo() {
       container.replaceChildren(h('div', { class: 'ca-tela' },
-        h('header', { class: 'ca-cab' },
-          h('nav', { class: 'ca-abas' }, ...ABAS.map(([id, rot]) => botao(rot, () => ((aba = id), desenharTudo()), { class: 'btn pequeno' + (aba === id ? ' primario' : ''), 'aria-pressed': String(aba === id) }))),
-          h('span', { class: 'dica', title: 'Cada personagem faz uma atividade por dia: clique no card e escolha. Os efeitos (comida, vida, medidores e laços) entram sozinhos.' }, `Dia ${camp().relogio.dia} · ?`),
-          botao('← Desmontar acampamento', () => RPG.irPara('mapa'))),
-        ABAS.find((x) => x[0] === aba)[2]()));
+        h('div', { class: 'ca-col' },
+          h('header', { class: 'ca-cab' },
+            h('h2', { class: 'ca-titulo' }, `🔥 Acampamento · Dia ${camp().relogio.dia}`,
+              h('span', { class: 'dica', title: 'Cada personagem faz uma atividade por dia: clique no card e escolha. Os efeitos (comida, vida, medidores e laços) entram sozinhos.' }, ' ?')),
+            botao('← Desmontar acampamento', () => RPG.irPara('mapa'))),
+          cena(),
+          h('div', { class: 'ca-paineis' },
+            painel('grupo', '🤝 Grupo', conteudoGrupo()),
+            painel('viagem', '🧭 Viagem', conteudoViagem()),
+            painel('diario', '📜 Diário do acampamento', conteudoDiario())))));
     }
     desenharTudo();
   }

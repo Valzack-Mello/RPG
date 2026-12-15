@@ -1,11 +1,13 @@
 /* Cena do acampamento */
-.ca-tela { max-width: 1100px; margin: 0 auto; }
+.ca-tela { margin: 0 auto; }
+.ca-col { width: min(100%, calc((100vh - 470px) * 16 / 9), 1180px); min-width: min(100%, 720px); margin: 0 auto; }
 .ca-cab { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; margin-bottom: 10px; }
 .ca-abas { display: flex; flex-wrap: wrap; gap: 6px; }
 .ca-cab .btn { margin: 0; }
-.ca-paineis { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; align-items: start; }
+.ca-titulo { margin: 0; font-family: Lora, Georgia, serif; letter-spacing: 0.04em; }
+.ca-paineis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; align-items: stretch; margin-top: 14px; }
 
-.ca-cena { position: relative; width: min(100%, calc((100vh - 140px) * 16 / 9)); min-width: min(100%, 720px); aspect-ratio: 16 / 9; margin: 0 auto; container-type: inline-size; border-radius: 12px; overflow: hidden; background: #0d1a22; color: #eef0dc; isolation: isolate; }
+.ca-cena { position: relative; width: 100%; aspect-ratio: 16 / 9; margin: 0 auto; container-type: inline-size; border-radius: 12px; overflow: hidden; background: #0d1a22; color: #eef0dc; isolation: isolate; }
 .ca-cena > i { position: absolute; pointer-events: none; }
 /* o fundo é ampliado e preso embaixo: menos céu */
 .ca-fundo { inset: 0; z-index: -2; background: url('../img/acampamento/fundo-dia.webp') 50% 100% / 112% no-repeat; }
@@ -55,3 +57,19 @@
 .ca-ativs .btn, .ca-balao .btn { margin: 0; }
 @media (max-width: 760px) { .ca-faixa { position: static; margin-top: 56.25cqw; } .ca-cena { aspect-ratio: auto; min-width: 0; width: 100%; } .ca-fundo { height: 56.25cqw; } }
 @media (prefers-reduced-motion: reduce) { .ca-luz, .ca-cena::after { animation: none !important; } }
+
+/* painéis de madeira sob a cena */
+.ca-painel { position: relative; padding: 10px 14px 12px; color: #f1e6cf; border: 3px solid #6b4a2e; border-radius: 12px;
+  background: repeating-linear-gradient(90deg, #00000010 0 3px, transparent 3px 9px), linear-gradient(#2c1e14f5, #1a110bfa);
+  box-shadow: inset 0 0 0 2px #e2b45355, inset 0 0 36px #000a, 0 8px 22px #0008; }
+.ca-painel::before, .ca-painel::after { content: ''; position: absolute; width: 16px; height: 16px; border: 3px solid #e2b453; pointer-events: none; }
+.ca-painel::before { top: 5px; left: 5px; border-right: 0; border-bottom: 0; border-radius: 6px 0 0 0; }
+.ca-painel::after { bottom: 5px; right: 5px; border-left: 0; border-top: 0; border-radius: 0 0 6px 0; }
+.ca-painel > h3 { margin: 0 0 8px; text-align: center; font-family: Lora, Georgia, serif; letter-spacing: 0.08em; text-transform: uppercase; font-size: 0.95rem; color: #ffe28a; text-shadow: 0 2px 6px #000; }
+.ca-painel-corpo { display: flex; flex-direction: column; gap: 8px; max-height: 260px; overflow-y: auto; padding-right: 4px; scrollbar-width: thin; scrollbar-color: #e2b45388 transparent; }
+.ca-painel h4 { margin: 0; font-size: 0.85rem; color: #e2b453; }
+.ca-painel .or-card { margin: 0; padding: 0 0 8px; background: none; border: 0; border-bottom: 1px solid #e2b45333; box-shadow: none; border-radius: 0; }
+.ca-painel .or-card:last-child { border-bottom: 0; }
+.ca-painel .or-card h3 { margin: 0 0 6px; font-size: 0.85rem; color: #e2b453; }
+.ca-painel .vazio, .ca-painel .dica { opacity: 0.75; }
+@media (max-width: 1000px) { .ca-paineis { grid-template-columns: 1fr; } .ca-painel-corpo { max-height: none; } }

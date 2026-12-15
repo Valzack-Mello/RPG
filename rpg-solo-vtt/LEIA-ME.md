@@ -1,5 +1,9 @@
 # RPG Solo VTT — versão 1.145.1
 
+## Novidades da versão 1.146.0
+
+- **Acampamento sem abas:** Grupo (laços e doenças), Viagem (transporte, clima e reputação) e Diário do acampamento aparecem em painéis de madeira logo abaixo da cena, sempre visíveis. A cena se ajusta à altura da janela.
+
 ## Novidades da versão 1.145.1
 
 - **Salvar ficou mais seguro no Windows.** Se o antivírus ou o OneDrive segurarem o arquivo por um instante, o jogo tenta de novo em vez de falhar. Vale também ao **fechar a janela** (antes a última edição podia se perder).
