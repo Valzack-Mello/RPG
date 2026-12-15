@@ -1,5 +1,12 @@
 # RPG Solo VTT — versão 1.63.0
 
+## Novidades da versão 1.142.0
+
+- **Mesa de estudo (bônus de dano contra criaturas).** Na casa, o cartão 📚 abre a mesa. Escolha uma criatura da Wiki (Perigos) e estude: cada sessão leva 2 h e rende **pontos**. Com **3 pontos** (Observada) o grupo ganha **+1 de dano** contra ela; com **7** (Compreendida), **+2**. Máximo 12 pontos. O bônus vale para os golpes dos personagens e aparece no log da Batalha ("📚 estudo +2").
+- **Luz:** precisa de vela, tocha (gastam 1 por sessão) ou lampião/lamparina/lanterna (não gastam).
+- **Dados à mostra:** 2d6 + bônus (nível da mesa −1; +1 para profissão estudiosa) — 11 ou mais = 3 pontos, 7 ou mais = 2, abaixo = 1, 3 no dado = 0. Criatura que o grupo **já derrotou** rende +1 ponto por sessão. Cada sessão tira 1 do medidor **Cansado** de quem estuda (2 se o dado foi 3 ou menos).
+- O jogo agora também anota quantas vezes cada criatura foi derrotada (fugir não conta).
+
 ## Novidades da versão 1.141.0
 
 - **Acampamento ilustrado** (`src/img/acampamento/`): fundo de dia e de noite, barraca, fogueira com caldeirão e vara. Menos céu, cards em volta do fogo e faixa de narrativa com as ações.

@@ -226,6 +226,12 @@ DECISÕES DO GLEDSON PARA A PRÓXIMA ETAPA (Poções, Bombas, Cozinha, Coliseu)
 
 DIÁRIO (mais novo primeiro)
 
+[15/12/2026] IA1 — 1.142.0 (parte da 1.141.0 da IA2: acampamento ilustrado; junção feita sem conflitos de código)
+- Novo src/js/estudo.js. camp.estudo={pontos:{criaturaId:n},derrotadas:{criaturaId:n}} (normalizado em modelo.js). Regras no cabeçalho.
+  Ganchos em batalha.js: (1) no golpe do jogador (perto de `const final`), modE = RPG.estudo.bonusContra(I.i.ref), somado ao dano e mostrado no log; (2) na vitória, RPG.estudo.aoVencer(bt) conta derrotas (i.estudoContado evita contar duas vezes).
+  Luz por nome (forja.total/gastar). Cansaço via RPG.medidores.lista(f) → medidor mau==='Cansado'. Estação estudo: casa.js ESTACOES.nivel=true, casaNiveis.estudo.
+- Testado em Playwright: sem luz, vela gasta, lampião não gasta, níveis 3/7 pontos, derrotada +1, máximo 12, normalização, e batalha real com "📚 estudo +2" no log. Não testado: Wiki clicando, aparência, bônus contra criaturas invocadas/aliadas, telas pequenas.
+
 [15/12/2026] IA2 — 1.141.0
 - IA1: parta desta versão; seu próximo número é 1.142.0.
 - Acampamento ilustrado: acampamento.js (cena), css/acampamento.css e

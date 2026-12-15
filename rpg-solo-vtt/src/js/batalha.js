@@ -1092,7 +1092,8 @@
       const red = Math.min(dano, rr.total);
       const base = Math.max(0, dano - red);
       const esquivou = base > 0 && B.sortearChance(B.somaMod(efeitosDoLado(alvo, J, I), 'Esquiva'));
-      const final = esquivou || imune ? 0 : base > 0 ? Math.max(0, base + modR + modF) : 0;
+      const modE = quem === 'jog' && I && I.i && RPG.estudo ? RPG.estudo.bonusContra(I.i.ref) : 0;
+      const final = esquivou || imune ? 0 : base > 0 ? Math.max(0, base + modR + modF + modE) : 0;
       if (imune && base > 0) logar(`🧿 ${nomeAlvo} é imune a ${tipoF}!`, 'info');
       // 🤝 um aliado invocado pode tomar o golpe no seu lugar
       const aliadosVivos = quem === 'ini' ? (bt.aliados || []).filter((v) => v.vida > 0) : [];
@@ -1113,7 +1114,7 @@
       const sinal = (n) => (n > 0 ? '+' : '') + n;
       const r = quem === 'jog' ? danoNoInimigo(I.i, final) : danoNoJogador(J.f, final);
       const nGolpe0 = bt.log.length;
-      logar(`${nomeQuem} usa ${acao.nome || 'um ataque'} em ${nomeAlvo}${rd.texto ? ` (${rd.texto})` : ''}${modC ? ` (efeitos ${sinal(modC)} no dano)` : ''}${bote ? ` (Bote +${bote})` : ''}${modR && base > 0 ? ` (efeitos ${sinal(modR)} no dano recebido)` : ''}${modF && base > 0 ? ` (${modF > 0 ? 'fraqueza' : 'resistência'} a ${tipoF}: ${sinal(modF)})` : ''}${rr.texto ? ` (defesa ${rr.texto})` : ''} e ${textoDano(r, final, red)}.`, final ? 'dano' : 'erro');
+      logar(`${nomeQuem} usa ${acao.nome || 'um ataque'} em ${nomeAlvo}${rd.texto ? ` (${rd.texto})` : ''}${modC ? ` (efeitos ${sinal(modC)} no dano)` : ''}${bote ? ` (Bote +${bote})` : ''}${modE && final > 0 ? ` (📚 estudo +${modE})` : ''}${modR && base > 0 ? ` (efeitos ${sinal(modR)} no dano recebido)` : ''}${modF && base > 0 ? ` (${modF > 0 ? 'fraqueza' : 'resistência'} a ${tipoF}: ${sinal(modF)})` : ''}${rr.texto ? ` (defesa ${rr.texto})` : ''} e ${textoDano(r, final, red)}.`, final ? 'dano' : 'erro');
       if (quem === 'jog' && acao.item && (r.vida + r.arm) > 0 && B.custosDe(acao.item).some((c) => c.tipo === 'suga')) {
         if ((crDe(I.i) || {}).semSangue) logar(`🩸 ${nomeAlvo} não tem sangue vermelho: nada para sugar.`, 'info');
         else {
@@ -1306,6 +1307,7 @@
           logar(`Butim: +${butim} ${RPG.moeda().nl} para ${quem.nome}.`, 'vitoria');
         }
         if (quem) novos.forEach((i) => sortearLoot(i, quem));
+        if (RPG.estudo) RPG.estudo.aoVencer(bt);
         if (RPG.assalto) RPG.assalto.aoVencer(bt).forEach((t) => logar(t, 'vitoria'));
         if (RPG.medidores) RPG.medidores.gatilho('vitoria', '', camp.grupo);
         RPG.eventos.disparar('batalha_fim', RPG.eventos.ctxBase({ resultado: 'vitoria' }));
