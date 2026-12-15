@@ -182,6 +182,7 @@
     const entDe = (i) => (i && i.ref ? RPG.wiki.achaEntrada(i.ref) : null);
     const pctSaque = (i) => { const e = entDe(i); return e && e.criatura && e.criatura.saqueia ? e.criatura.saqueiaPct || 30 : 0; };
     function saquearCaidos() {
+      if (bt.arena) return;
       bt.caidos = bt.caidos || {};
       for (const f of camp.grupo) {
         if (!jogCaidoF(f)) { delete bt.caidos[f.id]; continue; }
@@ -1093,7 +1094,8 @@
       const base = Math.max(0, dano - red);
       const esquivou = base > 0 && B.sortearChance(B.somaMod(efeitosDoLado(alvo, J, I), 'Esquiva'));
       const modE = quem === 'jog' && I && I.i && RPG.estudo ? RPG.estudo.bonusContra(I.i.ref) : 0;
-      const final = esquivou || imune ? 0 : base > 0 ? Math.max(0, base + modR + modF + modE) : 0;
+      const modA = quem === 'jog' && RPG.coliseu ? RPG.coliseu.bonusDano(bt) : 0;
+      const final = esquivou || imune ? 0 : base > 0 ? Math.max(0, base + modR + modF + modE + modA) : 0;
       if (imune && base > 0) logar(`🧿 ${nomeAlvo} é imune a ${tipoF}!`, 'info');
       // 🤝 um aliado invocado pode tomar o golpe no seu lugar
       const aliadosVivos = quem === 'ini' ? (bt.aliados || []).filter((v) => v.vida > 0) : [];
@@ -1114,7 +1116,7 @@
       const sinal = (n) => (n > 0 ? '+' : '') + n;
       const r = quem === 'jog' ? danoNoInimigo(I.i, final) : danoNoJogador(J.f, final);
       const nGolpe0 = bt.log.length;
-      logar(`${nomeQuem} usa ${acao.nome || 'um ataque'} em ${nomeAlvo}${rd.texto ? ` (${rd.texto})` : ''}${modC ? ` (efeitos ${sinal(modC)} no dano)` : ''}${bote ? ` (Bote +${bote})` : ''}${modE && final > 0 ? ` (📚 estudo +${modE})` : ''}${modR && base > 0 ? ` (efeitos ${sinal(modR)} no dano recebido)` : ''}${modF && base > 0 ? ` (${modF > 0 ? 'fraqueza' : 'resistência'} a ${tipoF}: ${sinal(modF)})` : ''}${rr.texto ? ` (defesa ${rr.texto})` : ''} e ${textoDano(r, final, red)}.`, final ? 'dano' : 'erro');
+      logar(`${nomeQuem} usa ${acao.nome || 'um ataque'} em ${nomeAlvo}${rd.texto ? ` (${rd.texto})` : ''}${modC ? ` (efeitos ${sinal(modC)} no dano)` : ''}${bote ? ` (Bote +${bote})` : ''}${modE && final > 0 ? ` (📚 estudo +${modE})` : ''}${modA && final > 0 ? ` (👏 plateia +${modA})` : ''}${modR && base > 0 ? ` (efeitos ${sinal(modR)} no dano recebido)` : ''}${modF && base > 0 ? ` (${modF > 0 ? 'fraqueza' : 'resistência'} a ${tipoF}: ${sinal(modF)})` : ''}${rr.texto ? ` (defesa ${rr.texto})` : ''} e ${textoDano(r, final, red)}.`, final ? 'dano' : 'erro');
       if (quem === 'jog' && acao.item && (r.vida + r.arm) > 0 && B.custosDe(acao.item).some((c) => c.tipo === 'suga')) {
         if ((crDe(I.i) || {}).semSangue) logar(`🩸 ${nomeAlvo} não tem sangue vermelho: nada para sugar.`, 'info');
         else {
@@ -1265,7 +1267,7 @@
       passivasIni(J);
       // fuga: criaturas feridas podem abandonar a batalha (sem loot nem ouro)
       for (const x of bt.inimigos) {
-        const fg = x.vida > 0 && crDe(x) && crDe(x).fuga;
+        const fg = x.vida > 0 && !bt.arena && crDe(x) && crDe(x).fuga;
         if (fg && x.vida <= (fg.caixas != null ? fg.caixas : Math.round((maxVidaIni(x) * (fg.abaixo || 25)) / 100)) && Math.random() * 100 < fg.chance) {
           x.fugiu = true;
           x.saqueado = true;
@@ -1307,16 +1309,23 @@
           logar(`Butim: +${butim} ${RPG.moeda().nl} para ${quem.nome}.`, 'vitoria');
         }
         if (quem) novos.forEach((i) => sortearLoot(i, quem));
+        if (bt.arena) bt.arena.pendente = 'vitoria';
         if (RPG.estudo) RPG.estudo.aoVencer(bt);
         if (RPG.assalto) RPG.assalto.aoVencer(bt).forEach((t) => logar(t, 'vitoria'));
         if (RPG.medidores) RPG.medidores.gatilho('vitoria', '', camp.grupo);
         RPG.eventos.disparar('batalha_fim', RPG.eventos.ctxBase({ resultado: 'vitoria' }));
+      }
+      if (bt.arena && bt.arena.mod === 'flechas' && bt.emCombate && vivosIni.length) {
+        logar('🏹 Chuva de flechas! Todos levam 1 de dano (sem matar).', 'dano');
+        camp.grupo.forEach((f) => { const v = vidaDe(f); if (v && v.marcados > 1) danoNoJogador(f, 1); });
+        bt.inimigos.forEach((i) => { if (i.vida > 1) danoNoInimigo(i, 1); });
       }
       camp.grupo.forEach((f) => B.passarRodada(f).forEach((t) => logar(t, 'info')));
       camp.grupo.forEach((f) => jogCaidoF(f) && ressuscitarJog(f));
       saquearCaidos();
       if (camp.grupo.every((f) => jogCaidoF(f))) {
         logar('Derrota… todo o grupo caiu.', 'derrota');
+        if (bt.arena) bt.arena.pendente = 'derrota';
         bt.emCombate = false;
         if (RPG.medidores) RPG.medidores.gatilho('derrota', '', camp.grupo);
         RPG.eventos.disparar('batalha_fim', RPG.eventos.ctxBase({ resultado: 'derrota' }));
@@ -1340,7 +1349,8 @@
       salvar();
       repinta();
       if (entrouIni) entrada('ini');
-      if (RPG.jogo && RPG.jogo.ativo() && camp.grupo.length && camp.grupo.every((f) => jogCaidoF(f))) RPG.jogo.aoDerrota();
+      if (bt.arena && bt.arena.pendente && RPG.coliseu) RPG.coliseu.resolver(bt);
+      else if (RPG.jogo && RPG.jogo.ativo() && camp.grupo.length && camp.grupo.every((f) => jogCaidoF(f))) RPG.jogo.aoDerrota();
     }
 
     // o jogador clica numa ação

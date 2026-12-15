@@ -2389,7 +2389,8 @@
         h('div', { class: 'we-sec', 'data-sec': 'geral' },
         h('label', { class: 'we-linha' }, 'Personagem dono (da Wiki) ', h('select', { class: 'sel', onChange: (ev) => (ev.target.value ? (e.proprietarioRef = ev.target.value) : delete e.proprietarioRef, o.mudou()) }, h('option', { value: '' }, '— nenhum (usar só o nome abaixo) —'), entradasDe('personagens').map((x) => h('option', { value: x.id, selected: e.proprietarioRef === x.id }, x.nome)))),
         h('div', { class: 'we-linha-par' }, txt('Proprietário', 'proprietario', 'nome do dono'), horarioForm(e)),
-        bancoForm(e)
+        bancoForm(e),
+        coliseuForm(e)
         ),
         h('div', { class: 'we-sec', 'data-sec': 'comercio' },
         ehGuilda(e) ? null : h('label', { class: 'we-linha' }, 'Paga em ', h('select', { class: 'sel', onChange: (ev) => { ev.target.value === 'mg' ? (e.moeda = 'mg') : delete e.moeda; o.mudou(); } }, h('option', { value: '', selected: e.moeda !== 'mg' }, RPG.moeda().nome), h('option', { value: 'mg', selected: e.moeda === 'mg' }, 'Moedas da Guilda (M.G.)'))),
@@ -2469,6 +2470,24 @@
         h('label', { class: 'chk' }, h('input', { type: 'checkbox', checked: !!e.banco, onChange: (ev) => { ev.target.checked ? (e.banco = true) : (delete e.banco, delete e.bancoJuros, delete e.bancoEmprestimo, delete e.assaltantes, delete e.assaltantesQtd, delete e.assaltoRecompensa); o.mudou(); desenhar(); } }), ' Este local é um banco (guarda ouro, juros, empréstimo, cofre de itens)'),
         ...(e.banco ? [num('bancoJuros', 'Juros do saldo (% por semana, vazio = 2):', '2', 50), num('bancoEmprestimo', 'Limite do empréstimo (ouro, vazio = 300, 0 = sem empréstimo):', '300', 99999), h('label', { class: 'we-linha' }, '🏴‍☠️ Assaltantes (criatura da Wiki; sem ela nunca há assalto) ', h('select', { class: 'sel', 'aria-label': 'Assaltantes', onChange: (ev) => { ev.target.value ? (e.assaltantes = ev.target.value) : (delete e.assaltantes, delete e.assaltantesQtd, delete e.assaltoRecompensa); o.mudou(); desenhar(); } }, h('option', { value: '' }, '— ninguém —'), entradasDe('perigos').filter((x) => x.criatura).map((x) => h('option', { value: x.id, selected: e.assaltantes === x.id }, x.nome)))), ...(e.assaltantes ? [num('assaltantesQtd', 'Quantos assaltantes (1 a 6, vazio = 3):', '3', 6), num('assaltoRecompensa', 'Recompensa por salvar o banco (ouro, vazio = 200):', '200', 99999)] : []), h('p', { class: 'dica' }, 'Há um banco só: o saldo vale em todas as agências. Ponha a agência dentro de uma cidade grande, como Local de Comércio.')] : []));
       bancoRedesenhar = desenhar;
+      desenhar();
+      return raiz;
+    }
+    function coliseuForm(e) {
+      const raiz = h('div', { class: 'we-cassino' });
+      const desenhar = () => {
+        const R = () => (e.coliseuRanks = e.coliseuRanks || {});
+        const rk = (k) => (R()[k] = R()[k] || { taxa: 0, premio: 0, criaturas: [] });
+        const lutadores = entradasDe('perigos').filter((x) => x.criatura);
+        raiz.replaceChildren(h('strong', {}, '🏟️ Coliseu'),
+          h('label', { class: 'chk' }, h('input', { type: 'checkbox', checked: !!e.coliseu, onChange: (ev) => { ev.target.checked ? (e.coliseu = true) : (delete e.coliseu, delete e.coliseuRanks); o.mudou(); desenhar(); } }), ' Este local é um coliseu (torneios de 3 lutas, com fama e prêmios)'),
+          ...(e.coliseu ? [h('p', { class: 'dica' }, 'Fama para entrar: Bronze 0 · Prata 10 · Ouro 30 · Campeão 70. Escolha os lutadores de cada rank (as lutas 1 e 2 sorteiam 1; a final sorteia 2).'),
+            ...RPG.coliseu.RANKS.map((r) => { const c = rk(r.k); return h('div', { class: 'we-sec-ranks' }, h('strong', {}, `${r.ic} ${r.nome}`),
+              h('label', { class: 'we-linha' }, 'Taxa de entrada ', h('input', { type: 'number', class: 'cr-num', min: 0, value: c.taxa || '', placeholder: '0', onInput: (ev) => { c.taxa = Math.max(0, parseInt(ev.target.value, 10) || 0); o.mudou(); } })),
+              h('label', { class: 'we-linha' }, 'Prêmio ', h('input', { type: 'number', class: 'cr-num', min: 0, value: c.premio || '', placeholder: '0', onInput: (ev) => { c.premio = Math.max(0, parseInt(ev.target.value, 10) || 0); o.mudou(); } })),
+              h('div', { class: 'we-chips' }, ...c.criaturas.map((id) => { const x = lutadores.find((y) => y.id === id); return h('span', { class: 'tag-chip' }, x ? x.nome : '(removida)', h('button', { type: 'button', class: 'btn-mini', 'aria-label': 'Tirar ' + (x ? x.nome : 'lutador'), onClick: () => { c.criaturas = c.criaturas.filter((z) => z !== id); o.mudou(); desenhar(); } }, '✕')); })),
+              h('select', { class: 'sel', 'aria-label': 'Adicionar lutador em ' + r.nome, onChange: (ev) => { if (ev.target.value) { c.criaturas = [...c.criaturas, ev.target.value]; o.mudou(); desenhar(); } } }, h('option', { value: '' }, '+ adicionar lutador…'), ...lutadores.map((x) => h('option', { value: x.id }, x.nome)))); })] : []));
+      };
       desenhar();
       return raiz;
     }

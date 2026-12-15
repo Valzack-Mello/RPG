@@ -1,5 +1,14 @@
 # RPG Solo VTT — versão 1.63.0
 
+## Novidades da versão 1.143.0
+
+- **Coliseu (torneios).** Na Wiki, num local (ex.: Comércio), marque "Este local é um coliseu" (aba Geral). Para cada rank (🥉 Bronze, 🥈 Prata, 🥇 Ouro, 🏆 Campeão) defina taxa de entrada, prêmio e **escolha os lutadores** (criaturas da Wiki). No jogo, na cidade: "🏟️ Entrar no coliseu".
+- **Torneio de 3 lutas seguidas**, na tela de Batalha de sempre. As lutas 1 e 2 sorteiam 1 lutador do rank; a final sorteia 2. Entre as lutas o grupo recupera 25% da Vida máxima e pode **desistir** levando 30% ou 60% do prêmio. Vencer a final dá o prêmio inteiro.
+- **Fama:** ganha ao vencer (+3, +5, +8, +12 por rank) e perde 1 ao desistir ou perder. Fama mínima para entrar: Prata 10, Ouro 30, Campeão 70.
+- **Regras de arena:** sem fuga das criaturas, sem saque, sem butim e sem loot. **Derrota só desmaia:** o grupo fica com 1 de Vida, perde a taxa e 1 de fama (nunca morre).
+- **Uma regra especial por luta, sorteada e mostrada:** nenhuma; 🏹 Chuva de flechas (1 de dano a todos no fim de cada rodada, nunca mata); 👏 Plateia a favor (+1 de dano dos personagens, só com fama 10+).
+- Vem a seguir: rivais e promoção, treino, patrocínio, luta de honra, Campeão do mês, e as apostas.
+
 ## Novidades da versão 1.142.0
 
 - **Mesa de estudo (bônus de dano contra criaturas).** Na casa, o cartão 📚 abre a mesa. Escolha uma criatura da Wiki (Perigos) e estude: cada sessão leva 2 h e rende **pontos**. Com **3 pontos** (Observada) o grupo ganha **+1 de dano** contra ela; com **7** (Compreendida), **+2**. Máximo 12 pontos. O bônus vale para os golpes dos personagens e aparece no log da Batalha ("📚 estudo +2").

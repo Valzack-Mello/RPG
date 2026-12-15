@@ -226,6 +226,13 @@ DECISÕES DO GLEDSON PARA A PRÓXIMA ETAPA (Poções, Bombas, Cozinha, Coliseu)
 
 DIÁRIO (mais novo primeiro)
 
+[15/12/2026] IA1 — 1.143.0
+- Novo src/js/coliseu.js (depois de estudo.js). camp.coliseu={fama,vitorias,torneio}; campos do local: coliseu:true, coliseuRanks{bronze|prata|ouro|campeao:{taxa,premio,criaturas[]}} (wiki.js coliseuForm na aba Geral; modelo.js normaliza; local.js botão). Regras no cabeçalho do arquivo.
+  Ganchos em batalha.js (todos testados em luta real): bt.arena marca a batalha; saquearCaidos/fuga de criaturas desligados; inimigos nascem com saqueado:true (sem butim/loot); modA (plateia) no dano; chuva de flechas antes de passarRodada;
+  vitória/derrota só marcam bt.arena.pendente e RPG.coliseu.resolver(bt) roda DEPOIS da narração (fim de executarRodada), no lugar de jogo.aoDerrota (derrota da arena não é fim de jogo).
+  Plano combinado com o Gledson: 1.144 fama/rivais/promoção + treino + patrocínio (cheque) + luta de honra + Campeão do mês; 1.145 apostas (odds honestas por simulação, margem fixa visível).
+- Testado em Playwright: inscrever, 3 lutas, intervalo, desistir, derrota, vitória, fama, plateia, flechas, formulário da Wiki. Não testado: telas pequenas, Electron, lutador invocado/aliado na arena, grupo com 2+ personagens.
+
 [15/12/2026] IA1 — 1.142.0 (parte da 1.141.0 da IA2: acampamento ilustrado; junção feita sem conflitos de código)
 - Novo src/js/estudo.js. camp.estudo={pontos:{criaturaId:n},derrotadas:{criaturaId:n}} (normalizado em modelo.js). Regras no cabeçalho.
   Ganchos em batalha.js: (1) no golpe do jogador (perto de `const final`), modE = RPG.estudo.bonusContra(I.i.ref), somado ao dano e mostrado no log; (2) na vitória, RPG.estudo.aoVencer(bt) conta derrotas (i.estudoContado evita contar duas vezes).
