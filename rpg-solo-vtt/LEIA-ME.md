@@ -1,5 +1,9 @@
 # RPG Solo VTT — versão 1.63.0
 
+## Novidades da versão 1.141.0
+
+- **Acampamento ilustrado** (`src/img/acampamento/`): fundo de dia e de noite, barraca, fogueira com caldeirão e vara. Menos céu, cards em volta do fogo e faixa de narrativa com as ações.
+
 ## Novidades da versão 1.140.0
 
 - **Bancada de Carpintaria (flechas, ferramentas e armadilhas).** Na casa, o cartão 🪚 abre a carpintaria. Madeira, penas, metal e corda saem dos Materiais e dos inventários do grupo (o jogo reconhece pelo nome: madeira/tábua/tronco, pena, ferro/aço/barra, corda/fibra/cipó). Nível 1 a 3 escolhido na Wiki, como nas outras bancadas.

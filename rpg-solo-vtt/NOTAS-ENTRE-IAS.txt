@@ -129,6 +129,35 @@ OUTRAS MUDANÇAS
 - menu.js: menu inicial. app.js: item Fauna, carrega a fauna, abre o menu e
   corrige a perda de edição durante a gravação (versaoDados).
 
+ATUALIZAÇÃO DO REGISTRO DA IA2 (1.141.0) — completa o pedido de 13/12
+(faltavam as mudanças depois da 1.128.3, como testar e o que fica de fora)
+
+ACAMPAMENTO — src/js/acampamento.js, src/css/acampamento.css
+- Entrada: só Mapa > "Montar acampamento". RPG.acampamento.montar();
+  impedimento() ('' = pode); temKit() = item com tag "Acampamento" na mochila de
+  alguém. app.js: RPG.app.abrirAcampamento(); sem ele a tela cai na ficha.
+- Dados: camp.moral = { geral 0-10, lacos:{par:0-10}, log:[{id,dia,texto}] };
+  camp.fogo = { dia, feito:{[fichaId]:{ativ,res,d}}, noite }.
+- Moral na Gaveta: modMoral() devolve 0; geral continua salvo, sem tela.
+- Tela: abas Acampamento (cena), Grupo, Viagem, Diário. A Cozinha abre pela
+  fogueira: RPG.cozinha.abrir({salvar, aoFim}).
+- Artes em src/img/acampamento/: fundo-dia, fundo-noite, barraca, fogueira,
+  vara (.webp). São do Gledson: não apagar. Tarde = fundo de dia com filtro.
+
+PESCA E FAUNA (desde a 1.128.3)
+- Catálogo na Wiki (seção "Fauna" ou entrada '@fauna' em wiki.js).
+- Perícia fixa em 1; moral não influencia. Vara e habilidade ainda não existem.
+- Peixe pescado vira ingrediente (RPG.cozinha.peixeNovo, feito pela IA1).
+
+COMO TESTAR
+- Item com tag "Acampamento" na mochila, grupo no mapa (em água, para pescar)
+  e "Montar acampamento".
+
+FICA DE FORA
+- Gaveta: moral do grupo; perseguição e fuga.
+- Pendente: fundo sem lago (sem água o lago aparece; só a vara some); troncos,
+  mochila e mantas; chuva em camadas; névoa.
+
 REGISTRO TÉCNICO DA IA1
 Todos os dados de campanha ficam no nível de cima de camp e são normalizados em
 modelo.js (normalizarCampanha). VERSAO do save = 33 (migrarWiki33 cria a seção
@@ -196,6 +225,12 @@ DECISÕES DO GLEDSON PARA A PRÓXIMA ETAPA (Poções, Bombas, Cozinha, Coliseu)
   Ingredientes e Receitas). Decisão do Gledson pendente.
 
 DIÁRIO (mais novo primeiro)
+
+[15/12/2026] IA2 — 1.141.0
+- IA1: parta desta versão; seu próximo número é 1.142.0.
+- Acampamento ilustrado: acampamento.js (cena), css/acampamento.css e
+  img/acampamento/. Nada seu foi alterado.
+- Completei o registro técnico da IA2.
 
 [15/12/2026] IA1 — 1.140.0
 - Novo src/js/carpintaria.js (depois de forja.js: usa RPG.forja.total/gastar, que agora devolve o que foi gasto). RPG.carpintaria.abrir({ficha,nivel,salvar,local,aoFechar}); regras no cabeçalho.

@@ -181,35 +181,42 @@
           g.length > 1 ? com : null));
     }
 
-    // objetos clicáveis da cena
-    const objeto = (classe, rot, fn, extra) => h('button', { type: 'button', class: 'ca-obj ' + classe, onClick: fn, ...extra }, rot);
+    // objetos clicáveis da cena (artes em img/acampamento)
+    const arte = (n, classe) => h('img', { class: classe, src: `img/acampamento/${n}.webp`, alt: '', draggable: 'false' });
+    const objeto = (classe, img, rot, fn, extra) => h('button', { type: 'button', class: 'ca-obj ' + classe, onClick: fn, ...extra }, arte(img), h('span', {}, rot));
 
     function cena() {
       const g = camp().grupo || [];
       const min = camp().relogio.min;
       const ceu = min < 300 || min >= 1140 ? 'noite' : min < 420 || min >= 1020 ? 'tarde' : 'dia';
       const clima = String((camp().mapa || {}).clima || '');
+      const chuva = /chuva|tempestade/.test(clima);
+      const neve = /neve/.test(clima);
       const agua = temAgua();
       if (!g.some((f) => f.id === sel)) sel = (g.find((f) => !F.feito[f.id]) || g[0] || {}).id;
       const quem = g.find((f) => f.id === sel);
-      return h('div', { class: `ca-cena ${ceu}${/chuva|tempestade/.test(clima) ? ' chuva' : ''}${/neve/.test(clima) ? ' neve' : ''}${agua ? ' com-agua' : ''}` },
-        h('i', { class: 'ca-astro', 'aria-hidden': 'true' }),
-        h('i', { class: 'ca-mata', 'aria-hidden': 'true' }),
-        h('i', { class: 'ca-chao', 'aria-hidden': 'true' }),
-        agua ? h('i', { class: 'ca-agua', 'aria-hidden': 'true' }) : null,
-        h('div', { class: 'ca-roda' }, ...(g.length ? g.map((f) => {
-          const feito = F.feito[f.id];
-          const a = feito && ATIVS.find((x) => x.id === feito.ativ);
-          return h('button', { type: 'button', class: 'ca-card' + (f.id === sel ? ' sel' : '') + (feito ? ' feito' : ''), 'aria-pressed': String(f.id === sel), onClick: () => ((sel = f.id), desenharTudo()) },
-            h('span', { class: 'ca-arte' }, f.imagem ? h('img', { src: f.imagem, alt: '' }) : h('span', {}, String(f.nome || '?').charAt(0).toUpperCase())),
-            a ? h('span', { class: 'ca-selo', title: a.rot }, a.ic) : null,
-            h('span', { class: 'ca-nome' }, f.nome));
-        }) : [h('p', {}, 'Nenhum personagem no grupo.')])),
-        h('div', { class: 'ca-fogo', 'aria-hidden': 'true' }, h('i', {}), h('i', {}), h('i', {})),
-        objeto('ca-tenda', F.noite ? 'Noite encerrada' : 'Dormir', encerrarNoite, { disabled: F.noite, title: 'Encerrar a noite (pares com laço 2 ou menos podem brigar)' }),
-        RPG.cozinha ? objeto('ca-panela', 'Cozinha', cozinha, { title: 'Combine ingredientes e cozinhe' }) : null,
-        agua && quem ? objeto('ca-vara', 'Pescar', () => (F.feito[quem.id] ? diversao(quem) : fazer(quem, ATIVS.find((a) => a.id === 'pescar'))), { title: 'Pescar com ' + quem.nome }) : null,
-        quem ? balao(quem) : null);
+      const card = (f) => {
+        const feito = F.feito[f.id];
+        const a = feito && ATIVS.find((x) => x.id === feito.ativ);
+        return h('button', { type: 'button', class: 'ca-card' + (f.id === sel ? ' sel' : '') + (feito ? ' feito' : ''), 'aria-pressed': String(f.id === sel), onClick: () => ((sel = f.id), desenharTudo()) },
+          h('span', { class: 'ca-arte' }, f.imagem ? h('img', { src: f.imagem, alt: '' }) : h('span', {}, String(f.nome || '?').charAt(0).toUpperCase())),
+          a ? h('span', { class: 'ca-selo', title: a.rot }, a.ic) : null,
+          h('span', { class: 'ca-nome' }, f.nome));
+      };
+      const meio = Math.ceil(g.length / 2); // metade de cada lado do fogo
+      const hora = ceu === 'noite' ? 'A noite cerca o acampamento' : ceu === 'tarde' ? 'O sol está baixo sobre o acampamento' : 'O dia corre tranquilo no acampamento';
+      return h('div', { class: `ca-cena ${ceu}${chuva ? ' chuva' : ''}${neve ? ' neve' : ''}${g.length > 2 ? ' cheio' : ''}` },
+        h('i', { class: 'ca-fundo', 'aria-hidden': 'true' }),
+        h('i', { class: 'ca-luz', 'aria-hidden': 'true' }),
+        h('i', { class: 'ca-luz tenda', 'aria-hidden': 'true' }),
+        h('div', { class: 'ca-lado esq' }, ...g.slice(0, meio).map(card)),
+        h('div', { class: 'ca-lado dir' }, ...g.slice(meio).map(card)),
+        objeto('ca-tenda', 'barraca', F.noite ? 'Noite encerrada' : 'Dormir', encerrarNoite, { disabled: F.noite, title: 'Encerrar a noite (pares com laço 2 ou menos podem brigar)' }),
+        RPG.cozinha ? objeto('ca-panela', 'fogueira', 'Cozinhar', cozinha, { title: 'Combine ingredientes e cozinhe' }) : null,
+        agua && quem ? objeto('ca-vara', 'vara', 'Pescar', () => (F.feito[quem.id] ? diversao(quem) : fazer(quem, ATIVS.find((a) => a.id === 'pescar'))), { title: 'Pescar com ' + quem.nome }) : null,
+        h('div', { class: 'ca-faixa' },
+          h('small', {}, `${hora}${chuva ? ', sob a chuva' : neve ? ', sob a neve' : ''}.`),
+          quem ? balao(quem) : h('p', {}, 'Nenhum personagem no grupo.')));
     }
 
     function abaGrupo() {
