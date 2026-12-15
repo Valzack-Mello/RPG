@@ -3,6 +3,7 @@
 // a tabela padrão PADRAO fica no código). Ingredientes vêm dos Materiais + inventários do grupo (mesma fonte do Ofícios).
 // O prato é determinístico: mesma combinação = mesmo resultado; só o ponto do fogo depende do jogador.
 // Bônus do prato = ficha.bonus com ref 'prato' (Vida/Armadura +1), desfeito em blocos.descansar (próximo descanso).
+// 1.145 (IA2): janela refeita sobre a cena do acampamento (css/cozinha.css). Regras iguais; novo: camp.cozinha.livro = [{k,nome,metodo,ings,vezes,melhor}].
 // API: RPG.cozinha.abrir({ ficha, salvar, local:{nome, bonus}, aoFim }) · definicao(nome) · pool() · preparar() · servir() · normalizar() · peixeNovo(nome)
 (function () {
   const RPG = (window.RPG = window.RPG || {});
@@ -30,7 +31,9 @@
 
   function normalizar(x) {
     x = x && typeof x === 'object' ? x : {};
-    return { ingr: (Array.isArray(x.ingr) ? x.ingr : []).filter((i) => i && i.nome && CATS[i.cat]).slice(0, 80).map((i) => ({ nome: String(i.nome).slice(0, 40), cat: i.cat, nutri: lim(parseInt(i.nutri, 10) || 0, 0, 3), props: (Array.isArray(i.props) ? i.props : []).filter((p) => PROPS[p]).filter((p, k, a) => a.indexOf(p) === k) })) };
+    return { ingr: (Array.isArray(x.ingr) ? x.ingr : []).filter((i) => i && i.nome && CATS[i.cat]).slice(0, 80).map((i) => ({ nome: String(i.nome).slice(0, 40), cat: i.cat, nutri: lim(parseInt(i.nutri, 10) || 0, 0, 3), props: (Array.isArray(i.props) ? i.props : []).filter((p) => PROPS[p]).filter((p, k, a) => a.indexOf(p) === k) })),
+      // livro de receitas descobertas (IA2 1.145)
+      livro: (Array.isArray(x.livro) ? x.livro : []).filter((r) => r && r.k && METODOS[r.metodo]).slice(0, 60).map((r) => ({ k: String(r.k).slice(0, 160), nome: String(r.nome || '').slice(0, 80), metodo: r.metodo, ings: (Array.isArray(r.ings) ? r.ings : []).map((n) => String(n).slice(0, 40)).slice(0, 3), vezes: lim(parseInt(r.vezes, 10) || 1, 1, 9999), melhor: ['cru', 'queimado', 'perfeito'].includes(r.melhor) ? r.melhor : 'cru' })) };
   }
   function db() {
     const c = camp();
@@ -165,35 +168,76 @@
     const c = camp();
     const equipe = grupo();
     if (!equipe.length) return RPG.toast('Nenhum personagem no grupo.');
-    const E = { cozinheiro: cfg.ficha && equipe.includes(cfg.ficha) ? cfg.ficha : equipe[0], sel: [], metodo: 'assar', comem: new Set(equipe.map((f) => f.id)) };
+    const E = { cozinheiro: cfg.ficha && equipe.includes(cfg.ficha) ? cfg.ficha : equipe[0], sel: [], metodo: 'assar', comem: new Set(equipe.map((f) => f.id)), filtro: '', busca: '' };
     const corpo = h('div', { class: 'cz' });
-    let modal = null;
     const salvar = () => { if (cfg.salvar) cfg.salvar(); };
     const pinta = (...x) => corpo.replaceChildren(...x.filter(Boolean));
-    const sobra = (nome) => (pool().find((x) => sem(x.nome) === sem(nome)) || { qtd: 0 }).qtd;
     const escolhidos = () => E.sel.map((n) => { const x = pool().find((y) => sem(y.nome) === sem(n)); return x ? { nome: x.nome, def: x.def } : null; }).filter(Boolean);
+    const PROP_COR = { vital: ['💚', 'vital'], igneo: ['🔥', 'igneo'], toxico: ['☠️', 'toxico'] };
+    const chips = (def) => h('span', { class: 'cz-props-c' }, ...def.props.map((p) => h('i', { class: 'cz-chip ' + PROP_COR[p][1], title: PROPS[p] }, PROP_COR[p][0])));
+    const arte = (n, classe) => h('img', { class: classe, src: `img/acampamento/${n}.webp`, alt: '', draggable: 'false' });
+    const caldeirao = (slots, extra) => h('div', { class: 'cz-cald' },
+      slots, h('div', { class: 'cz-cena-c' }, h('i', { class: 'cz-vapor' }), h('i', { class: 'cz-vapor v2' }), h('i', { class: 'cz-vapor v3' }), arte('fogueira', 'cz-pote')), extra);
+
+    // livro de receitas: cada combinação (ingredientes + método) descoberta fica guardada
+    const chaveReceita = (ings, metodo) => metodo + ':' + ings.map((i) => sem(i.nome)).sort().join('+');
+    function registrarReceita(ings, metodo, p) {
+      const D = db();
+      D.livro = Array.isArray(D.livro) ? D.livro : [];
+      const k = chaveReceita(ings, metodo);
+      let r = D.livro.find((x) => x.k === k);
+      const nova = !r;
+      if (!r) { r = { k, nome: p.nome.replace(/ \(.*$/, ''), metodo, ings: ings.map((i) => i.nome), vezes: 0, melhor: 'cru' }; D.livro.unshift(r); D.livro.length = Math.min(D.livro.length, 60); }
+      r.vezes++;
+      const ordem = ['cru', 'queimado', 'perfeito'];
+      if (!p.indigesto && ordem.indexOf(p.q) > ordem.indexOf(r.melhor)) r.melhor = p.q;
+      return nova;
+    }
+    function livro() {
+      const D = db(); const lista = Array.isArray(D.livro) ? D.livro : [];
+      RPG.modal({ titulo: '📖 Livro de receitas', corpo: h('div', { class: 'cz-livro' },
+        ...(lista.length ? lista.map((r) => h('div', { class: 'cz-rec' }, h('b', {}, `${METODOS[r.metodo] ? METODOS[r.metodo].ic : '🍲'} ${r.nome}`), h('small', {}, `${r.ings.join(' + ')} · feito ${r.vezes}× · melhor: ${r.melhor}`),
+          h('button', { type: 'button', class: 'btn-mini', onClick: () => { E.sel = r.ings.slice(); E.metodo = r.metodo; const m = document.querySelector('.modal-fundo'); if (m) m.remove(); telaEscolha(); RPG.toast('Receita separada: confira os ingredientes.'); } }, 'Usar'))) : [h('p', { class: 'dica' }, 'Nenhuma receita ainda. Cada prato novo que você cozinhar fica aqui.')])), botoes: [{ texto: 'Fechar' }] });
+    }
 
     function telaEscolha() {
       const P = pool();
       const ings = escolhidos();
       const mot = motivo(ings, E.metodo);
       const usados = (nome) => E.sel.filter((n) => sem(n) === sem(nome)).length;
+      const cats = [...new Set(P.map((x) => x.def.cat))];
+      const visiveis = P.filter((x) => (!E.filtro || x.def.cat === E.filtro) && (!E.busca || sem(x.nome).includes(sem(E.busca))));
+      const prev = ings.length && !mot ? preparar(ings, E.metodo, 0.5, E.cozinheiro, cfg.local) : null;
+      const base = ings.filter((i) => i.def.cat !== 'tempero');
+      const slots = h('div', { class: 'cz-slots' }, ...[0, 1, 2].map((k) => {
+        const x = ings[k];
+        return h('button', { type: 'button', class: 'cz-slot' + (x ? ' cheio' : ''), disabled: !x, 'aria-label': x ? `Tirar ${x.nome}` : 'Encaixe vazio', title: x ? 'Tirar do prato' : '', onClick: () => { E.sel.splice(k, 1); telaEscolha(); } }, x ? h('span', {}, CATS[x.def.cat][0], h('small', {}, x.nome)) : h('span', { class: 'cz-mais' }, '+'));
+      }));
+      const carta = (x) => {
+        const u = usados(x.nome);
+        const cheio = E.sel.length >= 3 || x.qtd - u < 1;
+        return h('button', { type: 'button', class: 'cz-carta' + (u ? ' on' : ''), disabled: !u && cheio, title: CATS[x.def.cat][1], onClick: () => { if (!cheio) E.sel.push(x.nome); else if (u) E.sel.splice(E.sel.length - 1 - [...E.sel].reverse().findIndex((n) => sem(n) === sem(x.nome)), 1); telaEscolha(); } },
+          h('span', { class: 'cz-carta-ic' }, CATS[x.def.cat][0]), h('b', {}, x.nome), h('small', {}, `×${x.qtd - u}${u ? ` (+${u} no prato)` : ''} · nutri ${x.def.nutri}`), chips(x.def));
+      };
       pinta(
-        cfg.local ? h('p', { class: 'dica' }, `📍 ${cfg.local.nome}${cfg.local.bonus ? ' · fogão bom: o ponto perfeito fica mais largo' : ''}`) : h('p', { class: 'dica' }, '🔥 Fogueira simples. Em casa ou numa cozinha o ponto perfeito é mais largo.'),
-        h('div', { class: 'or-linha' }, h('label', {}, 'Quem cozinha ', h('select', { class: 'sel', onChange: (e) => { E.cozinheiro = equipe.find((f) => f.id === e.target.value); telaEscolha(); } }, ...equipe.map((f) => h('option', { value: f.id, selected: f === E.cozinheiro }, f.nome + (/cozinh/i.test(f.profissao || '') ? ' 👨‍🍳' : '')))))),
-        h('h4', { class: 'sub-titulo' }, `Ingredientes (${E.sel.length}/3)`),
-        h('div', { class: 'cz-ings' }, ...(P.length ? P.map((x) => {
-          const u = usados(x.nome);
-          return h('button', { type: 'button', class: 'cz-ing' + (u ? ' on' : ''), disabled: !u && (E.sel.length >= 3 || x.qtd - u < 1), title: x.def.props.map((p) => PROPS[p]).join(' ') || CATS[x.def.cat][1], onClick: () => { if (u && (E.sel.length >= 3 || x.qtd - u < 1)) E.sel.splice(E.sel.findIndex((n) => sem(n) === sem(x.nome)), 1); else if (!u || x.qtd - u >= 1) E.sel.push(x.nome); telaEscolha(); } },
-            h('span', {}, CATS[x.def.cat][0]), h('b', {}, x.nome), h('small', {}, `${u ? u + ' no prato · ' : ''}tem ${x.qtd}`));
-        }) : [h('p', { class: 'vazio' }, 'Nenhum ingrediente por aqui. Colete, cace, pesque ou compre; ou ensine ao jogo o que um material seu é, em ⚙ Ingredientes.')])),
-        E.sel.length ? h('button', { type: 'button', class: 'btn-mini', onClick: () => { E.sel = []; telaEscolha(); } }, 'Limpar prato') : null,
-        h('h4', { class: 'sub-titulo' }, 'Método'),
-        h('div', { class: 'or-linha' }, ...Object.entries(METODOS).map(([k, m]) => h('button', { type: 'button', class: 'btn pequeno' + (E.metodo === k ? ' primario' : ''), 'aria-pressed': E.metodo === k ? 'true' : 'false', title: k === 'ensopar' ? 'Pede 2 ingredientes e 1 de água' : k === 'defumar' ? 'Só carne e peixe; rende 1 ração extra' : 'Qualquer ingrediente', onClick: () => { E.metodo = k; telaEscolha(); } }, `${m.ic} ${m.rot} · ${m.min} min`))),
-        h('h4', { class: 'sub-titulo' }, 'Quem come'),
-        h('div', { class: 'or-linha' }, ...equipe.map((f) => h('label', {}, h('input', { type: 'checkbox', checked: E.comem.has(f.id), onChange: (e) => (e.target.checked ? E.comem.add(f.id) : E.comem.delete(f.id)) }), ' ' + f.nome))),
-        mot ? h('p', { class: 'dica cz-aviso' }, mot) : h('p', { class: 'dica' }, 'Pronto para o fogo.'),
-        h('div', { class: 'or-linha' }, h('button', { type: 'button', class: 'btn', disabled: !!mot || !E.comem.size, onClick: () => telaFogo(ings) }, '🔥 Ir para o fogo'), h('button', { type: 'button', class: 'btn pequeno', onClick: () => editorIngredientes(telaEscolha) }, '⚙ Ingredientes')));
+        h('div', { class: 'cz-topo' },
+          h('span', { class: 'dica' }, cfg.local ? `📍 ${cfg.local.nome}${cfg.local.bonus ? ' · fogão bom' : ''}` : '🔥 Fogueira simples'),
+          h('label', {}, 'Quem cozinha ', h('select', { class: 'sel', onChange: (e) => { E.cozinheiro = equipe.find((f) => f.id === e.target.value); telaEscolha(); } }, ...equipe.map((f) => h('option', { value: f.id, selected: f === E.cozinheiro }, f.nome + (/cozinh/i.test(f.profissao || '') ? ' 👨‍🍳' : '')))))),
+        h('div', { class: 'cz-grade' },
+          caldeirao(slots, h('div', { class: 'cz-previa' + (mot ? ' aviso' : '') },
+            mot ? h('span', {}, mot) : prev ? [h('b', {}, prev.nome.replace(/ \(.*$/, '')), h('span', {}, `Fome até +${prev.fome}${prev.bonus.length ? ' · bônus: ' + prev.bonus.map((b) => '+' + b.valor + ' ' + b.pericia).join(', ') : ''}`), prev.indigesto ? h('span', { class: 'risco' }, '⚠ Indigesto: algo tóxico sem antídoto') : base.length ? h('span', { class: 'dica' }, 'No ponto perfeito.') : null] : h('span', {}, 'Escolha até 3 ingredientes.'))),
+          h('div', { class: 'cz-lado' },
+            h('div', { class: 'cz-filtros' }, h('button', { type: 'button', class: 'cz-fil' + (E.filtro ? '' : ' on'), onClick: () => { E.filtro = ''; telaEscolha(); } }, 'Todos'),
+              ...cats.map((k) => h('button', { type: 'button', class: 'cz-fil' + (E.filtro === k ? ' on' : ''), onClick: () => { E.filtro = k; telaEscolha(); } }, CATS[k][0] + ' ' + CATS[k][1])),
+              h('input', { type: 'search', class: 'cz-busca', placeholder: 'Buscar…', 'aria-label': 'Buscar ingrediente', value: E.busca, onInput: (e) => { E.busca = e.target.value; const pos = e.target.selectionStart; telaEscolha(); const n = corpo.querySelector('.cz-busca'); n.focus(); n.setSelectionRange(pos, pos); } })),
+            h('div', { class: 'cz-cartas' }, ...(visiveis.length ? visiveis.map(carta) : [h('p', { class: 'vazio' }, P.length ? 'Nada com esse filtro.' : 'Despensa vazia. Pesque, cace ou colete.')])),
+            h('div', { class: 'cz-metodos' }, ...Object.entries(METODOS).map(([k, m]) => h('button', { type: 'button', class: 'cz-metodo' + (E.metodo === k ? ' on' : ''), 'aria-pressed': E.metodo === k ? 'true' : 'false', title: k === 'ensopar' ? 'Pede 2 ingredientes e 1 de água' : k === 'defumar' ? 'Só carne e peixe; rende 1 ração extra' : 'Simples e rápido', onClick: () => { E.metodo = k; telaEscolha(); } }, h('span', {}, m.ic), h('b', {}, m.rot), h('small', {}, m.min + ' min')))),
+            h('div', { class: 'cz-comem' }, h('small', {}, 'Quem come:'), ...equipe.map((f) => h('label', { class: 'cz-comer' }, h('input', { type: 'checkbox', checked: E.comem.has(f.id), onChange: (e) => { if (e.target.checked) E.comem.add(f.id); else E.comem.delete(f.id); telaEscolha(); } }), ' ' + f.nome))))),
+        h('div', { class: 'cz-acoes' },
+          h('button', { type: 'button', class: 'btn pequeno', onClick: () => editorIngredientes(telaEscolha) }, '⚙ Ingredientes'),
+          h('button', { type: 'button', class: 'btn pequeno', onClick: livro }, '📖 Receitas'),
+          E.sel.length ? h('button', { type: 'button', class: 'btn pequeno', onClick: () => { E.sel = []; telaEscolha(); } }, 'Limpar prato') : null,
+          h('button', { type: 'button', class: 'btn cz-ir', disabled: !!mot || !E.comem.size, onClick: () => telaFogo(ings) }, '🔥 Ir para o fogo')));
     }
 
     function telaFogo(ings) {
@@ -217,10 +261,13 @@
         requestAnimationFrame(passo);
       }
       pinta(
-        h('p', {}, h('b', {}, `${METODOS[E.metodo].ic} ${nomePrato}`)),
-        h('p', { class: 'dica' }, 'Tire do fogo quando o marcador estiver na faixa verde.'),
-        barra, h('div', { class: 'cz-leg' }, h('span', {}, 'cru'), h('span', {}, 'perfeito'), h('span', {}, 'queimado')), ...ctrl,
-        h('div', { class: 'or-linha' }, h('button', { type: 'button', class: 'btn', onClick: tirar }, '🥘 Tirar do fogo'), h('button', { type: 'button', class: 'btn pequeno', onClick: telaEscolha }, '‹ Voltar')));
+        h('div', { class: 'cz-fogo-tela' },
+          caldeirao(null, null),
+          h('div', { class: 'cz-fogo-ctl' },
+            h('h3', {}, `${METODOS[E.metodo].ic} ${nomePrato}`),
+            h('p', { class: 'dica' }, 'Tire do fogo quando a brasa estiver na faixa dourada.'),
+            barra, h('div', { class: 'cz-leg' }, h('span', {}, 'cru'), h('span', {}, 'perfeito'), h('span', {}, 'queimado')), ...ctrl,
+            h('div', { class: 'cz-acoes' }, h('button', { type: 'button', class: 'btn pequeno', onClick: () => { parou = true; telaEscolha(); } }, '‹ Voltar'), h('button', { type: 'button', class: 'btn cz-ir', onClick: tirar }, '🥘 Tirar do fogo')))));
       corpo._tirar = tirar; corpo._t = () => t; corpo._cabe = cabe;
     }
 
@@ -228,19 +275,41 @@
       const p = preparar(ings, E.metodo, t, E.cozinheiro, cfg.local);
       const comem = equipe.filter((f) => E.comem.has(f.id));
       const msgs = servir(ings, E.metodo, p, E.cozinheiro, comem, salvar);
+      const nova = registrarReceita(ings, E.metodo, p);
+      salvar();
       const ic = p.q === 'perfeito' && !p.indigesto ? '😋' : p.indigesto ? '🤢' : p.q === 'cru' ? '🥶' : '🔥';
+      const base = ings.filter((i) => i.def.cat !== 'tempero').map((i) => i.nome.toLowerCase()).join(' e ');
+      const frase = p.indigesto ? 'Algo no prato não caiu bem… quem comeu só enganou a fome.' : p.q === 'perfeito' ? `O cheiro de ${base} ${METODOS[E.metodo].art.toLowerCase()} se espalha pelo acampamento.` : p.q === 'cru' ? 'Saiu do fogo cedo demais: ainda cru por dentro.' : 'O fogo foi mais rápido que você: cheiro de queimado no ar.';
       pinta(
-        h('div', { class: 'cz-prato' }, h('div', { class: 'cz-prato-ic' }, ic), h('b', {}, p.nome)),
-        h('p', {}, p.indigesto ? 'Havia algo tóxico e nada para neutralizar: o prato ficou indigesto. Quem comeu só enganou a fome.' : p.q === 'perfeito' ? 'No ponto certo!' : p.q === 'cru' ? 'Saiu do fogo cedo demais.' : 'Passou do ponto.'),
-        p.neutralizou ? h('p', { class: 'dica' }, 'A erva neutralizou o que era tóxico.') : null,
-        h('p', {}, `Fome: +${p.fome} para ${comem.map((f) => f.nome).join(', ')}.`),
-        ...(msgs.length ? msgs.map((m) => h('p', { class: 'cz-bonus' }, '✨ ' + m + ' até o próximo descanso.')) : [h('p', { class: 'dica' }, p.bonus.length ? '' : 'Sem bônus desta vez. Só o ponto perfeito, sem nada tóxico, dá bônus.')]),
-        h('p', { class: 'dica' }, `Levou ${p.min} min. Comer um novo prato troca o bônus anterior.`),
-        h('div', { class: 'or-linha' }, h('button', { type: 'button', class: 'btn', onClick: () => { E.sel = []; telaEscolha(); } }, 'Cozinhar outro')));
+        h('div', { class: 'cz-resultado' },
+          h('div', { class: 'cz-prato-card' }, h('div', { class: 'cz-prato-ic' }, ic), h('b', {}, p.nome), h('small', {}, p.indigesto ? 'indigesto' : p.q), nova ? h('span', { class: 'cz-nova' }, '📖 Receita descoberta!') : null),
+          h('div', { class: 'cz-res-txt' },
+            h('p', { class: 'cz-frase' }, frase),
+            p.neutralizou ? h('p', { class: 'dica' }, 'A erva neutralizou o que era tóxico.') : null,
+            h('p', {}, `Fome: +${p.fome} para ${comem.map((f) => f.nome).join(', ')}.`),
+            ...(msgs.length ? msgs.map((m) => h('p', { class: 'cz-bonus' }, '✨ ' + m + ' até o próximo descanso.')) : [h('p', { class: 'dica' }, p.bonus.length ? '' : 'Sem bônus desta vez. Só o ponto perfeito, sem nada tóxico, dá bônus.')]),
+            h('p', { class: 'dica' }, `Levou ${p.min} min. Comer um novo prato troca o bônus anterior.`),
+            h('div', { class: 'cz-acoes' }, h('button', { type: 'button', class: 'btn cz-ir', onClick: () => { E.sel = []; telaEscolha(); } }, 'Cozinhar outro')))));
       if (cfg.aoFim) cfg.aoFim(p);
     }
 
-    modal = RPG.modal({ titulo: '🍲 Cozinha', corpo, botoes: [{ texto: 'Fechar' }], aoFechar: () => { salvar(); if (cfg.aoFechar) cfg.aoFechar(); }, classe: 'cozinha-modal' });
+    // janela própria sobre a cena do acampamento
+    const min = c.relogio ? c.relogio.min : 720;
+    const noite = min < 300 || min >= 1140;
+    const cantos = ['c1', 'c2', 'c3', 'c4'].map((k) => h('i', { class: 'cz-canto ' + k, 'aria-hidden': 'true' }));
+    const fundo = h('div', { class: 'cz-fundo ' + (cfg.local ? 'casa' : noite ? 'noite' : 'dia'), role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Cozinha' },
+      h('div', { class: 'cz-painel' }, ...cantos,
+        h('h2', { class: 'cz-titulo' }, '🍲 Cozinha'), corpo,
+        h('button', { type: 'button', class: 'btn pequeno cz-fechar', onClick: () => fechar() }, 'Fechar')));
+    const tecla = (e) => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); fechar(); } };
+    function fechar() {
+      removeEventListener('keydown', tecla, true);
+      fundo.remove();
+      salvar();
+      if (cfg.aoFechar) cfg.aoFechar();
+    }
+    addEventListener('keydown', tecla, true);
+    document.body.append(fundo);
     telaEscolha();
     return { corpo, E };
   }

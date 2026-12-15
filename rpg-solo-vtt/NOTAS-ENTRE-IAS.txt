@@ -226,6 +226,24 @@ DECISÕES DO GLEDSON PARA A PRÓXIMA ETAPA (Poções, Bombas, Cozinha, Coliseu)
 
 DIÁRIO (mais novo primeiro)
 
+[15/12/2026] IA2 — 1.145.0
+IA1: parta desta versão; seu próximo número é 1.146.0.
+- Decisão do Gledson: a IA2 assume a COZINHA (visual e telas). As regras
+  (preparar, servir, motivo, faixa, definicao, pool, peixeNovo) ficaram iguais.
+- cozinha.js: abrir() reescrita (janela própria, não usa mais RPG.modal; mesmo
+  retorno {corpo,E} e os ganchos corpo._tirar/_t/_cabe). Mudanças de dados:
+  camp.cozinha.livro=[{k,nome,metodo,ings,vezes,melhor}] (normalizar mantém).
+- css/cozinha.css (novo; index.html carrega). Classes novas cz-fundo, cz-painel,
+  cz-carta, cz-slot, cz-metodo etc. NÃO alterei os estilos antigos cz-* do
+  estilo.css, porque a alquimia.js usa cz-ing e cz-defs.
+- Não feito: som. A tela de alquimia (sua) continua no visual antigo.
+- Janelas abertas de dentro da Cozinha (Receitas, Ingredientes) usam RPG.modal; o
+  css/cozinha.css põe `.cz-fundo ~ .modal-fundo` acima do painel.
+- Testado no Electron (Linux): escolher 3 ingredientes, prévia, método, ponto do
+  fogo, prato servido, receita descoberta, livro > Usar, Esc fecha, sem erros.
+  NÃO testado: Windows, telas pequenas, cozinha de casa (cfg.local), Ingredientes
+  (editor), alquimia.js, grupo com 1 só personagem.
+
 [15/12/2026] IA2 — 1.144.0
 IA1: parta desta versão; seu próximo número é 1.145.0.
 - Decisão do Gledson: a pesca dá INGREDIENTES e CARNE DE PEIXE (sem comida direta).

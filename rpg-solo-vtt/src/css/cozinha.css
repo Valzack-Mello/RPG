@@ -1,0 +1,76 @@
+/* Janela da Cozinha (1.145): painel de madeira sobre a cena do acampamento */
+.cz-fundo { position: fixed; inset: 0; z-index: 55; display: grid; place-items: center; padding: 10px; overflow: auto; background: #0008 center / cover; backdrop-filter: blur(2px); }
+.cz-fundo.noite { background-image: linear-gradient(#000a, #000c), url('../img/acampamento/fundo-noite.webp'); }
+.cz-fundo.dia { background-image: linear-gradient(#0007, #000a), url('../img/acampamento/fundo-dia.webp'); }
+.cz-fundo.casa { background-image: radial-gradient(circle at 50% 30%, #4a2f1c, #140c07); }
+.cz-painel { position: relative; width: min(1040px, 100%); max-height: 100%; overflow: auto; padding: 14px 20px 16px; color: #f1e6cf; border: 3px solid #6b4a2e; border-radius: 14px;
+  background: repeating-linear-gradient(90deg, #00000010 0 3px, transparent 3px 9px), linear-gradient(#2c1e14f5, #1a110bfa);
+  box-shadow: inset 0 0 0 2px #e2b45366, inset 0 0 50px #000b, 0 20px 60px #000; }
+.cz-canto { position: absolute; width: 24px; height: 24px; border: 4px solid #e2b453; pointer-events: none; }
+.cz-canto.c1 { top: 6px; left: 6px; border-right: 0; border-bottom: 0; border-radius: 8px 0 0 0; }
+.cz-canto.c2 { top: 6px; right: 6px; border-left: 0; border-bottom: 0; border-radius: 0 8px 0 0; }
+.cz-canto.c3 { bottom: 6px; left: 6px; border-right: 0; border-top: 0; border-radius: 0 0 0 8px; }
+.cz-canto.c4 { bottom: 6px; right: 6px; border-left: 0; border-top: 0; border-radius: 0 0 8px 0; }
+.cz-titulo { margin: 0 0 8px; text-align: center; font-family: Lora, Georgia, serif; letter-spacing: 0.12em; text-transform: uppercase; color: #ffe28a; text-shadow: 0 2px 8px #000; }
+.cz-titulo::before, .cz-titulo::after { content: '❖'; margin: 0 12px; color: #e2b453; font-size: 0.7em; }
+.cz-topo { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px; }
+.cz-grade { display: grid; grid-template-columns: minmax(200px, 300px) 1fr; gap: 16px; align-items: start; }
+.cz-cald { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.cz-slots { display: flex; gap: 10px; }
+.cz-slot { width: 64px; height: 64px; border-radius: 50%; border: 3px dashed #e2b45388; background: #0006; color: #f1e6cf; font: inherit; cursor: pointer; display: grid; place-items: center; padding: 0; }
+.cz-slot.cheio { border-style: solid; border-color: #ffe28a; background: radial-gradient(#7a4a22, #2c1a0d); box-shadow: 0 0 14px #e8702a88; }
+.cz-slot:disabled { cursor: default; }
+.cz-slot span { display: flex; flex-direction: column; align-items: center; font-size: 1.5rem; line-height: 1; }
+.cz-slot small { max-width: 58px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.6rem; }
+.cz-mais { font-size: 1.6rem; opacity: 0.5; }
+.cz-cena-c { position: relative; width: clamp(170px, 22vw, 260px); }
+.cz-pote { width: 100%; display: block; filter: drop-shadow(0 8px 10px #000a); }
+.cz-vapor { position: absolute; left: 42%; top: 18%; width: 22%; height: 30%; border-radius: 50%; background: radial-gradient(#ffffff55, transparent 70%); filter: blur(5px); opacity: 0; animation: cz-sobe 3.4s ease-out infinite; }
+.cz-vapor.v2 { left: 34%; animation-delay: -1.1s; } .cz-vapor.v3 { left: 50%; animation-delay: -2.2s; }
+@keyframes cz-sobe { 0% { transform: translateY(10px) scale(.7); opacity: 0; } 30% { opacity: .8; } 100% { transform: translateY(-60px) translateX(10px) scale(1.3); opacity: 0; } }
+.cz-previa { display: flex; flex-direction: column; text-align: center; gap: 2px; padding: 6px 10px; border-radius: 8px; background: #0007; border: 1px solid #e2b45355; max-width: 280px; }
+.cz-previa.aviso { color: #f2b36a; }
+.cz-previa .risco { color: #ff9a8a; }
+.cz-lado { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.cz-filtros { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.cz-fil { padding: 3px 10px; border-radius: 12px; border: 1px solid #e2b45366; background: #0005; color: #f1e6cf; font: inherit; cursor: pointer; }
+.cz-fil.on { background: #e2b453; color: #2c1a0d; font-weight: 700; }
+.cz-busca { flex: 1; min-width: 110px; padding: 3px 8px; }
+.cz-cartas { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 8px; max-height: 210px; overflow-y: auto; padding: 2px; }
+.cz-carta { display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 8px 6px; border-radius: 8px; border: 1px solid #e2b45366; background: linear-gradient(#3a2819, #24170e); color: #f1e6cf; font: inherit; cursor: pointer; text-align: center; }
+.cz-carta:hover:not(:disabled) { border-color: #ffe28a; transform: translateY(-2px); }
+.cz-carta.on { border-color: #ffe28a; box-shadow: 0 0 10px #e2b45388; }
+.cz-carta:disabled { opacity: 0.4; cursor: default; }
+.cz-carta-ic { font-size: 1.6rem; }
+.cz-carta small { opacity: 0.75; font-size: 0.72rem; }
+.cz-chip { font-style: normal; padding: 0 4px; border-radius: 8px; font-size: 0.8rem; }
+.cz-chip.vital { background: #1f6a3a; } .cz-chip.igneo { background: #8a3a12; } .cz-chip.toxico { background: #5a2a7a; }
+.cz-metodos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.cz-metodo { display: flex; flex-direction: column; align-items: center; padding: 8px; border-radius: 10px; border: 2px solid #6b4a2e; background: #2a1b10; color: #f1e6cf; font: inherit; cursor: pointer; }
+.cz-metodo span { font-size: 1.5rem; } .cz-metodo small { opacity: 0.75; }
+.cz-metodo.on { border-color: #ffe28a; background: #5a3a1a; box-shadow: 0 0 12px #e2b45366; }
+.cz-comem { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.cz-acoes { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; align-items: center; margin-top: 10px; }
+.cz-acoes .btn { margin: 0; }
+.cz-ir { font-weight: 700; }
+.cz-fechar { position: absolute; top: 10px; right: 40px; }
+/* ponto do fogo */
+.cz-fogo-tela { display: grid; grid-template-columns: minmax(200px, 300px) 1fr; gap: 20px; align-items: center; }
+.cz-fogo-ctl h3 { margin: 0 0 4px; font-family: Lora, Georgia, serif; }
+.cz-fundo .cz-barra { position: relative; display: flex; height: 34px; border-radius: 17px; overflow: hidden; border: 3px solid #6b4a2e; background: #000; box-shadow: inset 0 2px 8px #000; }
+.cz-fundo .cz-z.cru { background: linear-gradient(#6b8fb5, #3c5a7a); } .cz-fundo .cz-z.ok { background: linear-gradient(#ffe28a, #d9a41f); } .cz-fundo .cz-z.qm { background: linear-gradient(#5a2a1a, #2a0f08); }
+.cz-fundo .cz-marc { position: absolute; top: 3px; bottom: 3px; width: 18px; margin-left: -9px; border-radius: 50%; background: radial-gradient(#fff, #ff9a2a 55%, #e8702a); box-shadow: 0 0 12px #ff9a2a; }
+.cz-fundo .cz-leg { display: flex; justify-content: space-between; margin: 4px 6px 10px; opacity: 0.8; }
+/* resultado */
+.cz-resultado { display: grid; grid-template-columns: minmax(200px, 280px) 1fr; gap: 20px; align-items: center; }
+.cz-prato-card { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 20px 14px; border: 3px solid #e2b453; border-radius: 12px; background: linear-gradient(#4a3220, #24170e); box-shadow: 0 10px 30px #000a, 0 0 24px #e2b45344; text-align: center; animation: cz-chega .6s ease-out; }
+.cz-prato-ic { font-size: 4rem; }
+.cz-nova { margin-top: 6px; padding: 2px 10px; border-radius: 10px; background: #e2b453; color: #2c1a0d; font-weight: 700; }
+@keyframes cz-chega { from { transform: translateX(-40px) scale(.9); opacity: 0; } }
+.cz-frase { font-style: italic; font-size: 1.05rem; }
+.cz-rec { display: flex; flex-direction: column; gap: 2px; padding: 6px 0; border-bottom: 1px solid #ffffff22; }
+@media (max-width: 760px) { .cz-grade, .cz-fogo-tela, .cz-resultado { grid-template-columns: 1fr; } .cz-fechar { position: static; margin-top: 8px; } }
+@media (prefers-reduced-motion: reduce) { .cz-vapor, .cz-prato-card { animation: none; } }
+/* janelas abertas de dentro da Cozinha (Receitas, Ingredientes) ficam por cima do painel */
+.cz-fundo ~ .modal-fundo { z-index: 60; }
+.cz-fundo ~ .toast, .cz-fundo ~ #toast { z-index: 70; }

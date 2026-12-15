@@ -1,5 +1,9 @@
 # RPG Solo VTT — versão 1.63.0
 
+## Novidades da versão 1.145.0
+
+- **Cozinha com visual novo** (`src/css/cozinha.css`, `cozinha.js`): painel de madeira sobre a cena do acampamento; caldeirão com 3 encaixes; ingredientes em cartas com filtros e busca; prévia do prato; método em botões grandes; ponto do fogo com brasa; card do prato com frase de narração; **livro de receitas** que guarda cada combinação descoberta. As regras não mudaram.
+
 ## Novidades da versão 1.144.0
 
 - **A pesca não dá mais comida direta:** dá **carne de peixe** (ingrediente da Cozinha, com porções pelo peso) e **partes do peixe** (Materiais, por chance).
