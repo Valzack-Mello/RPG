@@ -12,6 +12,7 @@
 // Dados: camp.coliseu = { fama, vitorias, promovido:{prata,ouro,campeao}, treino, patroc:{ultimo}, honra:{prox}, campeaoMes:{prox,chk}, torneio:{ tipo, pontoId, pontoNome, rank, luta, taxa, premio, ganho, ref, mod } | null }
 // Campos do local: coliseuRanks[rank].rival · coliseuHonra{criatura,fama,premio} · coliseuCampeao{criatura,premio,taxa} · coliseuTreino (custo, padrão 20) · coliseuPatrocinio (ouro/semana, padrão 20)
 // Ganchos em batalha.js: bt.arena (marca a batalha), saquearCaidos/fuga/butim desligados, modA no dano, 'flechas' no fim da rodada, RPG.coliseu.resolver(bt) depois da narração.
+// 1.149: APOSTAS (duelo de 2 criaturas; chances por 3000 simulações da mesma função; margem da casa fixa 8% (Wiki: coliseuMargem 1–30); empate devolve; coliseuSemApostas desliga).
 // API: RPG.coliseu.abrir(ponto, ctx, volta) · inscrever(ponto, rank) · resolver(bt) · bonusDano(bt) · aoFimRodadaFlechas(bt) · normalizar(x) · RANKS · fama()
 (function () {
   const RPG = (window.RPG = window.RPG || {});
@@ -206,6 +207,144 @@
   function abrir(ponto, ctx, volta) {
     campeaoDoMes(ponto, () => tela(ponto, ctx, volta));
   }
+
+  // ---------- 1.149: APOSTAS ----------
+  // Duelo entre duas criaturas da arena. As regras são simples e mostradas na tela:
+  //  · cada rodada, quem tem mais iniciativa (empate: sorteio) ataca primeiro; cada um escolhe 1 ataque ao acaso;
+  //  · golpe 2d6: 2 ou 3 erra, 11 ou 12 acerta com +1 de dano; o dano é o do ataque (fixo ou NdM) menos a armadura do alvo (mínimo 0);
+  //  · acaba quando alguém chega a 0 de Vida. Passou de 30 rodadas: empate (a aposta volta).
+  // As chances mostradas vêm de 3000 duelos simulados com ESTA MESMA função. O pagamento = 0,92 ÷ chance (margem da casa fixa, visível);
+  // empate devolve a aposta. O duelo mostrado é sorteado de verdade com os dados na tela; nada é decidido antes.
+  const MAX_RODADAS = 30, SIMS = 3000;
+  const danoDe = (atk) => {
+    const c = (atk.campos || []).find((x) => /dano/i.test(x.rotulo || ''));
+    const t = c ? String(c.valor || '') : '';
+    const m = t.match(/(\d+)\s*d\s*(\d+)/i);
+    if (m) return { n: Math.min(20, +m[1]), d: Math.max(2, Math.min(100, +m[2])), f: 0 };
+    const f = parseInt(t, 10);
+    return { n: 0, d: 0, f: Number.isFinite(f) ? Math.max(0, f) : 0 };
+  };
+  function lutador(id, sufixo) {
+    const e = achaCr(id); if (!e) return null;
+    const cr = e.criatura, atq = (cr.ataques || []).map((a) => ({ nome: a.nome || 'Ataque', ...danoDe(a) })).filter((a) => a.n > 0 || a.f > 0);
+    if (!atq.length) return null;
+    return { id, nome: e.nome + (sufixo || ''), vida: Math.max(1, inteiro(cr.vida) || 1), arm: inteiro(cr.armadura), ini: Number(cr.iniciativa) || 0, atq };
+  }
+  const d6 = (rnd) => 1 + Math.floor(rnd() * 6);
+  function duelo(A, B, rnd) {
+    rnd = rnd || Math.random;
+    const L = [{ ...A, v: A.vida }, { ...B, v: B.vida }], log = [];
+    for (let r = 1; r <= MAX_RODADAS; r++) {
+      const ordem = L[0].ini === L[1].ini ? (rnd() < 0.5 ? [0, 1] : [1, 0]) : L[0].ini > L[1].ini ? [0, 1] : [1, 0];
+      log.push({ r, t: `— Rodada ${r} —` });
+      for (const i of ordem) {
+        const a = L[i], o = L[1 - i]; if (a.v <= 0 || o.v <= 0) continue;
+        const atk = a.atq[Math.floor(rnd() * a.atq.length)];
+        const g1 = d6(rnd), g2 = d6(rnd), g = g1 + g2;
+        if (g <= 3) { log.push({ r, t: `${a.nome} usa ${atk.nome}: 🎲 ${g1}+${g2} = ${g} — errou!` }); continue; }
+        let dano = atk.f, txt = String(atk.f);
+        if (atk.n) { const ds = Array.from({ length: atk.n }, () => 1 + Math.floor(rnd() * atk.d)); dano = ds.reduce((x, y) => x + y, 0); txt = `${atk.n}d${atk.d} [${ds.join('+')}]`; }
+        const crit = g >= 11 ? 1 : 0;
+        const final = Math.max(0, dano + crit - o.arm);
+        o.v = Math.max(0, o.v - final);
+        log.push({ r, t: `${a.nome} usa ${atk.nome}: 🎲 ${g1}+${g2} = ${g}${crit ? ' (crítico +1)' : ''} · dano ${txt}${o.arm ? ` − armadura ${o.arm}` : ''} = ${final}. ${o.nome}: ${o.v}/${o.vida} de Vida.` });
+        if (o.v <= 0) { log.push({ r, t: `💥 ${o.nome} caiu!` }); break; }
+      }
+      if (L[0].v <= 0 || L[1].v <= 0) break;
+    }
+    const venc = L[0].v <= 0 && L[1].v <= 0 ? 'empate' : L[1].v <= 0 ? 'a' : L[0].v <= 0 ? 'b' : 'empate';
+    if (venc === 'empate') log.push({ r: 99, t: '🤝 Empate: ninguém caiu a tempo.' });
+    return { venc, log };
+  }
+  function chances(A, B, n, rnd) {
+    n = n || SIMS; const c = { a: 0, b: 0, empate: 0 };
+    for (let i = 0; i < n; i++) c[duelo(A, B, rnd).venc]++;
+    return { a: c.a / n, b: c.b / n, empate: c.empate / n, n };
+  }
+  const margemDe = (ponto) => (ponto.coliseuMargem > 0 ? Math.min(30, ponto.coliseuMargem) : 8) / 100;
+  // multiplicador pago (aposta inclusa) para uma chance p; empate devolve a aposta, então a chance conta só entre quem ganha
+  const pagamento = (p, empate, margem) => { const cond = p / Math.max(0.0001, 1 - empate); return cond > 0 ? (1 - margem) / cond : 0; };
+  const MIN_CHANCE = 0.03, MIN_PAGA = 1.01;
+  const aposta_ok = (p, empate, margem) => p >= MIN_CHANCE && pagamento(p, empate, margem) >= MIN_PAGA;
+
+  function poolApostas(ponto) {
+    const ids = [...new Set(['bronze', 'prata', 'ouro', 'campeao'].flatMap((k) => cfgDe(ponto, k).criaturas))];
+    return ids.filter((id) => lutador(id));
+  }
+  function novoPar(ponto) {
+    const ids = poolApostas(ponto); if (!ids.length) return null;
+    // sorteia alguns pares e fica com o mais parelho (as chances mostradas continuam sendo as reais daquele par)
+    let melhor = null;
+    for (let q = 0; q < (ids.length > 1 ? 8 : 1); q++) {
+      const i1 = ids[Math.floor(Math.random() * ids.length)], i2 = ids[Math.floor(Math.random() * ids.length)];
+      const A = lutador(i1, i1 === i2 ? ' (azul)' : ''), B = lutador(i2, i1 === i2 ? ' (vermelho)' : ''), ch = chances(A, B, 600);
+      const dif = Math.abs(ch.a - ch.b);
+      if (!melhor || dif < melhor.dif) melhor = { A, B, dif };
+    }
+    return { A: melhor.A, B: melhor.B, ch: chances(melhor.A, melhor.B) };
+  }
+  const pct = (x) => (x * 100).toFixed(1).replace('.', ',') + '%';
+  const fmtX = (x) => '×' + x.toFixed(2).replace('.', ',');
+
+  // aposta: tira o ouro, sorteia o duelo, paga/devolve; retorna o resultado (o replay na tela é só a leitura do log)
+  function resolverAposta(ponto, par, lado, valor) {
+    const f = RPG.diario.ativa(), margem = margemDe(ponto);
+    valor = Math.floor(valor);
+    if (!f || !(valor >= 1)) return { erro: 'Escolha um valor de pelo menos 1.' };
+    if (valor > inteiro(f.ouro)) return { erro: `${f.nome} só tem ${inteiro(f.ouro)} ${nl()} no bolso.` };
+    const p = par.ch[lado];
+    if (p < MIN_CHANCE) return { erro: 'A chance desse lado é baixa demais para apostar.' };
+    if (pagamento(p, par.ch.empate, margem) < MIN_PAGA) return { erro: 'Favorito demais: pagaria menos que a aposta.' };
+    RPG.diario.darOuro(f, -valor, 'aposta no coliseu');
+    RPG.relogio.avancar(camp(), 15);
+    const r = duelo(par.A, par.B);
+    const mult = pagamento(p, par.ch.empate, margem);
+    let ganho = 0, texto;
+    if (r.venc === 'empate') { ganho = valor; texto = `Empate: a aposta de ${valor} ${nl()} volta inteira.`; }
+    else if (r.venc === lado) { ganho = Math.floor(valor * mult); texto = `Você acertou! Pagamento ${fmtX(mult)}: recebe ${ganho} ${nl()} (lucro ${ganho - valor}).`; }
+    else texto = `Você errou: perdeu ${valor} ${nl()}.`;
+    if (ganho > 0) RPG.diario.darOuro(f, ganho, 'aposta no coliseu');
+    const nomeLado = lado === 'a' ? par.A.nome : par.B.nome;
+    RPG.diario.registrar(`🎲 ${f.nome} apostou ${valor} ${nl()} em ${nomeLado} no ${ponto.nome || 'coliseu'} (${par.A.nome} × ${par.B.nome}): ${r.venc === 'empate' ? 'empate, aposta devolvida' : r.venc === lado ? `ganhou ${ganho - valor}` : `perdeu ${valor}`}.`);
+    return { ...r, ganho, texto, valor, mult, lado };
+  }
+
+  function apostas(ponto, ctx, volta) {
+    const corpo = h('div', { class: 'local-dialogo' }), margem = margemDe(ponto);
+    let par = novoPar(ponto), valor = 10;
+    const aqui = () => apostas(ponto, ctx, volta);
+    const f = RPG.diario.ativa();
+    if (!par) { RPG.toast('Este coliseu ainda não tem lutadores com ataque de dano na Wiki.'); return volta && volta(); }
+    const quadro = h('div', {}), logBox = h('div', { class: 'dica', 'aria-live': 'polite' });
+    const card = (L, k, rot) => {
+      const p = par.ch[k], ok = aposta_ok(p, par.ch.empate, margem);
+      return h('div', { class: 'banco-linha' }, h('div', {}, h('strong', {}, `${rot} ${L.nome}`), h('div', { class: 'dica' }, `Vida ${L.vida} · Armadura ${L.arm} · Iniciativa ${L.ini} · Ataques: ${L.atq.map((a) => `${a.nome} (${a.n ? a.n + 'd' + a.d : a.f})`).join(', ')}`), h('div', { class: 'dica' }, `Chance de vencer: ${pct(p)} · ${ok ? 'paga ' + fmtX(pagamento(p, par.ch.empate, margem)) : p < MIN_CHANCE ? 'chance baixa demais para apostar' : 'favorito demais: pagaria menos que a aposta'}`)),
+        h('button', { type: 'button', class: 'btn pequeno', disabled: !ok, onClick: () => apostar(k) }, `Apostar em ${L.nome}`));
+    };
+    const entrada = h('input', { type: 'number', class: 'cr-num', min: 1, step: 1, value: valor, 'aria-label': 'Valor da aposta', onInput: (ev) => { valor = Math.floor(Number(ev.target.value) || 0); } });
+    function apostar(lado) {
+      valor = Math.floor(Number(entrada.value) || 0);
+      const r = resolverAposta(ponto, par, lado, valor);
+      if (r.erro) return RPG.toast(r.erro);
+      if (RPG.app && RPG.app.mudou) RPG.app.mudou();
+      [...corpo.querySelectorAll('button')].forEach((b) => (b.disabled = true));
+      const linhas = r.log;
+      const fim = () => { logBox.replaceChildren(...linhas.map((l) => h('div', {}, l.t)), h('p', { class: 'alq-dado' }, h('strong', {}, `🏁 ${r.venc === 'empate' ? 'Empate' : (r.venc === 'a' ? par.A.nome : par.B.nome) + ' venceu'}. ${r.texto}`)), h('button', { type: 'button', class: 'btn pequeno', onClick: () => { tira(); aqui(); } }, 'Outro duelo')); };
+      const rapido = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (rapido) return fim();
+      logBox.replaceChildren(); let i = 0;
+      const pular = h('button', { type: 'button', class: 'btn pequeno', onClick: () => { clearInterval(tm); fim(); } }, 'Pular');
+      const tm = setInterval(() => { if (!document.body.contains(corpo)) return clearInterval(tm); if (i >= linhas.length) { clearInterval(tm); return fim(); } logBox.append(h('div', {}, linhas[i++].t)); }, 650);
+      logBox.append(pular);
+    }
+    const tira = () => { const m = corpo.closest('.modal-fundo'); if (m) m.remove(); };
+    quadro.append(card(par.A, 'a', '🔵'), card(par.B, 'b', '🔴'),
+      h('p', { class: 'dica' }, `Empate (devolve a aposta): ${pct(par.ch.empate)}. Chances de ${par.ch.n} duelos simulados com as mesmas regras. Margem da casa: ${Math.round(margem * 100)}% (pagamento = ${(1 - margem).toFixed(2).replace('.', ',')} ÷ chance).`));
+    corpo.append(h('p', {}, `🎲 Apostas · ${f ? f.nome : ''} tem ${f ? inteiro(f.ouro) : 0} ${nl()}.`), quadro, h('label', { class: 'we-linha' }, 'Valor da aposta ', entrada, ' ' + nl()),
+      h('p', { class: 'dica' }, 'Regras: iniciativa maior ataca primeiro; golpe 2d6 (2–3 erra, 11–12 crítico +1); dano do ataque menos a armadura; 30 rodadas sem vencedor = empate. Cada duelo leva 15 min.'), logBox);
+    RPG.modal({ titulo: '🎲 Apostas do coliseu', corpo, botoes: [{ texto: '‹ Voltar', tipo: 'primario', onClick: volta }] });
+  }
+
   function tela(ponto, ctx, volta) {
     const D = db(), corpo = h('div', { class: 'local-dialogo' });
     const t = D.torneio, ra = rankAtual();
@@ -228,10 +367,11 @@
       corpo.append(h('p', { class: 'dica' }, 'Extras'),
         hon ? h('div', { class: 'banco-linha' }, h('div', {}, h('strong', {}, '⚔️ Luta de honra'), h('div', { class: 'dica' }, D.honra.prox > hoje() ? `Disponível de novo no dia ${D.honra.prox}.` : `Duelo contra ${hon.nome}: +${inteiro(H.fama) || 5} de fama${inteiro(H.premio) ? ' e ' + inteiro(H.premio) + ' ' + nl() : ''}. Sem taxa; 1 vez por semana.`)), h('button', { type: 'button', class: 'btn pequeno', disabled: D.honra.prox > hoje(), onClick: () => { tira(); lutaDeHonra(ponto); } }, 'Duelar')) : null,
         h('div', { class: 'banco-linha' }, h('div', {}, h('strong', {}, '🏋️ Treino'), h('div', { class: 'dica' }, `${custo} ${nl()} e 2 h. Rola 2d6: 7+ = +1 de dano, 11+ = +2, na próxima luta de arena.`)), h('button', { type: 'button', class: 'btn pequeno', disabled: D.treino > 0, onClick: () => { tira(); treinar(ponto, aqui); } }, D.treino ? 'Já treinado' : 'Treinar')),
+        !ponto.coliseuSemApostas && poolApostas(ponto).length ? h('div', { class: 'banco-linha' }, h('div', {}, h('strong', {}, '🎲 Apostas'), h('div', { class: 'dica' }, `Aposte num duelo entre duas criaturas. As chances são mostradas antes; a casa fica com ${Math.round(margemDe(ponto) * 100)}%.`)), h('button', { type: 'button', class: 'btn pequeno', onClick: () => { tira(); apostas(ponto, ctx, aqui); } }, 'Apostar')) : null,
         fama() >= 30 ? h('p', { class: 'dica' }, `💸 Patrocínio ativo: um cheque de ${(ponto.coliseuPatrocinio != null ? inteiro(ponto.coliseuPatrocinio) : 20) * (fama() >= 70 ? 2 : 1)} ${nl()} por semana (até 4 semanas acumuladas), entregue ao visitar o coliseu.`) : h('p', { class: 'dica' }, '💸 Com 30 de fama você ganha um patrocinador.'));
     }
     RPG.modal({ titulo: '🏟️ Coliseu', corpo, botoes: [{ texto: '‹ Voltar', tipo: 'primario', onClick: volta }] });
   }
 
-  RPG.coliseu = { abrir, inscrever, desafiarRival, lutaDeHonra, lutaDoCampeao, treinar, patrocinar, campeaoDoMes, resolver, bonusDano, normalizar, db, fama, RANKS, MODS, cfgDe, aberto };
+  RPG.coliseu = { apostas, duelo, chances, lutador, pagamento, resolverAposta, novoPar, abrir, inscrever, desafiarRival, lutaDeHonra, lutaDoCampeao, treinar, patrocinar, campeaoDoMes, resolver, bonusDano, normalizar, db, fama, RANKS, MODS, cfgDe, aberto };
 })();

@@ -1,4 +1,13 @@
-# RPG Solo VTT — versão 1.148.0
+# RPG Solo VTT — versão 1.149.0
+
+## Novidades da versão 1.149.0
+
+- **Apostas no coliseu.** Na tela do coliseu (Extras), o cartão 🎲 **Apostas** sorteia um duelo entre duas criaturas dos lutadores que você pôs na Wiki. O jogo escolhe o par mais parelho entre alguns sorteados.
+- **Chances honestas:** antes de apostar aparecem a chance de cada lado e a do empate. Elas vêm de **3000 duelos simulados com as mesmas regras do duelo de verdade**.
+- **Pagamento:** a casa fica com uma margem **fixa e visível** (8%; na Wiki dá para mudar de 1 a 30%). Você recebe `(1 − margem) ÷ chance` vezes a aposta. **Empate devolve a aposta.** Lado com menos de 3% de chance, ou favorito que pagaria menos que a aposta, fica bloqueado.
+- **Duelo à vista:** cada rodada mostra os dados. Iniciativa maior ataca primeiro; golpe 2d6 (2 ou 3 erra, 11 ou 12 é crítico, +1 de dano); dano do ataque menos a armadura; 30 rodadas sem vencedor é empate. Botão **Pular** mostra o resultado na hora (com "reduzir movimento" no sistema, já vem direto).
+- Só aposta quem está ativo, e só com o ouro que tem no bolso. Cada duelo gasta 15 minutos e vai para o Diário.
+- Wiki (quadro "Coliseu"): **Aceita apostas** (liga/desliga) e **Margem da casa**.
 
 ## Novidades da versão 1.148.0
 

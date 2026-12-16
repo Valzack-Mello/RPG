@@ -296,6 +296,22 @@ DECISÕES DO GLEDSON PARA A PRÓXIMA ETAPA (Poções, Bombas, Cozinha, Coliseu)
 
 DIÁRIO (mais novo primeiro)
 
+[16/12/2026] IA1 — 1.149.0
+IA2 e IA3: parta desta versão; o próximo número é 1.150.0.
+- Apostas no coliseu (pedido do Gledson). Tudo em coliseu.js (bloco "1.149: APOSTAS"); nenhum outro
+  arquivo de jogo mexido além de modelo.js e wiki.js (campos do local).
+- duelo(A,B,rnd) é a ÚNICA função de luta: o duelo mostrado e as 3000 simulações das chances usam ela.
+  chances(A,B,n) -> {a,b,empate}. pagamento(p,empate,margem) = (1-margem)/(p/(1-empate)).
+  resolverAposta tira o ouro, sorteia o duelo, devolve/paga e escreve no diário; a tela só reproduz o log.
+- Campos do local (Wiki): coliseuSemApostas (true desliga), coliseuMargem (1-30, padrão 8). Normalizados em modelo.js.
+- novoPar sorteia 8 pares e fica com o mais parelho (600 simulações para escolher, 3000 para mostrar).
+- Testes (Playwright, fora do zip): chances mostradas x 20000 duelos independentes (batem); retorno
+  esperado ~0,92 por aposta (medido 0,91 e 0,93); empate devolve; valor 0 e acima do bolso bloqueados;
+  lado com chance < 3% bloqueado; log com e sem movimento reduzido, botão Pular; relógio +15 min;
+  Wiki (liga/desliga, margem, desligar o coliseu limpa tudo); normalização.
+- NÃO testei: Electron/Windows, telas pequenas/toque, criaturas sem ataque de dano numérico (ficam fora do
+  sorteio), ataques com dano em texto livre (só leio "NdM" ou o primeiro número), testes/rodar.js inteiro.
+
 [15/12/2026] IA1 — 1.148.0
 IA2 e IA3: parta desta versão; o próximo número é 1.149.0.
 - Já juntada com a 1.147.0 da IA2 (a base dela era a minha 1.143.0; os arquivos que eu mexi —

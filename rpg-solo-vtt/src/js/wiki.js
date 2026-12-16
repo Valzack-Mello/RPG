@@ -2481,7 +2481,7 @@
         const rk = (k) => (R()[k] = R()[k] || { taxa: 0, premio: 0, criaturas: [] });
         const lutadores = entradasDe('perigos').filter((x) => x.criatura);
         raiz.replaceChildren(h('strong', {}, '🏟️ Coliseu'),
-          h('label', { class: 'chk' }, h('input', { type: 'checkbox', checked: !!e.coliseu, onChange: (ev) => { ev.target.checked ? (e.coliseu = true) : (delete e.coliseu, delete e.coliseuRanks, delete e.coliseuHonra, delete e.coliseuCampeao, delete e.coliseuTreino, delete e.coliseuPatrocinio); o.mudou(); desenhar(); } }), ' Este local é um coliseu (torneios de 3 lutas, com fama e prêmios)'),
+          h('label', { class: 'chk' }, h('input', { type: 'checkbox', checked: !!e.coliseu, onChange: (ev) => { ev.target.checked ? (e.coliseu = true) : (delete e.coliseu, delete e.coliseuRanks, delete e.coliseuHonra, delete e.coliseuCampeao, delete e.coliseuTreino, delete e.coliseuPatrocinio, delete e.coliseuSemApostas, delete e.coliseuMargem); o.mudou(); desenhar(); } }), ' Este local é um coliseu (torneios de 3 lutas, com fama e prêmios)'),
           ...(e.coliseu ? [h('p', { class: 'dica' }, 'Fama para entrar: Bronze 0 · Prata 10 · Ouro 30 · Campeão 70. Escolha os lutadores de cada rank (as lutas 1 e 2 sorteiam 1; a final sorteia 2).'),
             ...RPG.coliseu.RANKS.map((r) => { const c = rk(r.k); return h('div', { class: 'we-sec-ranks' }, h('strong', {}, `${r.ic} ${r.nome}`),
               h('label', { class: 'we-linha' }, 'Taxa de entrada ', h('input', { type: 'number', class: 'cr-num', min: 0, value: c.taxa || '', placeholder: '0', onInput: (ev) => { c.taxa = Math.max(0, parseInt(ev.target.value, 10) || 0); o.mudou(); } })),
@@ -2495,6 +2495,9 @@
             h('div', { class: 'we-sec-ranks' }, h('strong', {}, '🏆 Campeão do mês (evento raro, a partir de 30 de fama)'),
               h('select', { class: 'sel', 'aria-label': 'Campeão do mês', onChange: (ev) => { if (ev.target.value) { e.coliseuCampeao = { ...(e.coliseuCampeao || { premio: 0, taxa: 0 }), criatura: ev.target.value }; } else delete e.coliseuCampeao; o.mudou(); desenhar(); } }, h('option', { value: '' }, 'sem campeão do mês'), ...lutadores.map((x) => h('option', { value: x.id, selected: !!e.coliseuCampeao && e.coliseuCampeao.criatura === x.id }, x.nome))),
               ...(e.coliseuCampeao ? [num2('Taxa', e.coliseuCampeao, 'taxa', 0), num2('Prêmio', e.coliseuCampeao, 'premio', 0)] : [])),
+            h('div', { class: 'we-sec-ranks' }, h('strong', {}, '🎲 Apostas'),
+              h('label', { class: 'chk' }, h('input', { type: 'checkbox', checked: !e.coliseuSemApostas, onChange: (ev) => { ev.target.checked ? delete e.coliseuSemApostas : (e.coliseuSemApostas = true); o.mudou(); desenhar(); } }), ' Aceita apostas em duelos entre os lutadores acima'),
+              ...(!e.coliseuSemApostas ? [h('label', { class: 'we-linha' }, 'Margem da casa, % (vazio = 8; de 1 a 30) ', h('input', { type: 'number', class: 'cr-num', min: 1, max: 30, value: e.coliseuMargem || '', placeholder: '8', onInput: (ev) => { const n = Math.max(0, Math.min(30, parseInt(ev.target.value, 10) || 0)); n ? (e.coliseuMargem = n) : delete e.coliseuMargem; o.mudou(); } }))] : [])),
             h('div', { class: 'we-sec-ranks' }, h('strong', {}, 'Treino e patrocínio'),
               num2('Custo do treino (vazio = 20)', e, 'coliseuTreino', ''), num2('Patrocínio por semana (vazio = 20; dobra com 70 de fama)', e, 'coliseuPatrocinio', ''))] : []));
       };
