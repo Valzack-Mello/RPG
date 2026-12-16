@@ -1,4 +1,17 @@
-# RPG Solo VTT — versão 1.149.0
+# RPG Solo VTT — versão 1.150.0
+
+## Novidades da versão 1.150.0
+
+- **Coliseu com cara de RPG.** A tela foi refeita:
+  - a **imagem do local** (Wiki) vira o fundo, com o nome do coliseu em letras grandes e o rank atual numa medalha;
+  - a **fama** é uma barra com marcas em 10, 30 e 70 (Prata, Ouro e Campeão);
+  - os quatro ranks são **cartas** com a cor do metal. Mostram os **retratos dos lutadores** (a imagem da criatura preenche o quadro), a taxa e o prêmio. Rank trancado fica cinza, com cadeado;
+  - o **rival** aparece com retrato e "VS" dentro da carta;
+  - **Luta de honra, Treino, Apostas, Campeão do mês e Patrocínio** viraram **placas de madeira** numa fileira separada;
+  - com um torneio em andamento aparece a **chave de 3 lutas** (1 ─ 2 ─ 3).
+- **Tela de Apostas:** os dois lutadores frente a frente com retrato e "VS", chance em número grande, uma barra azul/cinza/vermelha com as chances e o duelo num pergaminho, com as rodadas separadas. As regras ficam numa dobra "Como é o duelo". Nada mudou nas contas: chances por simulação, margem visível, empate devolve.
+- **Conserto:** a palavra "null" aparecia na tela do coliseu quando luta de honra, Campeão do mês ou patrocínio não estavam ativos.
+- Só CSS (sem animação). Em tela estreita (celular) as cartas ficam em 2 colunas e os lutadores das apostas ficam um sobre o outro.
 
 ## Novidades da versão 1.149.0
 

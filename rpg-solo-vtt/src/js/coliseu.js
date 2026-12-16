@@ -228,7 +228,7 @@
     const e = achaCr(id); if (!e) return null;
     const cr = e.criatura, atq = (cr.ataques || []).map((a) => ({ nome: a.nome || 'Ataque', ...danoDe(a) })).filter((a) => a.n > 0 || a.f > 0);
     if (!atq.length) return null;
-    return { id, nome: e.nome + (sufixo || ''), vida: Math.max(1, inteiro(cr.vida) || 1), arm: inteiro(cr.armadura), ini: Number(cr.iniciativa) || 0, atq };
+    return { id, img: String(cr.imagem || ''), nome: e.nome + (sufixo || ''), vida: Math.max(1, inteiro(cr.vida) || 1), arm: inteiro(cr.armadura), ini: Number(cr.iniciativa) || 0, atq };
   }
   const d6 = (rnd) => 1 + Math.floor(rnd() * 6);
   function duelo(A, B, rnd) {
@@ -309,68 +309,107 @@
     return { ...r, ganho, texto, valor, mult, lado };
   }
 
+
+  // ---------- visual (1.150) ----------
+  const urlCss = (u) => `background-image:url("${String(u).replace(/"/g, '%22')}")`;
+  const retrato = (img, classe, nome) => h('div', { class: 'cl-ret ' + (classe || ''), role: img ? 'img' : null, 'aria-label': nome || null, style: img ? urlCss(img) : '' }, img ? null : h('span', { class: 'cl-ret-ic', 'aria-hidden': 'true' }, '👹'));
+  const imgDe = (id) => { const e = achaCr(id); return e ? String(e.criatura.imagem || '') : ''; };
+  const add = (el, ...c) => el.append(...c.filter((x) => x !== null && x !== undefined && x !== false));
+
   function apostas(ponto, ctx, volta) {
-    const corpo = h('div', { class: 'local-dialogo' }), margem = margemDe(ponto);
+    const corpo = h('div', { class: 'cl-cena cl-apostas' + (ponto.imagem ? '' : ' sem-img'), style: ponto.imagem ? urlCss(ponto.imagem) : '' }), margem = margemDe(ponto);
     let par = novoPar(ponto), valor = 10;
     const aqui = () => apostas(ponto, ctx, volta);
     const f = RPG.diario.ativa();
     if (!par) { RPG.toast('Este coliseu ainda não tem lutadores com ataque de dano na Wiki.'); return volta && volta(); }
-    const quadro = h('div', {}), logBox = h('div', { class: 'dica', 'aria-live': 'polite' });
-    const card = (L, k, rot) => {
-      const p = par.ch[k], ok = aposta_ok(p, par.ch.empate, margem);
-      return h('div', { class: 'banco-linha' }, h('div', {}, h('strong', {}, `${rot} ${L.nome}`), h('div', { class: 'dica' }, `Vida ${L.vida} · Armadura ${L.arm} · Iniciativa ${L.ini} · Ataques: ${L.atq.map((a) => `${a.nome} (${a.n ? a.n + 'd' + a.d : a.f})`).join(', ')}`), h('div', { class: 'dica' }, `Chance de vencer: ${pct(p)} · ${ok ? 'paga ' + fmtX(pagamento(p, par.ch.empate, margem)) : p < MIN_CHANCE ? 'chance baixa demais para apostar' : 'favorito demais: pagaria menos que a aposta'}`)),
-        h('button', { type: 'button', class: 'btn pequeno', disabled: !ok, onClick: () => apostar(k) }, `Apostar em ${L.nome}`));
-    };
+    const tira = () => { const m = corpo.closest('.modal-fundo'); if (m) m.remove(); };
+    const logBox = h('div', { class: 'cl-pergaminho cl-log', 'aria-live': 'polite' }, h('span', { class: 'dica' }, 'O duelo aparece aqui depois da aposta.'));
     const entrada = h('input', { type: 'number', class: 'cr-num', min: 1, step: 1, value: valor, 'aria-label': 'Valor da aposta', onInput: (ev) => { valor = Math.floor(Number(ev.target.value) || 0); } });
-    function apostar(lado) {
+    const lado = (L, k, rot, cor) => {
+      const p = par.ch[k], ok = aposta_ok(p, par.ch.empate, margem);
+      return h('div', { class: 'cl-lutador ' + cor },
+        retrato(L.img, 'grande', L.nome),
+        h('strong', { class: 'cl-lut-nome' }, `${rot} ${L.nome}`),
+        h('div', { class: 'cl-chips' }, h('span', {}, `❤ ${L.vida}`), h('span', {}, `🛡 ${L.arm}`), h('span', {}, `⚡ ${L.ini}`)),
+        h('div', { class: 'dica' }, L.atq.map((a) => `${a.nome} (${a.n ? a.n + 'd' + a.d : a.f})`).join(' · ')),
+        h('div', { class: 'cl-chance' }, pct(p)),
+        h('div', { class: 'dica' }, ok ? `paga ${fmtX(pagamento(p, par.ch.empate, margem))}` : p < MIN_CHANCE ? 'chance baixa demais' : 'favorito demais: pagaria menos que a aposta'),
+        h('button', { type: 'button', class: 'btn pequeno', disabled: !ok, onClick: () => apostar(k) }, 'Apostar'));
+    };
+    function apostar(k) {
       valor = Math.floor(Number(entrada.value) || 0);
-      const r = resolverAposta(ponto, par, lado, valor);
+      const r = resolverAposta(ponto, par, k, valor);
       if (r.erro) return RPG.toast(r.erro);
       if (RPG.app && RPG.app.mudou) RPG.app.mudou();
       [...corpo.querySelectorAll('button')].forEach((b) => (b.disabled = true));
       const linhas = r.log;
-      const fim = () => { logBox.replaceChildren(...linhas.map((l) => h('div', {}, l.t)), h('p', { class: 'alq-dado' }, h('strong', {}, `🏁 ${r.venc === 'empate' ? 'Empate' : (r.venc === 'a' ? par.A.nome : par.B.nome) + ' venceu'}. ${r.texto}`)), h('button', { type: 'button', class: 'btn pequeno', onClick: () => { tira(); aqui(); } }, 'Outro duelo')); };
+      const fim = () => { logBox.replaceChildren(...linhas.map((l) => h('div', { class: l.t.startsWith('—') ? 'cl-rod' : '' }, l.t)), h('p', { class: 'cl-resultado ' + (r.venc === 'empate' ? 'emp' : r.venc === k ? 'ganhou' : 'perdeu') }, `🏁 ${r.venc === 'empate' ? 'Empate' : (r.venc === 'a' ? par.A.nome : par.B.nome) + ' venceu'}. ${r.texto}`), h('button', { type: 'button', class: 'btn pequeno', onClick: () => { tira(); aqui(); } }, 'Outro duelo')); logBox.scrollTop = 0; };
       const rapido = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
       if (rapido) return fim();
       logBox.replaceChildren(); let i = 0;
       const pular = h('button', { type: 'button', class: 'btn pequeno', onClick: () => { clearInterval(tm); fim(); } }, 'Pular');
-      const tm = setInterval(() => { if (!document.body.contains(corpo)) return clearInterval(tm); if (i >= linhas.length) { clearInterval(tm); return fim(); } logBox.append(h('div', {}, linhas[i++].t)); }, 650);
+      const tm = setInterval(() => { if (!document.body.contains(corpo)) return clearInterval(tm); if (i >= linhas.length) { clearInterval(tm); return fim(); } logBox.append(h('div', { class: linhas[i].t.startsWith('—') ? 'cl-rod' : '' }, linhas[i++].t)); logBox.scrollTop = logBox.scrollHeight; }, 650);
       logBox.append(pular);
     }
-    const tira = () => { const m = corpo.closest('.modal-fundo'); if (m) m.remove(); };
-    quadro.append(card(par.A, 'a', '🔵'), card(par.B, 'b', '🔴'),
-      h('p', { class: 'dica' }, `Empate (devolve a aposta): ${pct(par.ch.empate)}. Chances de ${par.ch.n} duelos simulados com as mesmas regras. Margem da casa: ${Math.round(margem * 100)}% (pagamento = ${(1 - margem).toFixed(2).replace('.', ',')} ÷ chance).`));
-    corpo.append(h('p', {}, `🎲 Apostas · ${f ? f.nome : ''} tem ${f ? inteiro(f.ouro) : 0} ${nl()}.`), quadro, h('label', { class: 'we-linha' }, 'Valor da aposta ', entrada, ' ' + nl()),
-      h('p', { class: 'dica' }, 'Regras: iniciativa maior ataca primeiro; golpe 2d6 (2–3 erra, 11–12 crítico +1); dano do ataque menos a armadura; 30 rodadas sem vencedor = empate. Cada duelo leva 15 min.'), logBox);
-    RPG.modal({ titulo: '🎲 Apostas do coliseu', corpo, botoes: [{ texto: '‹ Voltar', tipo: 'primario', onClick: volta }] });
+    const pa = Math.round(par.ch.a * 100), pe = Math.round(par.ch.empate * 100), pb = Math.max(0, 100 - pa - pe);
+    add(corpo, h('div', { class: 'cl-topo' }, h('h2', { class: 'cl-nome' }, '🎲 Apostas'), h('span', { class: 'cl-bolso' }, `${f ? f.nome : ''}: ${f ? inteiro(f.ouro) : 0} ${nl()}`)),
+      h('div', { class: 'cl-vs-grade' }, lado(par.A, 'a', '🔵', 'azul'), h('div', { class: 'cl-vs' }, 'VS'), lado(par.B, 'b', '🔴', 'vermelho')),
+      h('div', { class: 'cl-barra-chance', role: 'img', 'aria-label': `Chances: ${pct(par.ch.a)} azul, ${pct(par.ch.empate)} empate, ${pct(par.ch.b)} vermelho` }, h('i', { class: 'azul', style: `width:${pa}%` }), h('i', { class: 'emp', style: `width:${pe}%` }), h('i', { class: 'verm', style: `width:${pb}%` })),
+      h('div', { class: 'cl-aposta-linha' }, h('label', { class: 'we-linha' }, 'Valor ', entrada, ' ' + nl()), h('span', { class: 'dica' }, `Empate: ${pct(par.ch.empate)} (devolve a aposta) · ${par.ch.n} duelos simulados · casa fica com ${Math.round(margem * 100)}%`)),
+      logBox,
+      h('details', { class: 'cl-regras' }, h('summary', {}, 'Como é o duelo'), h('p', { class: 'dica' }, `Iniciativa maior ataca primeiro; golpe 2d6 (2–3 erra, 11–12 crítico +1); dano do ataque menos a armadura; 30 rodadas sem vencedor = empate. Pagamento = ${(1 - margem).toFixed(2).replace('.', ',')} ÷ chance. Cada duelo leva 15 min.`)));
+    RPG.modal({ titulo: '🎲 Apostas do coliseu', corpo, botoes: [{ texto: '‹ Voltar', tipo: 'primario', onClick: volta }], classe: 'coliseu-modal' });
   }
 
   function tela(ponto, ctx, volta) {
-    const D = db(), corpo = h('div', { class: 'local-dialogo' });
+    const D = db(), corpo = h('div', { class: 'cl-cena' + (ponto.imagem ? '' : ' sem-img'), style: ponto.imagem ? urlCss(ponto.imagem) : '' });
     const t = D.torneio, ra = rankAtual();
     const aqui = () => tela(ponto, ctx, volta);
     const pat = patrocinar(ponto);
-    const tira = () => corpo.closest('.modal-fundo').remove();
-    corpo.append(h('p', {}, `🏟️ ${ponto.nome || 'Coliseu'} · Fama ${D.fama} · Rank ${ra.ic} ${ra.nome} · ${D.vitorias} vitória${D.vitorias === 1 ? '' : 's'}${D.treino ? ` · 🏋️ treinado (+${D.treino} de dano)` : ''}.`), pat ? h('p', { class: 'cz-bonus' }, pat) : null);
+    const tira = () => { const m = corpo.closest('.modal-fundo'); if (m) m.remove(); };
+    const marco = (n) => h('span', { class: 'cl-marco' + (D.fama >= n ? ' ok' : ''), style: `left:${(n / 70) * 100}%` }, h('i', {}), h('small', {}, n));
+    add(corpo, h('div', { class: 'cl-topo' },
+      h('h2', { class: 'cl-nome' }, ponto.nome || 'Coliseu'),
+      h('span', { class: 'cl-rank ' + ra.k }, `${ra.ic} ${ra.nome}`)),
+      h('div', { class: 'cl-fama' },
+        h('div', { class: 'cl-fama-txt' }, h('strong', {}, `Fama ${D.fama}`), h('span', {}, `${D.vitorias} vitória${D.vitorias === 1 ? '' : 's'}`), D.treino ? h('span', { class: 'cl-treinado' }, `🏋️ treinado (+${D.treino} de dano)`) : null),
+        h('div', { class: 'cl-barra', role: 'img', 'aria-label': `Fama ${D.fama} de 70` }, h('div', { class: 'cl-barra-cheia', style: `width:${Math.min(100, (D.fama / 70) * 100)}%` }), marco(10), marco(30), marco(70))),
+      pat ? h('p', { class: 'cl-aviso' }, pat) : null);
     if (t) {
-      corpo.append(h('p', {}, `${NOME_TIPO[t.tipo][0].toUpperCase() + NOME_TIPO[t.tipo].slice(1)} em andamento${t.tipo === 'torneio' ? `: luta ${t.luta} de 3` : ''}.`), h('button', { type: 'button', class: 'btn', onClick: () => { tira(); if (RPG.irPara) RPG.irPara('batalha'); } }, '⚔️ Ir à arena'));
+      const total = TOTAL(t);
+      add(corpo, h('div', { class: 'cl-andamento' },
+        h('p', { class: 'cl-andamento-t' }, `${NOME_TIPO[t.tipo][0].toUpperCase() + NOME_TIPO[t.tipo].slice(1)} em andamento`),
+        total > 1 ? h('div', { class: 'cl-chave', role: 'img', 'aria-label': `Luta ${t.luta} de ${total}` }, ...Array.from({ length: total }, (_, k) => [k ? h('b', { class: 'liga' + (k < t.luta ? ' ok' : '') }) : null, h('i', { class: k + 1 < t.luta ? 'feita' : k + 1 === t.luta ? 'atual' : '' }, k + 1)]).flat()) : null,
+        h('button', { type: 'button', class: 'btn', onClick: () => { tira(); if (RPG.irPara) RPG.irPara('batalha'); } }, '⚔️ Ir à arena')));
     } else {
-      corpo.append(h('p', { class: 'dica' }, 'Cada torneio tem 3 lutas seguidas (a última com 2 lutadores). Quem desmaia perde a taxa, mas não morre. Sem fuga, sem saque e sem butim na arena.'));
+      const grade = h('div', { class: 'cl-ranks' });
       for (const r of RANKS) {
-        const cfg = cfgDe(ponto, r.k), livre = aberto(ponto, r) && cfg.criaturas.length > 0, rival = cfg.rival ? achaCr(cfg.rival) : null;
-        const precisaRival = rival && r.k !== 'bronze' && fama() >= r.fama && D.promovido[r.k] !== true;
-        const nomes = cfg.criaturas.map((id) => RPG.wiki.achaEntrada(id).nome);
-        corpo.append(h('div', { class: 'banco-linha' }, h('div', {}, h('strong', {}, `${r.ic} ${r.nome}`), h('div', { class: 'dica' }, cfg.criaturas.length ? `Lutadores: ${[...new Set(nomes)].join(', ')}. Taxa ${cfg.taxa} · Prêmio ${cfg.premio} ${nl()} · +${r.ganho} de fama.` : 'Ainda sem lutadores definidos na Wiki.'), fama() < r.fama ? h('div', { class: 'dica' }, `🔒 Precisa de ${r.fama} de fama.`) : null, precisaRival ? h('div', { class: 'dica' }, `🔒 Vença o rival ${rival.nome} para entrar.`) : null, rival && D.promovido[r.k] === true ? h('div', { class: 'dica' }, `✅ Rival ${rival.nome} derrotado.`) : null),
-          precisaRival ? h('button', { type: 'button', class: 'btn pequeno', onClick: () => { tira(); desafiarRival(ponto, r.k); } }, `Desafiar o rival (${cfg.taxa})`) : h('button', { type: 'button', class: 'btn pequeno', disabled: !livre, onClick: () => { tira(); inscrever(ponto, r.k); } }, `Inscrever (${cfg.taxa})`)));
+        const cfg = cfgDe(ponto, r.k), tem = cfg.criaturas.length > 0, livre = aberto(ponto, r) && tem, rival = cfg.rival ? achaCr(cfg.rival) : null;
+        const precisaRival = !!rival && r.k !== 'bronze' && fama() >= r.fama && D.promovido[r.k] !== true;
+        const unicos = [...new Set(cfg.criaturas)];
+        const estado = fama() < r.fama ? 'tranc' : precisaRival ? 'rival' : !tem ? 'vazio' : 'livre';
+        add(grade, h('div', { class: `cl-carta ${r.k} ${estado}` },
+          h('div', { class: 'cl-carta-topo' }, h('strong', {}, `${r.ic} ${r.nome}`), h('span', { class: 'cl-ganho' }, `+${r.ganho} fama`)),
+          tem ? h('div', { class: 'cl-retratos' }, ...unicos.slice(0, 4).map((id) => h('div', { class: 'cl-lut' }, retrato(imgDe(id), '', RPG.wiki.achaEntrada(id).nome), h('small', {}, RPG.wiki.achaEntrada(id).nome)))) : h('p', { class: 'dica' }, 'Sem lutadores na Wiki.'),
+          h('div', { class: 'cl-valores' }, h('span', {}, `🪙 Taxa ${cfg.taxa}`), h('span', {}, `🏆 Prêmio ${cfg.premio}`)),
+          fama() < r.fama ? h('p', { class: 'cl-trava' }, `🔒 Precisa de ${r.fama} de fama`) : null,
+          precisaRival ? h('div', { class: 'cl-rival' }, retrato(imgDe(cfg.rival), 'peq', rival.nome), h('span', { class: 'cl-vs-peq' }, 'VS'), h('div', {}, h('small', {}, 'Rival do rank'), h('strong', {}, rival.nome))) : null,
+          rival && D.promovido[r.k] === true ? h('p', { class: 'cl-ok' }, `✅ Rival ${rival.nome} derrotado`) : null,
+          precisaRival ? h('button', { type: 'button', class: 'btn pequeno', onClick: () => { tira(); desafiarRival(ponto, r.k); } }, `Desafiar o rival (${cfg.taxa})`)
+            : h('button', { type: 'button', class: 'btn pequeno', disabled: !livre, onClick: () => { tira(); inscrever(ponto, r.k); } }, `Inscrever (${cfg.taxa})`)));
       }
+      add(corpo, grade, h('p', { class: 'cl-regra-geral' }, 'Torneio de 3 lutas seguidas (a última com 2 lutadores). Quem desmaia perde a taxa, mas não morre. Sem fuga, sem saque e sem butim.'));
       const H = ponto.coliseuHonra || {}, hon = achaCr(H.criatura), custo = ponto.coliseuTreino != null ? inteiro(ponto.coliseuTreino) : 20;
-      corpo.append(h('p', { class: 'dica' }, 'Extras'),
-        hon ? h('div', { class: 'banco-linha' }, h('div', {}, h('strong', {}, '⚔️ Luta de honra'), h('div', { class: 'dica' }, D.honra.prox > hoje() ? `Disponível de novo no dia ${D.honra.prox}.` : `Duelo contra ${hon.nome}: +${inteiro(H.fama) || 5} de fama${inteiro(H.premio) ? ' e ' + inteiro(H.premio) + ' ' + nl() : ''}. Sem taxa; 1 vez por semana.`)), h('button', { type: 'button', class: 'btn pequeno', disabled: D.honra.prox > hoje(), onClick: () => { tira(); lutaDeHonra(ponto); } }, 'Duelar')) : null,
-        h('div', { class: 'banco-linha' }, h('div', {}, h('strong', {}, '🏋️ Treino'), h('div', { class: 'dica' }, `${custo} ${nl()} e 2 h. Rola 2d6: 7+ = +1 de dano, 11+ = +2, na próxima luta de arena.`)), h('button', { type: 'button', class: 'btn pequeno', disabled: D.treino > 0, onClick: () => { tira(); treinar(ponto, aqui); } }, D.treino ? 'Já treinado' : 'Treinar')),
-        !ponto.coliseuSemApostas && poolApostas(ponto).length ? h('div', { class: 'banco-linha' }, h('div', {}, h('strong', {}, '🎲 Apostas'), h('div', { class: 'dica' }, `Aposte num duelo entre duas criaturas. As chances são mostradas antes; a casa fica com ${Math.round(margemDe(ponto) * 100)}%.`)), h('button', { type: 'button', class: 'btn pequeno', onClick: () => { tira(); apostas(ponto, ctx, aqui); } }, 'Apostar')) : null,
-        fama() >= 30 ? h('p', { class: 'dica' }, `💸 Patrocínio ativo: um cheque de ${(ponto.coliseuPatrocinio != null ? inteiro(ponto.coliseuPatrocinio) : 20) * (fama() >= 70 ? 2 : 1)} ${nl()} por semana (até 4 semanas acumuladas), entregue ao visitar o coliseu.`) : h('p', { class: 'dica' }, '💸 Com 30 de fama você ganha um patrocinador.'));
+      const camp_ = achaCr((ponto.coliseuCampeao || {}).criatura), patro = (ponto.coliseuPatrocinio != null ? inteiro(ponto.coliseuPatrocinio) : 20) * (fama() >= 70 ? 2 : 1);
+      const placa = (ic, tit, txt, botao) => h('div', { class: 'cl-placa' }, h('span', { class: 'cl-placa-ic', 'aria-hidden': 'true' }, ic), h('div', { class: 'cl-placa-t' }, h('strong', {}, tit), h('small', {}, txt)), botao || null);
+      add(corpo, h('div', { class: 'cl-placas' },
+        hon ? placa('⚔️', 'Luta de honra', D.honra.prox > hoje() ? `De novo no dia ${D.honra.prox}.` : `Duelo contra ${hon.nome}: +${inteiro(H.fama) || 5} de fama${inteiro(H.premio) ? ` e ${inteiro(H.premio)} ${nl()}` : ''}.`, h('button', { type: 'button', class: 'btn pequeno', disabled: D.honra.prox > hoje(), onClick: () => { tira(); lutaDeHonra(ponto); } }, 'Lutar')) : null,
+        placa('🏋️', 'Treino', `${custo} ${nl()} e 2 h. 2d6: 7+ = +1 de dano, 11+ = +2 na próxima luta.`, h('button', { type: 'button', class: 'btn pequeno', disabled: D.treino > 0, onClick: () => { tira(); treinar(ponto, aqui); } }, D.treino ? 'Já treinado' : 'Treinar')),
+        !ponto.coliseuSemApostas && poolApostas(ponto).length ? placa('🎲', 'Apostas', `Duelo entre duas criaturas, chances à vista. A casa fica com ${Math.round(margemDe(ponto) * 100)}%.`, h('button', { type: 'button', class: 'btn pequeno', onClick: () => { tira(); apostas(ponto, ctx, aqui); } }, 'Apostar')) : null,
+        camp_ ? placa('🏆', 'Campeão do mês', fama() < 30 ? 'Aparece de vez em quando, a partir de 30 de fama.' : D.campeaoMes.prox > hoje() ? `Só volta depois do dia ${D.campeaoMes.prox}.` : `${camp_.nome} pode aparecer a qualquer visita.`) : null,
+        placa('💸', 'Patrocínio', fama() >= 30 ? `Um cheque de ${patro} ${nl()} por semana (até 4 semanas acumuladas).` : 'Com 30 de fama você ganha um patrocinador.')));
     }
-    RPG.modal({ titulo: '🏟️ Coliseu', corpo, botoes: [{ texto: '‹ Voltar', tipo: 'primario', onClick: volta }] });
+    RPG.modal({ titulo: '🏟️ Coliseu', corpo, botoes: [{ texto: '‹ Voltar', tipo: 'primario', onClick: volta }], classe: 'coliseu-modal' });
   }
 
   RPG.coliseu = { apostas, duelo, chances, lutador, pagamento, resolverAposta, novoPar, abrir, inscrever, desafiarRival, lutaDeHonra, lutaDoCampeao, treinar, patrocinar, campeaoDoMes, resolver, bonusDano, normalizar, db, fama, RANKS, MODS, cfgDe, aberto };

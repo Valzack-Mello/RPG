@@ -296,6 +296,20 @@ DECISÕES DO GLEDSON PARA A PRÓXIMA ETAPA (Poções, Bombas, Cozinha, Coliseu)
 
 DIÁRIO (mais novo primeiro)
 
+[16/12/2026] IA1 — 1.150.0
+IA2 e IA3: parta desta versão; o próximo número é 1.151.0.
+- Pedido do Gledson: deixar o coliseu mais bonito e organizado. Só visual; as regras não mudaram.
+- coliseu.js: tela() e apostas() reescritas (classes cl-*). Ajudantes novos: retrato(img,classe,nome),
+  imgDe(id), add(el,...filhos) (filtra null: o "null" na tela vinha de corpo.append(null)).
+  lutador() agora devolve img (criatura.imagem).
+- estilo.css (fim do arquivo): bloco "Coliseu (1.150)". ATENÇÃO: RPG.modal põe o parâmetro `classe` no próprio
+  .modal (não no fundo), por isso o seletor é .modal.coliseu-modal. (O .casa-modal .modal da casa nunca pegou
+  por isso; não mexi, a casa continua com 520 px.)
+- Testes: Playwright com imagens de teste (SVG) em local e criaturas; prints da tela principal, em andamento,
+  apostas, resultado e celular (420 px); sem "null"; fluxos antigos do coliseu/apostas/Wiki/casa passam.
+- NÃO testei: Electron/Windows, imagens reais grandes (só SVG pequeno), toque, teclado/leitor de tela além dos
+  aria-label, testes/rodar.js inteiro.
+
 [16/12/2026] IA1 — 1.149.0
 IA2 e IA3: parta desta versão; o próximo número é 1.150.0.
 - Apostas no coliseu (pedido do Gledson). Tudo em coliseu.js (bloco "1.149: APOSTAS"); nenhum outro

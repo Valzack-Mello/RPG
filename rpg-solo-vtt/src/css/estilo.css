@@ -5365,3 +5365,80 @@ svg[data-tok="1"] .grupo-mini .grupo-tk { display: inline; }
 .casa-est:hover:not(:disabled), .casa-est:focus-visible { background: rgba(60,45,30,.9); border-color: #ffd37a; }
 .casa-est .ic { font-size: 1.6rem; } .casa-est .nm { font-weight: 700; font-size: .9rem; } .casa-est small { opacity: .8; font-size: .72rem; }
 .casa-est.falta { opacity: .45; cursor: not-allowed; }
+
+/* ===== Coliseu (1.150): cena, ranks em cartas, placas e apostas ===== */
+.modal.coliseu-modal { width: min(940px, 96vw); max-width: none; }
+.cl-cena { position: relative; display: flex; flex-direction: column; gap: 12px; padding: 14px; border-radius: 10px; overflow: hidden; background: #2b2118 center/cover no-repeat; color: #f3e9d6; min-width: 0; }
+.cl-cena.sem-img { background: radial-gradient(120% 90% at 50% 0%, #4a3322 0%, #241a12 60%, #17110c 100%); }
+.cl-cena::before { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(10,6,3,.6), rgba(10,6,3,.4) 45%, rgba(10,6,3,.72)); pointer-events: none; }
+.cl-cena > * { position: relative; }
+.cl-topo { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.cl-cena .cl-nome { margin: 0; font-family: Georgia, 'Times New Roman', serif; font-size: clamp(1.4rem, 3.4vw, 2.1rem); letter-spacing: .04em; color: #ffe2a3; text-shadow: 0 2px 6px #000; }
+.cl-rank, .cl-bolso { padding: 4px 12px; border-radius: 999px; border: 1px solid currentColor; font-weight: 700; background: rgba(0,0,0,.45); }
+.cl-rank.bronze { color: #d9915a; } .cl-rank.prata { color: #d3dbe6; } .cl-rank.ouro { color: #f0c94a; } .cl-rank.campeao { color: #ff7a8a; }
+.cl-bolso { color: #ffe2a3; }
+.cl-fama { display: flex; flex-direction: column; gap: 6px; }
+.cl-fama-txt { display: flex; flex-wrap: wrap; gap: 4px 14px; align-items: baseline; font-size: .9rem; }
+.cl-fama-txt strong { color: #ffe2a3; font-size: 1.05rem; }
+.cl-treinado { color: #9ee59a; }
+.cl-barra { position: relative; height: 12px; margin-bottom: 18px; border-radius: 999px; background: rgba(0,0,0,.6); border: 1px solid rgba(255,226,163,.35); }
+.cl-barra-cheia { height: 100%; border-radius: 999px; background: linear-gradient(90deg, #b8742c, #f0c94a); }
+.cl-marco { position: absolute; top: -3px; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; color: #b9a98c; }
+.cl-marco i { width: 2px; height: 18px; background: currentColor; }
+.cl-marco small { font-size: .7rem; margin-top: 1px; }
+.cl-marco.ok { color: #ffe2a3; }
+.cl-aviso { margin: 0; padding: 8px 12px; border-radius: 8px; background: rgba(240,201,74,.15); border: 1px solid rgba(240,201,74,.5); color: #ffe9b0; font-size: .9rem; }
+.cl-ranks { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; }
+.cl-carta { --metal: #d9915a; display: flex; flex-direction: column; gap: 8px; padding: 10px; border-radius: 10px; background: rgba(24,17,11,.82); border: 2px solid var(--metal); box-shadow: inset 0 0 0 1px rgba(255,255,255,.06); min-width: 0; }
+.cl-carta.bronze { --metal: #c07a44; } .cl-carta.prata { --metal: #c3ccd8; } .cl-carta.ouro { --metal: #e8bd3a; } .cl-carta.campeao { --metal: #e0556a; }
+.cl-carta.tranc, .cl-carta.vazio { filter: grayscale(.85); opacity: .62; }
+.cl-carta-topo { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.cl-carta-topo strong { color: var(--metal); font-family: Georgia, serif; font-size: 1.1rem; }
+.cl-ganho { font-size: .72rem; padding: 2px 7px; border-radius: 999px; background: rgba(255,255,255,.1); }
+.cl-retratos { display: grid; grid-template-columns: repeat(auto-fill, 74px); justify-content: center; gap: 6px; }
+.cl-lut { display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 0; }
+.cl-lut small { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .7rem; opacity: .9; }
+.cl-ret { width: 100%; aspect-ratio: 1; border-radius: 8px; background: #3a2c20 center/cover no-repeat; border: 1px solid rgba(255,255,255,.25); display: flex; align-items: center; justify-content: center; }
+.cl-ret.peq { width: 52px; flex: 0 0 52px; } .cl-ret.grande { aspect-ratio: 4 / 3; max-height: 170px; }
+.cl-ret-ic { font-size: 1.6rem; opacity: .7; }
+.cl-valores { display: flex; flex-wrap: wrap; gap: 4px 10px; font-size: .82rem; color: #ffe2a3; }
+.cl-trava { margin: 0; font-size: .82rem; color: #f0b3a8; }
+.cl-ok { margin: 0; font-size: .82rem; color: #9ee59a; }
+.cl-rival { display: flex; align-items: center; gap: 8px; padding: 6px; border-radius: 8px; background: rgba(224,85,106,.14); border: 1px dashed rgba(224,85,106,.6); }
+.cl-rival small { display: block; opacity: .75; font-size: .7rem; }
+.cl-vs-peq { font-weight: 900; color: #ff7a8a; letter-spacing: .08em; }
+.cl-carta .btn { margin-top: auto; }
+.cl-regra-geral { margin: 0; font-size: .8rem; opacity: .8; text-align: center; }
+.cl-placas { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 8px; }
+.cl-placa { display: flex; align-items: center; gap: 10px; padding: 10px; border-radius: 8px; background: linear-gradient(180deg, #5a4128, #43301d); border: 1px solid #8a6a3f; box-shadow: 0 2px 0 #2a1c0f, inset 0 1px 0 rgba(255,255,255,.12); min-width: 0; }
+.cl-placa-ic { font-size: 1.7rem; }
+.cl-placa-t { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; }
+.cl-placa-t strong { color: #ffe2a3; }
+.cl-placa-t small { opacity: .85; line-height: 1.3; }
+.cl-andamento { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 14px; border-radius: 10px; background: rgba(24,17,11,.8); border: 1px solid rgba(255,226,163,.4); }
+.cl-andamento-t { margin: 0; font-family: Georgia, serif; font-size: 1.15rem; color: #ffe2a3; }
+.cl-chave { display: flex; align-items: center; }
+.cl-chave i { width: 34px; height: 34px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-style: normal; font-weight: 800; border: 2px solid #8a6a3f; background: #2a1e14; color: #b9a98c; }
+.cl-chave i.feita { background: #3f7a3a; border-color: #8fd68a; color: #fff; }
+.cl-chave i.atual { background: #b8742c; border-color: #ffe2a3; color: #fff; box-shadow: 0 0 10px rgba(255,226,163,.6); }
+.cl-chave b.liga { width: 32px; height: 3px; background: #5b4630; } .cl-chave b.liga.ok { background: #8fd68a; }
+/* apostas */
+.cl-vs-grade { display: grid; grid-template-columns: 1fr auto 1fr; gap: 8px; align-items: center; }
+.cl-vs { font-family: Georgia, serif; font-weight: 900; font-size: 1.6rem; color: #ffe2a3; text-shadow: 0 2px 6px #000; }
+.cl-lutador { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 10px; border-radius: 10px; background: rgba(24,17,11,.82); text-align: center; border: 2px solid #4b6fb8; min-width: 0; }
+.cl-lutador.vermelho { border-color: #b84b4b; }
+.cl-lutador .cl-ret { width: 100%; }
+.cl-lut-nome { color: #ffe2a3; }
+.cl-chips { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; }
+.cl-chips span { padding: 1px 8px; border-radius: 999px; background: rgba(255,255,255,.1); font-size: .8rem; }
+.cl-chance { font-family: Georgia, serif; font-size: 1.8rem; font-weight: 800; color: #fff; }
+.cl-barra-chance { display: flex; height: 14px; border-radius: 999px; overflow: hidden; border: 1px solid rgba(255,226,163,.35); background: #000; }
+.cl-barra-chance i { display: block; height: 100%; } .cl-barra-chance .azul { background: #4b6fb8; } .cl-barra-chance .emp { background: #7d7466; } .cl-barra-chance .verm { background: #b84b4b; }
+.cl-aposta-linha { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; }
+.cl-pergaminho { padding: 10px 12px; border-radius: 8px; background: #e9dcbc; color: #3a2a17; border: 1px solid #b89a63; font-size: .86rem; line-height: 1.45; max-height: 240px; overflow: auto; }
+.cl-pergaminho .dica { color: #6a5638; }
+.cl-rod { margin-top: 6px; font-weight: 800; color: #7a4a1d; }
+.cl-resultado { margin: 8px 0; padding: 8px 10px; border-radius: 6px; font-weight: 700; background: rgba(0,0,0,.08); }
+.cl-resultado.ganhou { background: #cfe8c3; color: #1f4d1a; } .cl-resultado.perdeu { background: #f0cfc7; color: #6a231a; } .cl-resultado.emp { background: #e3dcc9; }
+.cl-regras summary { cursor: pointer; font-size: .85rem; color: #ffe2a3; }
+@media (max-width: 640px) { .cl-vs-grade { grid-template-columns: 1fr; } .cl-vs { text-align: center; } .cl-ranks { grid-template-columns: 1fr 1fr; } }
