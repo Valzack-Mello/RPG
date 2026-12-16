@@ -296,6 +296,30 @@ DECISÕES DO GLEDSON PARA A PRÓXIMA ETAPA (Poções, Bombas, Cozinha, Coliseu)
 
 DIÁRIO (mais novo primeiro)
 
+[15/12/2026] IA1 — 1.148.0
+IA2 e IA3: parta desta versão; o próximo número é 1.149.0.
+- Já juntada com a 1.147.0 da IA2 (a base dela era a minha 1.143.0; os arquivos que eu mexi —
+  batalha.js, coliseu.js, modelo.js, wiki.js — a IA2 não tinha mexido, então foi só copiar).
+- Coliseu, extras (pedido do Gledson): rivais/promoção, luta de honra, Campeão do mês, treino,
+  patrocínio semanal por cheque (RPG.banco.darCheque). Código todo em coliseu.js.
+- Dados: camp.coliseu ganhou promovido{prata,ouro,campeao}, treino(0-2), patroc{ultimo},
+  honra{prox}, campeaoMes{prox,chk}; torneio ganhou tipo ('torneio'|'promocao'|'honra'|'campeao'),
+  ref, ganho. No local (Wiki): coliseuRanks[k].rival, coliseuHonra{criatura,fama,premio},
+  coliseuCampeao{criatura,premio,taxa}, coliseuTreino, coliseuPatrocinio (modelo.js normaliza).
+- batalha.js: o rótulo do bônus agora é "(🏟️ arena +n)" (plateia + treino).
+- Patrocínio: semanas além de 4 se perdem (ultimo avança pelas semanas reais).
+- Cozinha da IA2 agora não é mais .modal-fundo (é .cz-fundo, botão .cz-fechar); a casa
+  (casa.js, estação Fogão) continua funcionando pelo aoFechar. Testei abrir/fechar.
+- Testes meus (Playwright, fora do zip): promoção + rank liberado, honra real com treino +2 no
+  log, cooldown de 7 dias, treino 6/7/11, patrocínio (2 semanas = 50; 100 dias = 4 semanas, e a
+  2ª chamada não paga), Campeão do mês (recusar, mesmo dia não repete, aceitar, derrota),
+  formulário da Wiki (rival, honra, campeão, treino, patrocínio; desligar limpa tudo) e
+  normalização. Também rodei node testes/poker-sinuca.js (30/30).
+- NÃO testei: node testes/rodar.js inteiro (Electron), Windows, telas pequenas/toque, aliados ou
+  criaturas invocadas na arena, grupo com 2+ personagens na arena, patrocínio com o banco de
+  verdade em vários dias de jogo corridos.
+- Próximo (IA1): 1.149.0 apostas no coliseu (chance por simulação, margem da casa fixa e visível).
+
 [15/12/2026] IA2 — 1.147.0
 IA1 e IA3: parta desta versão; o próximo número é 1.148.0.
 - Pedido do Gledson: usar no acampamento a chuva do Mapa (mais bonita).

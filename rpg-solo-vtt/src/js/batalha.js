@@ -1116,7 +1116,7 @@
       const sinal = (n) => (n > 0 ? '+' : '') + n;
       const r = quem === 'jog' ? danoNoInimigo(I.i, final) : danoNoJogador(J.f, final);
       const nGolpe0 = bt.log.length;
-      logar(`${nomeQuem} usa ${acao.nome || 'um ataque'} em ${nomeAlvo}${rd.texto ? ` (${rd.texto})` : ''}${modC ? ` (efeitos ${sinal(modC)} no dano)` : ''}${bote ? ` (Bote +${bote})` : ''}${modE && final > 0 ? ` (📚 estudo +${modE})` : ''}${modA && final > 0 ? ` (👏 plateia +${modA})` : ''}${modR && base > 0 ? ` (efeitos ${sinal(modR)} no dano recebido)` : ''}${modF && base > 0 ? ` (${modF > 0 ? 'fraqueza' : 'resistência'} a ${tipoF}: ${sinal(modF)})` : ''}${rr.texto ? ` (defesa ${rr.texto})` : ''} e ${textoDano(r, final, red)}.`, final ? 'dano' : 'erro');
+      logar(`${nomeQuem} usa ${acao.nome || 'um ataque'} em ${nomeAlvo}${rd.texto ? ` (${rd.texto})` : ''}${modC ? ` (efeitos ${sinal(modC)} no dano)` : ''}${bote ? ` (Bote +${bote})` : ''}${modE && final > 0 ? ` (📚 estudo +${modE})` : ''}${modA && final > 0 ? ` (🏟️ arena +${modA})` : ''}${modR && base > 0 ? ` (efeitos ${sinal(modR)} no dano recebido)` : ''}${modF && base > 0 ? ` (${modF > 0 ? 'fraqueza' : 'resistência'} a ${tipoF}: ${sinal(modF)})` : ''}${rr.texto ? ` (defesa ${rr.texto})` : ''} e ${textoDano(r, final, red)}.`, final ? 'dano' : 'erro');
       if (quem === 'jog' && acao.item && (r.vida + r.arm) > 0 && B.custosDe(acao.item).some((c) => c.tipo === 'suga')) {
         if ((crDe(I.i) || {}).semSangue) logar(`🩸 ${nomeAlvo} não tem sangue vermelho: nada para sugar.`, 'info');
         else {

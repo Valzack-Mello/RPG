@@ -1,4 +1,15 @@
-# RPG Solo VTT — versão 1.145.1
+# RPG Solo VTT — versão 1.148.0
+
+## Novidades da versão 1.148.0
+
+- **Coliseu: rivais e promoção de rank.** Na Wiki, em cada rank (Prata, Ouro, Campeão) dá para escolher um **rival**. Com a fama certa, o grupo precisa **vencer o rival num duelo** (paga a taxa do rank, +2 de fama) para liberar o rank. Sem rival escolhido, vale só a fama, como antes.
+- **Luta de honra:** um duelo contra uma criatura escolhida na Wiki, sem taxa, com fama e prêmio próprios. Só uma a cada **7 dias** do jogo.
+- **Campeão do mês (evento raro):** ao abrir o coliseu com 30 ou mais de fama, há 25% de chance (uma vez por dia) de o campeão aparecer e desafiar o grupo. **Aceitar** = 1 luta (taxa e prêmio da Wiki, +10 de fama). **Recusar** = ele volta em 15 dias. Depois de lutar, só volta em 30 dias.
+- **Treino (2 horas, 20 de ouro ou o valor da Wiki):** rola 2d6 à vista. 7 ou mais = **+1 de dano** na próxima luta da arena; 11 ou mais = **+2**. O bônus aparece no log da batalha ("arena +n") e acaba depois da luta.
+- **Patrocínio:** com 30 ou mais de fama, os patrocinadores pagam por semana um **cheque ao portador** (20 de ouro por semana ou o valor da Wiki; dobra com 70 de fama). Acumula no máximo 4 semanas; o que passar disso se perde. Entra no inventário de quem está ativo.
+- Derrota continua só desmaiando (1 de Vida, perde a taxa e 1 de fama). Nada disso foi ligado a apostas ainda: vem na próxima versão.
+- Wiki (aba Geral do local, quadro "Coliseu"): rival por rank, luta de honra (lutador, fama, prêmio), Campeão do mês (lutador, taxa, prêmio), custo do treino e patrocínio por semana.
+- Esta versão já vem **juntada com a 1.147.0 da IA2** (acampamento com chuva do Mapa, Cozinha nova, pasta `testes/`). Nenhum arquivo foi mexido pelas duas ao mesmo tempo.
 
 ## Novidades da versão 1.147.0
 

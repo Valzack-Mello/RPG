@@ -2475,18 +2475,28 @@
     }
     function coliseuForm(e) {
       const raiz = h('div', { class: 'we-cassino' });
+      const num2 = (rot, obj, k, pad) => h('label', { class: 'we-linha' }, rot + ' ', h('input', { type: 'number', class: 'cr-num', min: 0, value: obj[k] || '', placeholder: String(pad), onInput: (ev) => { const n = Math.max(0, parseInt(ev.target.value, 10) || 0); n ? (obj[k] = n) : (k === 'coliseuTreino' || k === 'coliseuPatrocinio' ? delete obj[k] : (obj[k] = 0)); o.mudou(); } }));
       const desenhar = () => {
         const R = () => (e.coliseuRanks = e.coliseuRanks || {});
         const rk = (k) => (R()[k] = R()[k] || { taxa: 0, premio: 0, criaturas: [] });
         const lutadores = entradasDe('perigos').filter((x) => x.criatura);
         raiz.replaceChildren(h('strong', {}, '🏟️ Coliseu'),
-          h('label', { class: 'chk' }, h('input', { type: 'checkbox', checked: !!e.coliseu, onChange: (ev) => { ev.target.checked ? (e.coliseu = true) : (delete e.coliseu, delete e.coliseuRanks); o.mudou(); desenhar(); } }), ' Este local é um coliseu (torneios de 3 lutas, com fama e prêmios)'),
+          h('label', { class: 'chk' }, h('input', { type: 'checkbox', checked: !!e.coliseu, onChange: (ev) => { ev.target.checked ? (e.coliseu = true) : (delete e.coliseu, delete e.coliseuRanks, delete e.coliseuHonra, delete e.coliseuCampeao, delete e.coliseuTreino, delete e.coliseuPatrocinio); o.mudou(); desenhar(); } }), ' Este local é um coliseu (torneios de 3 lutas, com fama e prêmios)'),
           ...(e.coliseu ? [h('p', { class: 'dica' }, 'Fama para entrar: Bronze 0 · Prata 10 · Ouro 30 · Campeão 70. Escolha os lutadores de cada rank (as lutas 1 e 2 sorteiam 1; a final sorteia 2).'),
             ...RPG.coliseu.RANKS.map((r) => { const c = rk(r.k); return h('div', { class: 'we-sec-ranks' }, h('strong', {}, `${r.ic} ${r.nome}`),
               h('label', { class: 'we-linha' }, 'Taxa de entrada ', h('input', { type: 'number', class: 'cr-num', min: 0, value: c.taxa || '', placeholder: '0', onInput: (ev) => { c.taxa = Math.max(0, parseInt(ev.target.value, 10) || 0); o.mudou(); } })),
               h('label', { class: 'we-linha' }, 'Prêmio ', h('input', { type: 'number', class: 'cr-num', min: 0, value: c.premio || '', placeholder: '0', onInput: (ev) => { c.premio = Math.max(0, parseInt(ev.target.value, 10) || 0); o.mudou(); } })),
+              r.k !== 'bronze' ? h('label', { class: 'we-linha' }, 'Rival (precisa vencer para entrar neste rank) ', h('select', { class: 'sel', 'aria-label': 'Rival do rank ' + r.nome, onChange: (ev) => { ev.target.value ? (c.rival = ev.target.value) : delete c.rival; o.mudou(); } }, h('option', { value: '' }, 'sem rival'), ...lutadores.map((x) => h('option', { value: x.id, selected: c.rival === x.id }, x.nome)))) : null,
               h('div', { class: 'we-chips' }, ...c.criaturas.map((id) => { const x = lutadores.find((y) => y.id === id); return h('span', { class: 'tag-chip' }, x ? x.nome : '(removida)', h('button', { type: 'button', class: 'btn-mini', 'aria-label': 'Tirar ' + (x ? x.nome : 'lutador'), onClick: () => { c.criaturas = c.criaturas.filter((z) => z !== id); o.mudou(); desenhar(); } }, '✕')); })),
-              h('select', { class: 'sel', 'aria-label': 'Adicionar lutador em ' + r.nome, onChange: (ev) => { if (ev.target.value) { c.criaturas = [...c.criaturas, ev.target.value]; o.mudou(); desenhar(); } } }, h('option', { value: '' }, '+ adicionar lutador…'), ...lutadores.map((x) => h('option', { value: x.id }, x.nome)))); })] : []));
+              h('select', { class: 'sel', 'aria-label': 'Adicionar lutador em ' + r.nome, onChange: (ev) => { if (ev.target.value) { c.criaturas = [...c.criaturas, ev.target.value]; o.mudou(); desenhar(); } } }, h('option', { value: '' }, '+ adicionar lutador…'), ...lutadores.map((x) => h('option', { value: x.id }, x.nome)))); }),
+            h('div', { class: 'we-sec-ranks' }, h('strong', {}, '⚔️ Luta de honra (rara, 1 duelo a cada 7 dias)'),
+              h('select', { class: 'sel', 'aria-label': 'Lutador da luta de honra', onChange: (ev) => { if (ev.target.value) { e.coliseuHonra = { ...(e.coliseuHonra || { fama: 5, premio: 0 }), criatura: ev.target.value }; } else delete e.coliseuHonra; o.mudou(); desenhar(); } }, h('option', { value: '' }, 'sem luta de honra'), ...lutadores.map((x) => h('option', { value: x.id, selected: !!e.coliseuHonra && e.coliseuHonra.criatura === x.id }, x.nome))),
+              ...(e.coliseuHonra ? [num2('Fama ganha', e.coliseuHonra, 'fama', 5), num2('Prêmio', e.coliseuHonra, 'premio', 0)] : [])),
+            h('div', { class: 'we-sec-ranks' }, h('strong', {}, '🏆 Campeão do mês (evento raro, a partir de 30 de fama)'),
+              h('select', { class: 'sel', 'aria-label': 'Campeão do mês', onChange: (ev) => { if (ev.target.value) { e.coliseuCampeao = { ...(e.coliseuCampeao || { premio: 0, taxa: 0 }), criatura: ev.target.value }; } else delete e.coliseuCampeao; o.mudou(); desenhar(); } }, h('option', { value: '' }, 'sem campeão do mês'), ...lutadores.map((x) => h('option', { value: x.id, selected: !!e.coliseuCampeao && e.coliseuCampeao.criatura === x.id }, x.nome))),
+              ...(e.coliseuCampeao ? [num2('Taxa', e.coliseuCampeao, 'taxa', 0), num2('Prêmio', e.coliseuCampeao, 'premio', 0)] : [])),
+            h('div', { class: 'we-sec-ranks' }, h('strong', {}, 'Treino e patrocínio'),
+              num2('Custo do treino (vazio = 20)', e, 'coliseuTreino', ''), num2('Patrocínio por semana (vazio = 20; dobra com 70 de fama)', e, 'coliseuPatrocinio', ''))] : []));
       };
       desenhar();
       return raiz;
