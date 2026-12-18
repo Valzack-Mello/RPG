@@ -2388,14 +2388,22 @@
   }
   // vê cada custo: { c, txt (chip), ok, motivo }
   // procura o item exigido por um requisito; se tem usos, só vale quem ainda tem usos suficientes
+  // nomes aceitos por um requisito de item: "A|B|C" -> ['A','B','C']
+  const nomesRequisito = (c) => String((c && c.recurso) || '?').split('|').map((s) => s.trim()).filter(Boolean);
+  const textoNomes = (c, e) => nomesRequisito(c).join(e || ' / ');
   function acharRequisito(ficha, c) {
     const onde = c.onde || 'rapido';
-    const nome = c.recurso || '?';
+    // 1.145.2: o nome pode trazer alternativas separadas por | (ex.: "Isqueiro|Tocha|Lamparina"): vale qualquer uma,
+    // e gasta a primeira da lista que ainda tiver usos (a ordem escrita é a ordem de preferência)
+    const nomes = nomesRequisito(c);
     const gasta = Number(c.gasta) || 0;
+    const casa = (x) => nomes.some((n) => norm(x.nome) === norm(n));
     let lista = [];
     try {
-      lista = onde === 'rapido' ? rapidosDe(ficha).filter((x) => x && norm(x.nome) === norm(nome)) : onde === 'equipado' ? ((blocoArmas(ficha) || {}).itens || []).filter((x) => x.equipado && norm(x.nome) === norm(nome)) : (blocoItens(ficha).itens || []).filter((x) => norm(x.nome) === norm(nome));
+      lista = onde === 'rapido' ? rapidosDe(ficha).filter((x) => x && casa(x)) : onde === 'equipado' ? ((blocoArmas(ficha) || {}).itens || []).filter((x) => x.equipado && casa(x)) : (blocoItens(ficha).itens || []).filter((x) => casa(x));
     } catch (err) { lista = []; }
+    const ordem = (x) => nomes.findIndex((n) => norm(x.nome) === norm(n));
+    lista.sort((x, y) => ordem(x) - ordem(y));
     const achado = lista.find((x) => { const u = usosInfo(x); return !u || u.restam >= Math.max(1, gasta); }) || null;
     return { achado, existe: lista[0] || null };
   }
@@ -2407,17 +2415,18 @@
       if (c.tipo === 'requisito') {
         // não gasta nada: só exige ter o item (no acesso rápido, equipado ou no inventário)
         const onde = c.onde || 'rapido';
-        const nome = c.recurso || '?';
-        r.txt = '🔧 ' + nome;
+        const nome = textoNomes(c, ' / ');
+        r.txt = '🔧 ' + (String(c.rotulo || '').trim() || nome); // rotulo: nome curto só para o cartão (ex.: "Fonte de fogo")
         const gasta = Number(c.gasta) || 0;
         if (gasta > 0) r.txt += ' −' + gasta;
         const { achado, existe } = acharRequisito(ficha, c);
         if (!achado) {
           r.ok = false;
+          const varios = nomesRequisito(c).length > 1;
           if (existe) {
             const u = usosInfo(existe);
-            r.motivo = u && u.gasto ? `"${nome}" já foi todo usado.` : `"${nome}" tem só ${u ? u.restam : 0} uso(s); precisa de ${gasta}.`;
-          } else r.motivo = `Precisa de "${nome}" ${onde === 'rapido' ? 'no acesso rápido' : onde === 'equipado' ? 'equipado' : 'no inventário'}.`;
+            r.motivo = varios ? `Nenhuma fonte tem usos sobrando (${nome}).` : u && u.gasto ? `\"${nome}\" já foi todo usado.` : `\"${nome}\" tem só ${u ? u.restam : 0} uso(s); precisa de ${gasta}.`;
+          } else r.motivo = varios ? `Precisa de uma destas coisas ${onde === 'rapido' ? 'no acesso rápido' : onde === 'equipado' ? 'equipadas' : 'no inventário'}: ${nomesRequisito(c).join(', ')}.` : `Precisa de \"${nome}\" ${onde === 'rapido' ? 'no acesso rápido' : onde === 'equipado' ? 'equipado' : 'no inventário'}.`;
         }
       } else if (c.tipo === 'recurso' || c.tipo === 'estresse') {
         const nome = c.recurso || (c.tipo === 'estresse' ? 'Estresse' : '');

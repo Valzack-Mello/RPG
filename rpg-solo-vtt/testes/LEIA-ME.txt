@@ -17,6 +17,8 @@ Arquivos
                       fauna, pesca jogada até o fim, restaurar backup pela tela, fechar e reabrir.
 - bloqueio-windows.js simula o EPERM do Windows (antivírus/OneDrive) no rename e confere que o
                       salvamento repete, e que a gravação atrasada não sobrescreve a mais nova.
+- controlador.js .... raça Controlador do Fogo (extras/): importa pela tela da Wiki sem duplicar nada, cria o
+                      personagem, confere Domínio e as fontes de fogo com usos e joga combates reais.
 - poker-sinuca.js ... ranking de mãos contra avaliador independente, potes laterais (fuzz com
                       referência ficha a ficha) e sinuca (regras e partidas NPC x NPC). Só Node.
 - poker-maos.js ..... centenas de mãos completas no Electron, robô aleatório; procura travamento,

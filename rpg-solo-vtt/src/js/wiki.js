@@ -225,16 +225,29 @@
     if (!lido) return;
     if (lido.__erro || lido.tipo !== 'rpgsolo-wiki' || !lido.wiki) return RPG.toast('Esse arquivo não é uma Wiki exportada pelo programa.');
     const nova = RPG.modelo.normalizarCampanha({ versao: 24, nome: 'x', grupo: [], wiki: lido.wiki }).wiki;
+    // 1.145.2: normalizar completa a Wiki com o conteúdo padrão (ids novos a cada vez). Isso NÃO pode entrar: só vale
+    // o que está de fato no arquivo (por id de seção, categoria e entrada), senão um arquivo parcial duplica Felinus, Sangromante etc.
+    const noArq = new Set(), secArq = new Set(), catArq = new Set();
+    for (const s of (lido.wiki.secoes || [])) {
+      secArq.add(s.id);
+      for (const k of (s.categorias || [])) {
+        catArq.add(s.id + '/' + k.id);
+        for (const e of [...(k.entradas || []), ...(k.grupos || []).flatMap((g) => g.entradas || [])]) noArq.add(e.id);
+      }
+    }
+    const soDoArquivo = (k) => ({ ...k, entradas: k.entradas.filter((e) => noArq.has(e.id)), grupos: (k.grupos || []).map((g) => ({ ...g, entradas: (g.entradas || []).filter((e) => noArq.has(e.id)) })) });
     const w = camp().wiki;
     let novas = 0;
     w.etapas = w.etapas || [];
-    for (const et of nova.etapas || []) if (!w.etapas.some((x) => x.id === et.id)) { w.etapas.push(et); novas++; }
+    for (const et of nova.etapas || []) if (!w.etapas.some((x) => x.id === et.id) && (lido.wiki.etapas || []).some((x) => x.id === et.id)) { w.etapas.push(et); novas++; }
     for (const s of nova.secoes) {
+      if (!secArq.has(s.id)) continue;
       const meu = w.secoes.find((x) => x.id === s.id);
-      if (!meu) { w.secoes.push(s); novas += s.categorias.reduce((n, k) => n + k.entradas.length, 0); continue; }
-      for (const k of s.categorias) {
+      const cats = s.categorias.filter((k) => catArq.has(s.id + '/' + k.id)).map(soDoArquivo);
+      if (!meu) { w.secoes.push({ ...s, categorias: cats }); novas += cats.reduce((n, k) => n + k.entradas.length + k.grupos.reduce((m, g) => m + g.entradas.length, 0), 0); continue; }
+      for (const k of cats) {
         const mk = meu.categorias.find((x) => x.id === k.id);
-        if (!mk) { meu.categorias.push(k); novas += k.entradas.length; continue; }
+        if (!mk) { meu.categorias.push(k); novas += k.entradas.length + k.grupos.reduce((m, g) => m + g.entradas.length, 0); continue; }
         const ids = new Set([...mk.entradas, ...(mk.grupos || []).flatMap((g) => g.entradas)].map((x) => x.id));
         for (const e of k.entradas) if (!ids.has(e.id)) (mk.entradas.push(e), novas++);
       }
@@ -2006,9 +2019,9 @@
               'div',
               { class: 'efeito-linha' },
               h('select', { class: 'sel', 'aria-label': 'Tipo do custo', onChange: (ev) => ((c.tipo = ev.target.value), o.mudou(), desenhar()) }, Object.entries(NOMES_CUSTO).filter(([v]) => !soRequisito || v === 'requisito').map(([v, t]) => h('option', { value: v, selected: v === c.tipo }, t))),
-              precisaNome ? h('input', { type: 'text', class: 'cr-nome', list: c.tipo === 'item' || req ? 'dl-itens-req' : 'dl-recursos', placeholder: c.tipo === 'item' || req ? 'Nome do item' : c.tipo === 'estresse' ? 'Estresse' : 'Nome do recurso', value: c.recurso || '', 'aria-label': 'Nome', onInput: (ev) => ((c.recurso = ev.target.value), o.mudou()) }) : null,
+              precisaNome ? h('input', { type: 'text', class: 'cr-nome', list: c.tipo === 'item' || req ? 'dl-itens-req' : 'dl-recursos', placeholder: req ? 'Nome do item (ou A|B|C)' : c.tipo === 'item' ? 'Nome do item' : c.tipo === 'estresse' ? 'Estresse' : 'Nome do recurso', value: c.recurso || '', 'aria-label': 'Nome', onInput: (ev) => ((c.recurso = ev.target.value), o.mudou()) }) : null,
               req ? h('select', { class: 'sel', 'aria-label': 'Onde precisa estar', onChange: (ev) => ((c.onde = ev.target.value), o.mudou()) }, ...[['rapido', 'No acesso rápido'], ['equipado', 'Equipado'], ['mochila', 'No inventário']].map(([v, t]) => h('option', { value: v, selected: (c.onde || 'rapido') === v }, t))) : null,
-              req ? h('label', { class: 'cr-gasta', title: 'Quantos usos do item este requisito consome a cada uso (0 = não gasta). Só vale se o item tiver "Usos" na Wiki.' }, 'gasta ', h('input', { type: 'number', class: 'cr-num', min: 0, max: 99, value: c.gasta || 0, 'aria-label': 'Usos gastos do item', onInput: (ev) => { const n = Math.max(0, parseInt(ev.target.value, 10) || 0); if (n > 0) c.gasta = n; else delete c.gasta; o.mudou(); } }), ' uso(s)') : null,
+              req ? h('label', { class: 'cr-gasta', title: 'Quantos usos do item este requisito consome a cada uso (0 = não gasta). Só vale se o item tiver "Usos" na Wiki. Dica: para aceitar vários itens, separe os nomes com | (ex.: Isqueiro|Tocha); gasta o primeiro da lista que ainda tiver usos.' }, 'gasta ', h('input', { type: 'number', class: 'cr-num', min: 0, max: 99, value: c.gasta || 0, 'aria-label': 'Usos gastos do item', onInput: (ev) => { const n = Math.max(0, parseInt(ev.target.value, 10) || 0); if (n > 0) c.gasta = n; else delete c.gasta; o.mudou(); } }), ' uso(s)') : null,
               c.tipo === 'recurso' ? h('label', { class: 'cr-gasta', title: 'Gasta todos os pontos que o recurso tiver na hora (precisa de pelo menos 1).' }, h('input', { type: 'checkbox', checked: !!c.tudo, onChange: (ev) => { if (ev.target.checked) (c.tudo = true), (c.dano = c.dano || 1); else (delete c.tudo, delete c.dano); o.mudou(); desenhar(); } }), ' gasta tudo') : null,
               c.tipo === 'recurso' && c.tudo ? h('label', { class: 'cr-gasta', title: 'Dano extra do ataque para cada ponto gasto (ex.: 5 pontos × 2 = +10 de dano).' }, '+', h('input', { type: 'number', class: 'cr-num', min: 0, max: 99, value: c.dano || 0, 'aria-label': 'Dano extra por ponto', onInput: (ev) => ((c.dano = Math.max(0, parseInt(ev.target.value, 10) || 0)), o.mudou()) }), ' dano por ponto') : null,
               c.tipo === 'recurso' && !c.tudo ? h('label', { class: 'cr-gasta', title: 'Encantar: dano extra para cada ponto gasto (0 = nenhum).' }, '+', h('input', { type: 'number', class: 'cr-num', min: 0, max: 99, value: c.dano || 0, 'aria-label': 'Dano extra por ponto', onInput: (ev) => { const v = Math.max(0, parseInt(ev.target.value, 10) || 0); if (v) c.dano = v; else delete c.dano; o.mudou(); } }), ' dano/ponto') : null,

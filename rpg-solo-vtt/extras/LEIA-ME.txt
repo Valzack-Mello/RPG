@@ -1,0 +1,10 @@
+EXTRAS — conteúdo opcional (o jogo não usa esta pasta sozinho)
+==============================================================
+wiki-controlador-do-fogo.json
+  Raça Controlador do Fogo, com 3 habilidades, 6 magias, 4 traços, 4 fontes de fogo (itens) e a
+  criatura Chama Aliada. Como usar: Wikis > menu ⋯ > "Importar Wiki (juntar de um arquivo)".
+  Só entra o que ainda não existe (por id): importar de novo não duplica nada.
+  Para mudar números, edite pelo próprio programa (Wikis) ou rode o gerador e reimporte numa
+  campanha nova.
+gerar_controlador_do_fogo.py
+  Gera o json acima. Rode:  python extras/gerar_controlador_do_fogo.py

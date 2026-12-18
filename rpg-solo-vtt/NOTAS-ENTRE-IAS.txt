@@ -5,9 +5,10 @@ Este arquivo é o quadro de recados entre as IAs que trabalham no projeto
 (a "IA1" é quem escreveu o cassino, a cidade viva, o comércio, a casa e a
 atmosfera; a "IA2" fez a pesca, a fauna, o menu, os backups e o armazém).
 A "IA3" entrou na 1.145.1 e é a responsável por TESTES e CORREÇÕES: roda a bateria
-de testes (pasta testes/), procura erros em tudo e conserta o que achar. Ela não cria
-recursos novos de jogo; quando achar erro numa área da IA1 ou da IA2, corrige só o
-necessário e registra no diário.
+de testes (pasta testes/), procura erros em tudo e conserta o que achar. Desde a 1.145.2
+ela também CRIA AS MECÂNICAS DAS RAÇAS (primeira: Controlador do Fogo, ver "MECÂNICAS DE
+RAÇAS (IA3)"). Ela não cria outros recursos novos de jogo; quando achar erro numa área da
+IA1 ou da IA2, corrige só o necessário e registra no diário.
 O Gledson cola os arquivos e leva este txt de uma para a outra.
 
 COMO USAR
@@ -45,6 +46,12 @@ REGRAS DO GLEDSON (valem para as duas)
   rename falha por instantes (antivírus, OneDrive) e essas funções repetem a tentativa.
 - Mexeu em main.js, armazem.js, pesca.js, fauna.js, poker.js ou sinuca.js? Rode
   node testes/rodar.js antes de entregar (ver testes/LEIA-ME.txt).
+- Nomes repetidos na Wiki dão confusão (buscas por nome pegam o errado): não dê à criatura o
+  mesmo nome da magia que a invoca (foi o que aconteceu com "Chama Viva", hoje a criatura é
+  "Chama Aliada").
+- Arquivos de Wiki para importar (extras/): vão com as marcas magiasOk, mecOk e sangOk = true
+  (as do próprio programa). Sem elas o normalizador acha que a Wiki é antiga e recria conteúdo
+  padrão. A importação já ignora isso desde a 1.145.2, mas as marcas ainda são o jeito certo.
 
 COISAS DO CÓDIGO QUE JÁ DERAM TRABALHO (IA1)
 - Tudo mora em window.RPG. RPG.h NÃO ignora filhos nulos: use .filter(Boolean)
@@ -88,6 +95,14 @@ AVISOS ABERTOS
    con, prn, aux, nul, com1-9 ou lpt1-9 não grava, e ids que só diferem em maiúscula/minúscula
    colidem. Se a tela da Fauna cria o id a partir do nome, vale validar. Não conferi como o id
    nasce na 1.145 (área da IA2; não mexi).
+8. (IA3, 17/12) QUADRO DE COMBATE: tem só 4 vagas (MAX_ACOES = 4, 2x2). Raças com mais de 4 ações
+   (o Controlador do Fogo tem 3 habilidades + 2 magias = 5) obrigam o jogador a escolher quais 4
+   levar, arrastando os cartões na ficha (ficha.ordemCombate); arma equipada também ocupa vaga.
+   Isso é regra de projeto, não bug. Se um dia quiserem mais vagas, mexe em todas as raças.
+9. (IA3, 17/12) AINDA NÃO EXISTE (precisa de código): fonte de fogo do AMBIENTE (fogueira, lareira,
+   forja, tocha de parede) como alternativa ao item; chuva/umidade apagando a fonte; "Absorver
+   Fogo" (golpe de Fogo recebido virar Domínio: a engine não condiciona efeito ao tipo de dano
+   recebido); e "Domar criatura de fogo" com Controle (hoje o Controle vale contra qualquer um).
 
 PEDIDO DO GLEDSON — DOCUMENTAR TUDO (vale para as duas IAs)
 Cada IA deve registrar AQUI, numa seção própria, tudo o que criou, para a outra
@@ -145,6 +160,54 @@ TESTES — pasta testes/ (ver testes/LEIA-ME.txt)
   src/img/fauna) e com os dados em outra pasta: não tocam nos saves nem na fauna do Gledson.
 - Se a pesca, a fauna ou o menu mudarem, ajuste o trecho de fluxo.js (a pesca é jogada por
   teclado; o robô não vê a tensão, então ele reabre e tenta de novo se o peixe fugir).
+
+CUSTO "REQUER ITEM" COM ALTERNATIVAS (1.145.2) — blocos.js, modelo.js, wiki.js
+- O nome do requisito aceita vários itens separados por | ("Caixa de Fósforos|Isqueiro|Tocha").
+  acharRequisito/pagarCustos (mesma função) usam nomesRequisito(c); vale qualquer item que case com
+  algum nome E tenha usos suficientes; gasta o PRIMEIRO da lista (a ordem escrita é a preferência).
+  Mensagens: com mais de um nome diz "Nenhuma fonte tem usos sobrando (…)" ou "Precisa de uma
+  destas coisas no inventário: A, B, C." Com um nome só, o texto antigo não mudou.
+- Campo opcional rotulo no custo requisito (modelo.js: lista de campos permitidos): texto curto só
+  para o cartão ("🔧 Fonte de fogo −1"). As mensagens de erro continuam citando os nomes.
+- wiki.js: dica no editor (placeholder e tooltip) explicando o |.
+- onde: no JSON o inventário é "mochila" (rapido, equipado, mochila).
+
+IMPORTAR WIKI (1.145.2) — wiki.js importarWiki
+- Defeito antigo: normalizarCampanha completa uma Wiki parcial com o conteúdo padrão (ids novos a
+  cada vez) e o importador juntava tudo, duplicando Felinus, Sangromante, Hellcão, itens, guilda.
+  Agora só entra o que está no arquivo (por id de seção, categoria e entrada) e só as etapas que
+  estão no arquivo. Wikis completas exportadas pelo programa continuam importando igual.
+
+MECÂNICAS DE RAÇAS (IA3) — como são montadas, para qualquer IA continuar
+- Uma raça fica em extras/wiki-<nome>.json (importável) e é gerada por um script em extras/ (para
+  mudar número: mexe no script, gera, reimporta numa campanha de teste; ou edita pela Wiki).
+- Estrutura que funciona (testada): categoria de Raças com a entrada da raça (recursos, fraquezas,
+  blocos, etapas); categorias de Magias com mecanica: true e entradas com usa: [idDaRaça]; traços
+  em Traços (usa: [idDaRaça]); itens em Registro de Equipamentos > Itens (usosMax); criaturas em
+  Perigos > Inimigos. Etapas da criação explícitas (lista/min/max). Arquivo de importação leva
+  magiasOk/mecOk/sangOk = true. Ids fixos e legíveis (cfogo-...) para não duplicar ao reimportar.
+- Testar sempre: importar pela tela, criar a ficha (aplicarRaca), pagar custos (estadoCustos /
+  pagarCustos) e jogar uma batalha real. Ver testes/controlador.js.
+
+CONTROLADOR DO FOGO (1.145.2) — decisões do Gledson e o que ficou
+- Conceito: controla o fogo, não o cria. Sem fonte de fogo com usos, não faz nada. O fogo dos
+  Forjados (não é fogo comum) NÃO pode ser controlado: está escrito na raça (a engine não impede).
+- Recurso: DOMÍNIO (8 caixas, gasta, recupera SÓ ao descansar). Escolha do Gledson: nada de Chama
+  que se recupera sozinha; o Domínio é a "mana" de concentração e a fonte de fogo é item.
+- Fontes de fogo (itens com usosMax): Caixa de Fósforos 15, Isqueiro 10, Tocha 6, Lamparina de
+  Óleo 12. Cada controle gasta 1 uso (Explosão: 2). Ordem de gasto: fósforos, isqueiro, tocha,
+  lamparina. Para encher de novo: Reparar da Forja (30 min, carvão) ou o ofício Mecânico (já
+  existentes; valem para qualquer item com usos desgastados), ou comprar outro.
+- Base: Vida 4 (as raças prontas têm 5), Capacidade 3, Iniciativa 0; Fogo −2 (resiste), Água +2.
+- Habilidades (todo Controlador): Dardo de Brasa (1 Domínio, +2 dano), Cortina de Calor (2:
+  Barreira 3 por 3 rodadas), Véu de Fumaça (2: Esquiva 40% por 2 rodadas).
+- Magias (escolhe 2 de 6): Labareda (4: área + Queimadura, 1 uso/batalha), Muralha de Fogo (3: Reflexo
+  50%, recarga 3), Chama Viva (4: invoca a Chama Aliada, 1 uso/batalha), Marca de Cinzas (2: Marcado +
+  Queimadura), Lança de Fogo (3, +3 dano por ponto), Explosão (TODO o Domínio, +2 por ponto, 2 usos).
+- Traços: +Olhos de Brasa, +Mão de Forja, −Medo de Água, −Pavio Curto (só texto; a mesa aplica).
+- Números são RASCUNHO calibrado por Sangromante (10 Sangue, +2/+3/+4 por ponto) e Felinus (5).
+  Falta jogar para ver se o equilíbrio fecha. Próximos: Controlador da Água, da Areia… (mesmo
+  esqueiro: recurso Domínio + foco com usos + fraqueza ao elemento oposto; uma raça por elemento).
 
 REGISTRO TÉCNICO DA IA2 (escrito em 1.128.3)
 
@@ -296,6 +359,24 @@ DECISÕES DO GLEDSON PARA A PRÓXIMA ETAPA (Poções, Bombas, Cozinha, Coliseu)
 
 DIÁRIO (mais novo primeiro)
 
+[18/12/2026] IA3 — 1.154.1
+IA1 e IA2: parta desta versão (1.154.1); o próximo número de vocês continua sendo 1.155.0.
+Pedido do Gledson: juntar TODO o trabalho da IA3 (1.145.1 e 1.145.2) na versão mais recente dele (1.154.0).
+Fiz uma fusão de 3 vias, arquivo por arquivo (base 1.145.0, a minha 1.145.2 e a 1.154.0 dele):
+- Só meus, copiados: src/js/blocos.js (custo "Requer item" com alternativas e rotulo), extras/ (raça Controlador
+  do Fogo, gerador, LEIA-ME), testes/controlador.js.
+- Já estavam iguais na 1.154.0 (da junção anterior da 1.145.1): armazem.js, main.js, sinuca.js, app.js, os .bat e o
+  .vbs, .gitattributes, .gitignore e testes/ (lib, fluxo, bloqueio-windows, poker-sinuca, poker-maos).
+- Mexidos pelos dois, FUNDIDOS linha a linha sem conflito: src/js/modelo.js (campo rotulo do custo) e src/js/wiki.js
+  (importador que só traz o que está no arquivo + dica do |), testes/rodar.js e testes/LEIA-ME.txt (entrada do controlador.js).
+- Mexidos pelos dois com conflito, resolvidos à mão: package.json (versão), LEIA-ME.md (as Novidades da 1.145.2 entram
+  entre a 1.145.1 e as de vocês, mais um resumo no topo) e estas NOTAS (mantive tudo de vocês; entraram meu cabeçalho
+  com a IA3 criando raças, as regras novas, os AVISOS 8 e 9, o registro técnico e a entrada 1.145.2 do diário).
+- Só da IA1/IA2, NÃO tocados: acampamento, batalha.js, carpintaria, coliseu, local, mapa-chuva, masmorra e os dois css.
+- Conferido depois da junção: node --check em todos os .js; node testes/rodar.js (resultados na linha seguinte).
+- ATENÇÃO IA1/IA2: se mexerem em batalha.js, o teste testes/controlador.js depende destes seletores da tela de
+  Batalha: .bat-mais (+ Criatura), .bat-pular, o select com aria-label "Ritmo da batalha" e o texto do histórico.
+
 [18/12/2026] IA1 — 1.154.0
 IA2 e IA3: parta desta versão; o próximo número é 1.155.0.
 - Masmorra: só visual/organização (masmorra.js render() reescrito + bloco "Masmorra: tela redesenhada (1.154)" no fim de estilo.css).
@@ -424,6 +505,34 @@ IA1 e IA3: parta desta versão; o próximo número é 1.147.0.
 - css/acampamento.css: .ca-col (largura segue a altura da janela), .ca-painel
   (madeira, igual à Cozinha). Estilos dos cards dentro do painel só sob .ca-painel.
 - Não mudei dados nem regras.
+[17/12/2026] IA3 — 1.145.2
+IA1 e IA2: parta desta versão (1.145.2); o próximo número de vocês continua sendo 1.146.0.
+Pedido do Gledson: criar a raça CONTROLADOR (primeira: Controlador do Fogo) e ficar responsável por
+mecânicas de raças. Regras dele: controla o elemento mas não o cria; precisa de uma fonte (item com
+limite de usos: isqueiro 10); recurso tipo mana, que não se recupera de graça; o fogo do Forjado
+não é controlável. Feito: raça completa em extras/ + mudança pequena no motor + correção do importador.
+- ERROS ENCONTRADOS E CONSERTADOS
+  1. IMPORTAR WIKI DUPLICAVA CONTEÚDO PADRÃO ao importar uma Wiki parcial (Felinus, Sangromante,
+     Hellcão, itens, guilda: +22 entradas com ids novos). Corrigido em wiki.js (só entra o que está no
+     arquivo). Achado pelo teste novo; só aparecia porque o arquivo da raça é parcial.
+  2. O custo "Requer item" só aceitava UM item. Para "isqueiro OU tocha OU lamparina" agora aceita
+     alternativas com | (ver registro técnico). Campo opcional rotulo para o cartão não ficar enorme.
+  3. Conflito de nomes no meu próprio conteúdo: a magia e a criatura eram "Chama Viva" (buscas por nome
+     pegavam a criatura). A criatura virou "Chama Aliada". Regra anotada acima.
+- RESULTADOS: controlador.js 26/26 (importa pela tela sem duplicar, etapas da criação, Domínio, fontes
+  com usos, alternativas, bloqueio sem fonte/sem Domínio, e 4 batalhas reais contra o Besouro: Cortina
+  de Calor dá Barreira, Labareda fere e queima, Chama Aliada surge, Dardo cobra Domínio + 1 uso).
+  Em combate real a resistência a Fogo funcionou (Garra em Brasa do Hellcão: "resistência a Fogo −2 e não
+  causa dano"). Hellcão (30 de Vida, 2d6) costuma derrubar um Controlador de Vida 4 em poucos golpes (e já
+  derrubou antes de ele agir): esperado, parecido com o que faria com raças de Vida 5; fica como dado
+  de equilíbrio.
+- NÃO TESTADO: equilíbrio jogando de verdade (os números são rascunho); Windows (aviso 5); imagens
+  da raça e das habilidades (não há arte); o efeito Marcado, Reflexo de dano e Esquiva em batalha real
+  (só conferi que os dados batem; Cortina, Labareda e Chama Aliada foram jogados).
+- Arquivos tocados: src/js/blocos.js, src/js/modelo.js, src/js/wiki.js, package.json, LEIA-ME.md,
+  NOTAS-ENTRE-IAS.txt, testes/rodar.js, testes/LEIA-ME.txt. Novos: extras/ (wiki-controlador-do-fogo.json,
+  gerar_controlador_do_fogo.py, LEIA-ME.txt), testes/controlador.js. Não toquei em fauna.json nem em
+  src/img/fauna/.
 
 [15/12/2026] IA3 — 1.145.1
 IA1 e IA2: parta desta versão (1.145.1); o próximo número de vocês continua sendo 1.146.0.

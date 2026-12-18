@@ -1,0 +1,790 @@
+{
+ "tipo": "rpgsolo-wiki",
+ "versao": 1,
+ "wiki": {
+  "secoes": [
+   {
+    "id": "racas",
+    "nome": "Raças",
+    "tipo": "racas",
+    "categorias": [
+     {
+      "id": "cfogo-racas",
+      "nome": "Controlador do Fogo",
+      "restrita": false,
+      "entradas": [
+       {
+        "id": "cfogo-raca",
+        "nome": "Controlador do Fogo",
+        "pericia": "",
+        "descricao": "Nasceram com o dom de dobrar o fogo à própria vontade, mas só o fogo comum. Não criam chamas do nada: precisam de uma fonte à mão (isqueiro, fósforos, tocha, lamparina) e, a cada gesto, gastam Domínio, a concentração que os mantém no controle. Sem fogo, o dom fica mudo. O fogo dos Forjados e outros fogos que não são naturais não obedecem a eles.",
+        "historia": "Controlar não é criar. O Controlador do Fogo enxerga a chama como um animal: não a fabrica, mas a conduz. Por isso anda sempre com uma fonte de fogo no bolso, e vive com medo de ficar sem ela.",
+        "campos": [],
+        "permite": [],
+        "recursos": [
+         {
+          "id": "cfogo-dominio",
+          "nome": "Domínio",
+          "total": 8,
+          "cor": "#e8742a",
+          "recupera": "descanso",
+          "modo": "gasta"
+         }
+        ],
+        "estados": [
+         {
+          "id": "cfogo-e1",
+          "mau": "Sedento",
+          "bom": "Hidratado",
+          "porDia": 3,
+          "desc": 0,
+          "tipo": "agua",
+          "andar": 0,
+          "gatilhos": [],
+          "vital": true,
+          "ic": "💧",
+          "fonte": "",
+          "ganho": 4,
+          "mauDano": 0,
+          "mauMal": "",
+          "mauTexto": "",
+          "bomCura": 0,
+          "bomTexto": ""
+         },
+         {
+          "id": "cfogo-e2",
+          "mau": "Fome",
+          "bom": "Saciado",
+          "porDia": 2,
+          "desc": 0,
+          "tipo": "comida",
+          "andar": 0,
+          "gatilhos": [],
+          "vital": true,
+          "ic": "🍖",
+          "fonte": "",
+          "ganho": 4,
+          "mauDano": 0,
+          "mauMal": "",
+          "mauTexto": "",
+          "bomCura": 0,
+          "bomTexto": ""
+         },
+         {
+          "id": "cfogo-e3",
+          "mau": "Cansado",
+          "bom": "Descansado",
+          "porDia": 1,
+          "desc": 1.25,
+          "tipo": "",
+          "andar": 0.4,
+          "gatilhos": [],
+          "vital": true,
+          "ic": "🌙",
+          "fonte": "",
+          "ganho": 4,
+          "mauDano": 0,
+          "mauMal": "",
+          "mauTexto": "",
+          "bomCura": 0,
+          "bomTexto": ""
+         }
+        ],
+        "vidaBase": 4,
+        "capacidadeBase": 3,
+        "iniciativaBase": 0,
+        "fraquezas": [
+         {
+          "tipo": "Fogo",
+          "valor": -2
+         },
+         {
+          "tipo": "Água",
+          "valor": 2
+         }
+        ],
+        "blocos": [
+         {
+          "chave": "habilidades",
+          "tipo": "ataques",
+          "titulo": "Habilidades do Controlador",
+          "etiqueta": "",
+          "largura": 3,
+          "secaoWiki": "magias",
+          "categoriaWiki": "cfogo-habilidades",
+          "grupoWiki": "",
+          "depois": "Vida"
+         },
+         {
+          "chave": "magias-fogo",
+          "tipo": "ataques",
+          "titulo": "Magias do Fogo",
+          "etiqueta": "Escolha 2",
+          "largura": 3,
+          "secaoWiki": "magias",
+          "categoriaWiki": "cfogo-magias",
+          "grupoWiki": "",
+          "depois": "habilidades",
+          "limite": 2,
+          "opcional": true
+         }
+        ],
+        "etapas": [
+         {
+          "id": "cfogo-et1",
+          "nome": "Habilidades do Controlador",
+          "fonte": {
+           "tipo": "lista",
+           "chave": "habilidades"
+          },
+          "min": 3,
+          "max": 3,
+          "ajuda": "Todo Controlador do Fogo começa com as três técnicas de base: marque as três."
+         },
+         {
+          "id": "cfogo-et2",
+          "nome": "Magias do Fogo",
+          "fonte": {
+           "tipo": "lista",
+           "chave": "magias-fogo"
+          },
+          "min": 2,
+          "max": 2,
+          "ajuda": "Escolha 2 magias. Elas gastam mais Domínio, mas têm efeitos fortes."
+         },
+         {
+          "id": "cfogo-et3",
+          "nome": "Traços Positivos",
+          "fonte": {
+           "tipo": "lista",
+           "chave": "mec-tracos-tracos-positivos"
+          },
+          "min": 0,
+          "max": 1,
+          "ajuda": "Escolha uma opção ou pule."
+         },
+         {
+          "id": "cfogo-et4",
+          "nome": "Traços Negativos",
+          "fonte": {
+           "tipo": "lista",
+           "chave": "mec-tracos-tracos-negativos"
+          },
+          "min": 0,
+          "max": 1,
+          "ajuda": "Escolha uma opção ou pule."
+         },
+         {
+          "id": "cfogo-et5",
+          "nome": "Profissão",
+          "fonte": {
+           "tipo": "profissao"
+          },
+          "min": 1,
+          "max": 1
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "magias",
+    "nome": "Magias",
+    "tipo": "magias",
+    "categorias": [
+     {
+      "id": "cfogo-habilidades",
+      "nome": "Habilidades do Controlador do Fogo",
+      "restrita": false,
+      "mecanica": true,
+      "entradas": [
+       {
+        "id": "cfogo-h1",
+        "nome": "Dardo de Brasa",
+        "pericia": "Magia",
+        "descricao": "Arremessa uma brasa viva. Gasta 1 de Domínio (+2 de dano) e 1 uso de uma fonte de fogo.",
+        "campos": [
+         {
+          "id": "cfogo-c006",
+          "rotulo": "Dano",
+          "valor": "1d4"
+         },
+         {
+          "id": "cfogo-c007",
+          "rotulo": "Tipo",
+          "valor": "Fogo"
+         },
+         {
+          "id": "cfogo-c008",
+          "rotulo": "Alcance",
+          "valor": "Médio"
+         }
+        ],
+        "permite": [],
+        "custos": [
+         {
+          "id": "cfogo-k004",
+          "tipo": "recurso",
+          "recurso": "Domínio",
+          "valor": 1,
+          "dano": 2
+         },
+         {
+          "id": "cfogo-k005",
+          "tipo": "requisito",
+          "recurso": "Caixa de Fósforos|Isqueiro|Tocha|Lamparina de Óleo",
+          "rotulo": "Fonte de fogo",
+          "onde": "mochila",
+          "gasta": 1
+         }
+        ],
+        "tag": "Ataque",
+        "usa": [
+         "cfogo-raca"
+        ]
+       },
+       {
+        "id": "cfogo-h2",
+        "nome": "Cortina de Calor",
+        "pericia": "Magia",
+        "descricao": "Gasta 2 de Domínio e 1 uso de uma fonte de fogo: uma parede de calor absorve 3 de dano por 3 rodadas.",
+        "campos": [],
+        "permite": [],
+        "custos": [
+         {
+          "id": "cfogo-k009",
+          "tipo": "recurso",
+          "recurso": "Domínio",
+          "valor": 2
+         },
+         {
+          "id": "cfogo-k010",
+          "tipo": "requisito",
+          "recurso": "Caixa de Fósforos|Isqueiro|Tocha|Lamparina de Óleo",
+          "rotulo": "Fonte de fogo",
+          "onde": "mochila",
+          "gasta": 1
+         }
+        ],
+        "tag": "Efeito",
+        "usa": [
+         "cfogo-raca"
+        ],
+        "efeitosExtra": [
+         {
+          "tipo": "Barreira",
+          "chance": 100,
+          "rodadas": 3,
+          "alvo": "eu",
+          "valor": 3
+         }
+        ]
+       },
+       {
+        "id": "cfogo-h3",
+        "nome": "Véu de Fumaça",
+        "pericia": "Magia",
+        "descricao": "Gasta 2 de Domínio e 1 uso de uma fonte de fogo: fumaça e calor tornam o Controlador difícil de acertar por 2 rodadas (40% dos golpes erram).",
+        "campos": [],
+        "permite": [],
+        "custos": [
+         {
+          "id": "cfogo-k011",
+          "tipo": "recurso",
+          "recurso": "Domínio",
+          "valor": 2
+         },
+         {
+          "id": "cfogo-k012",
+          "tipo": "requisito",
+          "recurso": "Caixa de Fósforos|Isqueiro|Tocha|Lamparina de Óleo",
+          "rotulo": "Fonte de fogo",
+          "onde": "mochila",
+          "gasta": 1
+         }
+        ],
+        "tag": "Efeito",
+        "usa": [
+         "cfogo-raca"
+        ],
+        "efeitosExtra": [
+         {
+          "tipo": "Esquiva",
+          "chance": 100,
+          "rodadas": 2,
+          "alvo": "eu",
+          "valor": 40
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "id": "cfogo-magias",
+      "nome": "Magias do Fogo",
+      "restrita": false,
+      "mecanica": true,
+      "entradas": [
+       {
+        "id": "cfogo-m1",
+        "nome": "Labareda",
+        "pericia": "Magia",
+        "descricao": "Gasta 4 de Domínio e 1 uso de fonte de fogo: uma onda de chamas fere todos os inimigos e deixa todos queimando por 2 rodadas. 1 vez por batalha.",
+        "campos": [],
+        "permite": [],
+        "custos": [
+         {
+          "id": "cfogo-k013",
+          "tipo": "recurso",
+          "recurso": "Domínio",
+          "valor": 4
+         },
+         {
+          "id": "cfogo-k014",
+          "tipo": "requisito",
+          "recurso": "Caixa de Fósforos|Isqueiro|Tocha|Lamparina de Óleo",
+          "rotulo": "Fonte de fogo",
+          "onde": "mochila",
+          "gasta": 1
+         },
+         {
+          "id": "cfogo-k015",
+          "tipo": "usos",
+          "valor": 1
+         }
+        ],
+        "tag": "Efeito",
+        "usa": [
+         "cfogo-raca"
+        ],
+        "efeitosExtra": [
+         {
+          "tipo": "Dano imediato",
+          "chance": 100,
+          "rodadas": 0,
+          "alvo": "inimigos",
+          "valor": "1d6"
+         },
+         {
+          "tipo": "Queimadura",
+          "chance": 100,
+          "rodadas": 2,
+          "alvo": "inimigos",
+          "valor": "1"
+         }
+        ]
+       },
+       {
+        "id": "cfogo-m2",
+        "nome": "Muralha de Fogo",
+        "pericia": "Magia",
+        "descricao": "Gasta 3 de Domínio e 1 uso de fonte de fogo: uma cortina de chamas devolve metade do dano recebido a quem atacar, por 3 rodadas. Recarga de 3 rodadas.",
+        "campos": [],
+        "permite": [],
+        "custos": [
+         {
+          "id": "cfogo-k016",
+          "tipo": "recurso",
+          "recurso": "Domínio",
+          "valor": 3
+         },
+         {
+          "id": "cfogo-k017",
+          "tipo": "requisito",
+          "recurso": "Caixa de Fósforos|Isqueiro|Tocha|Lamparina de Óleo",
+          "rotulo": "Fonte de fogo",
+          "onde": "mochila",
+          "gasta": 1
+         },
+         {
+          "id": "cfogo-k018",
+          "tipo": "recarga",
+          "valor": 3
+         }
+        ],
+        "tag": "Efeito",
+        "usa": [
+         "cfogo-raca"
+        ],
+        "efeitosExtra": [
+         {
+          "tipo": "Reflexo de dano",
+          "chance": 100,
+          "rodadas": 3,
+          "alvo": "eu",
+          "valor": 50
+         }
+        ]
+       },
+       {
+        "id": "cfogo-m3",
+        "nome": "Chama Viva",
+        "pericia": "Magia",
+        "descricao": "Gasta 4 de Domínio e 1 uso de fonte de fogo: molda uma Chama Aliada, uma criatura de fogo que luta ao seu lado. 1 vez por batalha.",
+        "campos": [],
+        "permite": [],
+        "custos": [
+         {
+          "id": "cfogo-k019",
+          "tipo": "recurso",
+          "recurso": "Domínio",
+          "valor": 4
+         },
+         {
+          "id": "cfogo-k020",
+          "tipo": "requisito",
+          "recurso": "Caixa de Fósforos|Isqueiro|Tocha|Lamparina de Óleo",
+          "rotulo": "Fonte de fogo",
+          "onde": "mochila",
+          "gasta": 1
+         },
+         {
+          "id": "cfogo-k021",
+          "tipo": "usos",
+          "valor": 1
+         }
+        ],
+        "tag": "Efeito",
+        "usa": [
+         "cfogo-raca"
+        ],
+        "efeitosExtra": [
+         {
+          "tipo": "Aliado invocado",
+          "chance": 100,
+          "rodadas": 0,
+          "alvo": "eu",
+          "valor": 0,
+          "contra": "cfogo-chamaviva"
+         }
+        ]
+       },
+       {
+        "id": "cfogo-m4",
+        "nome": "Marca de Cinzas",
+        "pericia": "Magia",
+        "descricao": "Gasta 2 de Domínio e 1 uso de fonte de fogo: marca o alvo com cinzas quentes. Por 3 rodadas todo golpe que ele sofrer causa +2 de dano, e ele queima por 2 rodadas.",
+        "campos": [],
+        "permite": [],
+        "custos": [
+         {
+          "id": "cfogo-k022",
+          "tipo": "recurso",
+          "recurso": "Domínio",
+          "valor": 2
+         },
+         {
+          "id": "cfogo-k023",
+          "tipo": "requisito",
+          "recurso": "Caixa de Fósforos|Isqueiro|Tocha|Lamparina de Óleo",
+          "rotulo": "Fonte de fogo",
+          "onde": "mochila",
+          "gasta": 1
+         }
+        ],
+        "tag": "Efeito",
+        "usa": [
+         "cfogo-raca"
+        ],
+        "efeitosExtra": [
+         {
+          "tipo": "Marcado",
+          "chance": 100,
+          "rodadas": 3,
+          "alvo": "alvo",
+          "valor": 2
+         },
+         {
+          "tipo": "Queimadura",
+          "chance": 100,
+          "rodadas": 2,
+          "alvo": "alvo",
+          "valor": "1"
+         }
+        ]
+       },
+       {
+        "id": "cfogo-m5",
+        "nome": "Lança de Fogo",
+        "pericia": "Magia",
+        "descricao": "Gasta 3 de Domínio (+3 de dano por ponto) e 1 uso de fonte de fogo: estica o fogo numa lança que atravessa a defesa do alvo.",
+        "campos": [
+         {
+          "id": "cfogo-c026",
+          "rotulo": "Dano",
+          "valor": "1d6"
+         },
+         {
+          "id": "cfogo-c027",
+          "rotulo": "Tipo",
+          "valor": "Fogo"
+         },
+         {
+          "id": "cfogo-c028",
+          "rotulo": "Alcance",
+          "valor": "Médio"
+         }
+        ],
+        "permite": [],
+        "custos": [
+         {
+          "id": "cfogo-k024",
+          "tipo": "recurso",
+          "recurso": "Domínio",
+          "valor": 3,
+          "dano": 3
+         },
+         {
+          "id": "cfogo-k025",
+          "tipo": "requisito",
+          "recurso": "Caixa de Fósforos|Isqueiro|Tocha|Lamparina de Óleo",
+          "rotulo": "Fonte de fogo",
+          "onde": "mochila",
+          "gasta": 1
+         }
+        ],
+        "tag": "Ataque",
+        "usa": [
+         "cfogo-raca"
+        ]
+       },
+       {
+        "id": "cfogo-m6",
+        "nome": "Explosão",
+        "pericia": "Magia",
+        "descricao": "Tudo ou nada: gasta TODO o Domínio que restar (+2 de dano por ponto) e 2 usos de fontes de fogo. O Domínio só volta ao descansar.",
+        "campos": [
+         {
+          "id": "cfogo-c031",
+          "rotulo": "Dano",
+          "valor": "1d6"
+         },
+         {
+          "id": "cfogo-c032",
+          "rotulo": "Tipo",
+          "valor": "Fogo"
+         },
+         {
+          "id": "cfogo-c033",
+          "rotulo": "Alcance",
+          "valor": "Curto"
+         }
+        ],
+        "permite": [],
+        "custos": [
+         {
+          "id": "cfogo-k029",
+          "tipo": "recurso",
+          "recurso": "Domínio",
+          "tudo": true,
+          "valor": 1,
+          "dano": 2
+         },
+         {
+          "id": "cfogo-k030",
+          "tipo": "requisito",
+          "recurso": "Caixa de Fósforos|Isqueiro|Tocha|Lamparina de Óleo",
+          "rotulo": "Fonte de fogo",
+          "onde": "mochila",
+          "gasta": 2
+         }
+        ],
+        "tag": "Ataque",
+        "usa": [
+         "cfogo-raca"
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "tracos",
+    "nome": "Traços",
+    "tipo": "mecanicas",
+    "categorias": [
+     {
+      "id": "tracos-positivos",
+      "nome": "Traços Positivos",
+      "restrita": false,
+      "entradas": [
+       {
+        "id": "cfogo-tp1",
+        "nome": "Olhos de Brasa",
+        "pericia": "",
+        "descricao": "Enxerga no escuro enquanto houver uma brasa ou chama por perto, e a luz do fogo nunca o ofusca.",
+        "campos": [],
+        "permite": [],
+        "usa": [
+         "cfogo-raca"
+        ]
+       },
+       {
+        "id": "cfogo-tp2",
+        "nome": "Mão de Forja",
+        "pericia": "",
+        "descricao": "Acostumado ao calor: a mesa pode dar vantagem em ofícios que usam fogo (Forja, Cozinha, Acampamento).",
+        "campos": [],
+        "permite": [],
+        "usa": [
+         "cfogo-raca"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "tracos-negativos",
+      "nome": "Traços Negativos",
+      "restrita": false,
+      "entradas": [
+       {
+        "id": "cfogo-tn1",
+        "nome": "Medo de Água",
+        "pericia": "",
+        "descricao": "Água em abundância (chuva forte, rio, mar) o deixa nervoso: a mesa pode impor desvantagem em testes feitos nela. Água também apaga as fontes de fogo.",
+        "campos": [],
+        "permite": [],
+        "usa": [
+         "cfogo-raca"
+        ]
+       },
+       {
+        "id": "cfogo-tn2",
+        "nome": "Pavio Curto",
+        "pericia": "",
+        "descricao": "Quando provocado ou ferido em público, precisa passar num teste de Autocontrole ou perde 1 de Domínio na hora.",
+        "campos": [],
+        "permite": [],
+        "usa": [
+         "cfogo-raca"
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "ataques",
+    "nome": "Registro de Equipamentos",
+    "tipo": "ataques",
+    "categorias": [
+     {
+      "id": "itens",
+      "nome": "Itens",
+      "restrita": false,
+      "entradas": [
+       {
+        "id": "cfogo-i1",
+        "nome": "Caixa de Fósforos",
+        "pericia": "",
+        "descricao": "Fonte de fogo. Cada fósforo aceso é 1 uso: o Controlador do Fogo gasta 1 uso a cada controle. Molhada, não serve.",
+        "campos": [],
+        "permite": [],
+        "preco": 3,
+        "usosMax": 15,
+        "peso": 0
+       },
+       {
+        "id": "cfogo-i2",
+        "nome": "Isqueiro",
+        "pericia": "",
+        "descricao": "Fonte de fogo. O gás acaba: 10 usos, 1 por controle do fogo do Controlador. Só enche de novo com reparo ou trocando por um novo.",
+        "campos": [],
+        "permite": [],
+        "preco": 12,
+        "usosMax": 10,
+        "peso": 0
+       },
+       {
+        "id": "cfogo-i3",
+        "nome": "Tocha",
+        "pericia": "",
+        "descricao": "Fonte de fogo e luz. 6 usos (1 por controle do fogo); ocupa espaço na mochila.",
+        "campos": [],
+        "permite": [],
+        "preco": 4,
+        "usosMax": 6,
+        "peso": 1
+       },
+       {
+        "id": "cfogo-i4",
+        "nome": "Lamparina de Óleo",
+        "pericia": "",
+        "descricao": "Fonte de fogo e luz que aguenta o vento. 12 usos (1 por controle do fogo).",
+        "campos": [],
+        "permite": [],
+        "preco": 20,
+        "usosMax": 12,
+        "peso": 1
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "perigos",
+    "nome": "Perigos",
+    "tipo": "perigos",
+    "categorias": [
+     {
+      "id": "inimigos",
+      "nome": "Inimigos",
+      "restrita": false,
+      "entradas": [
+       {
+        "id": "cfogo-chamaviva",
+        "nome": "Chama Aliada",
+        "pericia": "",
+        "descricao": "Um pedaço de fogo que o Controlador molda e manda lutar. Só existe enquanto houver fogo para sustentá-la.",
+        "campos": [],
+        "permite": [],
+        "criatura": {
+         "ouro": 0,
+         "loot": [],
+         "lootModo": "cada",
+         "vida": 5,
+         "armadura": 0,
+         "imagem": "",
+         "iniciativa": 3,
+         "ataques": [
+          {
+           "id": "cfogo-ata1",
+           "tipo": "ataque",
+           "descricao": "",
+           "chance": 70,
+           "dado": "d1",
+           "nome": "Lambida de Chama",
+           "campos": [
+            {
+             "id": "cfogo-c001",
+             "rotulo": "Dano",
+             "valor": "1d4"
+            },
+            {
+             "id": "cfogo-c002",
+             "rotulo": "Tipo",
+             "valor": "Fogo"
+            },
+            {
+             "id": "cfogo-c003",
+             "rotulo": "Alcance",
+             "valor": "Curto"
+            }
+           ]
+          }
+         ]
+        }
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "etapas": [],
+  "magiasOk": true,
+  "mecOk": true,
+  "sangOk": true
+ }
+}

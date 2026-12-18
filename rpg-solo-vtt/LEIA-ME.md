@@ -1,4 +1,9 @@
-# RPG Solo VTT — versão 1.154.0
+# RPG Solo VTT — versão 1.154.1
+
+## Novidades da versão 1.154.1
+
+Esta versão **junta tudo da IA3 (1.145.1 e 1.145.2) na 1.154.0**: nada da masmorra, do coliseu, da carpintaria, da chuva do mapa nem do acampamento foi alterado. O que entra aqui:
+- **Raça Controlador do Fogo** (`extras/wiki-controlador-do-fogo.json`), o custo "Requer item" com alternativas, o **Importar Wiki** que não duplica mais o conteúdo padrão, o salvamento que tenta de novo no Windows, os `.bat` em CRLF, a sinuca com a mesma velocidade em qualquer monitor e a bateria de testes em `testes/`. Os detalhes estão nas "Novidades" 1.145.1 e 1.145.2 mais abaixo.
 
 ## Novidades da versão 1.154.0
 
@@ -87,6 +92,13 @@
 ## Novidades da versão 1.146.0
 
 - **Acampamento sem abas:** Grupo (laços e doenças), Viagem (transporte, clima e reputação) e Diário do acampamento aparecem em painéis de madeira logo abaixo da cena, sempre visíveis. A cena se ajusta à altura da janela.
+
+## Novidades da versão 1.145.2
+
+- **Nova raça: Controlador do Fogo** (arquivo `extras/wiki-controlador-do-fogo.json`; importe em Wikis > ⋯ > Importar Wiki). Controla o fogo, mas **não o cria**: precisa de uma **fonte de fogo** no inventário (Caixa de Fósforos, Isqueiro, Tocha ou Lamparina de Óleo) e cada controle gasta **1 uso** dela. Também gasta **Domínio** (8 caixas, a concentração do Controlador), que só volta ao descansar. Sem fonte de fogo com usos, nada funciona. Resiste a Fogo (−2) e é fraco a Água (+2). Tem 3 habilidades de base, escolhe 2 de 6 magias e leva 4 ações ao quadro de combate (o jogador escolhe quais). O fogo dos Forjados não obedece a ele.
+- **Custo "Requer item" com alternativas:** na Wiki, o nome do item agora aceita vários itens separados por `|` (ex.: `Isqueiro|Tocha`). Vale qualquer um e gasta o primeiro da lista que ainda tiver usos. Novo campo opcional `rotulo` (nome curto no cartão, ex.: "Fonte de fogo").
+- **Importar Wiki corrigido:** ao importar um arquivo de Wiki *parcial*, o programa completava a Wiki com o conteúdo padrão (ids novos) e duplicava Felinus, Sangromante, Hellcão etc. Agora só entra o que está de fato no arquivo.
+- Novo teste automático (`testes/controlador.js`) que importa a raça, cria o personagem e joga combates reais.
 
 ## Novidades da versão 1.145.1
 
