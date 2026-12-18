@@ -11,7 +11,9 @@
   const d = (n) => 1 + Math.floor(Math.random() * n);
   const pick = (l) => l[Math.floor(Math.random() * l.length)];
   const camp = () => RPG.getCamp();
-  const TIPOS = { entrada: ['🚪', 'Entrada'], vazia: ['⬜', 'Vazia'], monstro: ['👹', 'Criaturas'], tesouro: ['💰', 'Tesouro'], armadilha: ['🪤', 'Armadilha'], enigma: ['❓', 'Enigma'], descanso: ['🛏️', 'Descanso'], chefe: ['💀', 'Chefe'], deposito: ['🔒', 'Depósito dos guardas'] };
+  const TIPOS = { entrada: ['🚪', 'Entrada'], vazia: ['⬜', 'Vazia'], monstro: ['👹', 'Criaturas'], tesouro: ['💰', 'Tesouro'], armadilha: ['🪤', 'Armadilha'], enigma: ['❓', 'Enigma'], descanso: ['🛏️', 'Descanso'], chefe: ['💀', 'Chefe'], deposito: ['🔒', 'Depósito dos guardas'], escada: ['🪜', 'Escada'], altar: ['🩸', 'Altar de sangue'], biblioteca: ['📚', 'Biblioteca'], forja: ['⚒️', 'Forja antiga'], prisioneiro: ['⛓️', 'Prisioneiro'], mercador: ['🛒', 'Mercador'], eco: ['🔔', 'Câmara de eco'], poco: ['🕳️', 'Poço'], cofre: ['🔐', 'Cofre'] };
+  const ESPECIAIS = ['altar', 'biblioteca', 'forja', 'prisioneiro', 'mercador', 'eco', 'poco', 'cofre'];
+  const REGRAS = { cripta: ['Chamado dos mortos', 'o guardião ergue servos: mais criaturas chegam junto.'], caverna: ['Treva do guardião', 'a luz do grupo se apaga e o combate é no escuro.'], ruina: ['Salão guardado', 'uma armadilha do salão pega alguém antes da luta.'], esgoto: ['Miasma', 'o ar venenoso tira 1 de vida de cada um.'], laboratorio: ['Alarme', 'um alarme dispara: +3 de Ameaça.'] };
   const PESOS = [['vazia', 25], ['monstro', 30], ['tesouro', 15], ['armadilha', 12], ['enigma', 8], ['descanso', 10]];
   const TEMAS = {
     cripta: { nome: 'Cripta', subs: ['dos Ossos', 'dos Sussurros', 'do Sarcófago', 'das Velas', 'do Ossuário', 'do Silêncio'] },
@@ -34,70 +36,85 @@
   ];
   const urlCss = (u) => `background-image:url("${String(u).replace(/"/g, '%22')}")`;
   const dur = (m) => { m = Math.max(0, Math.round(m)); return m >= 60 ? `${Math.floor(m / 60)}h${String(m % 60).padStart(2, '0')}` : `${m} min`; };
+  function dfA(M) { return Math.min(5, M.dif + Math.max(0, (M.andar || 1) - 1)); }
   const dif = (n) => lim(parseInt(n, 10) || 2, 1, 5);
 
   function normalizar(x) {
-    if (!x || typeof x !== 'object' || !x.ativa || !Array.isArray(x.salas)) return { ativa: false, nome: '', salas: [], atual: '', log: [], pontoId: '', pontoNome: '', dif: 2, tema: 'cripta', criaturas: [], chefe: '', luz: { min: 0, fonte: '' }, ameaca: 0, acum: 0, tempo: 0, conf: [], form: {}, papeis: { batedor: '', luz: '', mapa: '' }, portas: {}, chaves: 0, ant: '' };
-    const salas = x.salas.filter((s) => s && s.id).slice(0, 40).map((s) => ({ id: String(s.id), x: lim(parseInt(s.x, 10) || 0, -40, 40), y: lim(parseInt(s.y, 10) || 0, -40, 40), tipo: TIPOS[s.tipo] ? s.tipo : 'vazia', nome: String(s.nome || 'Sala').slice(0, 60), lig: (Array.isArray(s.lig) ? s.lig : []).map(String), vista: !!s.vista, feita: !!s.feita, txt: String(s.txt || '').slice(0, 400), ...(s.descansou ? { descansou: true } : {}), ...(s.seg === 'tesouro' ? { seg: 'tesouro' } : {}), ...(s.segAchado ? { segAchado: true } : {}), ...(s.chave ? { chave: true } : {}), ...(s.ouvida ? { ouvida: true } : {}), ...(s.pend === 'monstro' || s.pend === 'armadilha' ? { pend: s.pend } : {}), ...(['vista', 'desarmada', 'disparada'].includes(s.armad) ? { armad: s.armad } : {}), ...(typeof s.ref === 'string' && s.ref ? { ref: s.ref.slice(0, 80), qtd: lim(parseInt(s.qtd, 10) || 1, 1, 8) } : {}), ...(s.evitada ? { evitada: true } : {}) }));
+    if (!x || typeof x !== 'object' || !x.ativa || !Array.isArray(x.salas)) return { ativa: false, nome: '', salas: [], atual: '', log: [], pontoId: '', pontoNome: '', dif: 2, tema: 'cripta', criaturas: [], chefe: '', luz: { min: 0, fonte: '' }, ameaca: 0, acum: 0, tempo: 0, conf: [], form: {}, papeis: { batedor: '', luz: '', mapa: '' }, portas: {}, chaves: 0, ant: '', andar: 1, andares: 1, butim: 0, maldicao: 0, bencao: 0, aliado: false };
+    const salas = x.salas.filter((s) => s && s.id).slice(0, 120).map((s) => ({ a: lim(parseInt(s.a, 10) || 1, 1, 6), ...(s.sobe ? { sobe: true } : {}), ...(s.desce ? { desce: true } : {}), ...(s.uso ? { uso: true } : {}), id: String(s.id), x: lim(parseInt(s.x, 10) || 0, -40, 40), y: lim(parseInt(s.y, 10) || 0, -40, 40), tipo: TIPOS[s.tipo] ? s.tipo : 'vazia', nome: String(s.nome || 'Sala').slice(0, 60), lig: (Array.isArray(s.lig) ? s.lig : []).map(String), vista: !!s.vista, feita: !!s.feita, txt: String(s.txt || '').slice(0, 400), ...(s.descansou ? { descansou: true } : {}), ...(s.seg === 'tesouro' ? { seg: 'tesouro' } : {}), ...(s.segAchado ? { segAchado: true } : {}), ...(s.chave ? { chave: true } : {}), ...(s.ouvida ? { ouvida: true } : {}), ...(s.pend === 'monstro' || s.pend === 'armadilha' ? { pend: s.pend } : {}), ...(['vista', 'desarmada', 'disparada'].includes(s.armad) ? { armad: s.armad } : {}), ...(typeof s.ref === 'string' && s.ref ? { ref: s.ref.slice(0, 80), qtd: lim(parseInt(s.qtd, 10) || 1, 1, 8) } : {}), ...(s.evitada ? { evitada: true } : {}) }));
     const ids = new Set(salas.map((s) => s.id));
     for (const s of salas) s.lig = s.lig.filter((i) => ids.has(i));
     const pos = ['van', 'meio', 'reta'];
     const form = {}; if (x.form && typeof x.form === 'object') for (const [k, v] of Object.entries(x.form).slice(0, 8)) if (pos.includes(v)) form[String(k)] = v;
     const pap = x.papeis && typeof x.papeis === 'object' ? x.papeis : {}; const papeis = { batedor: String(pap.batedor || ''), luz: String(pap.luz || ''), mapa: String(pap.mapa || '') };
-    const portas = {}; if (x.portas && typeof x.portas === 'object') for (const [k, v] of Object.entries(x.portas).slice(0, 80)) { const [a, b] = String(k).split('|'); if (ids.has(a) && ids.has(b) && v && ['trancada', 'emperrada', 'secreta', 'aberta'].includes(v.t)) portas[[a, b].sort().join('|')] = { t: v.t }; }
+    const portas = {}; if (x.portas && typeof x.portas === 'object') for (const [k, v] of Object.entries(x.portas).slice(0, 240)) { const [a, b] = String(k).split('|'); if (ids.has(a) && ids.has(b) && v && ['trancada', 'emperrada', 'secreta', 'aberta'].includes(v.t)) portas[[a, b].sort().join('|')] = { t: v.t }; }
     const ok = (v) => (Array.isArray(v) ? v.filter((i) => typeof i === 'string').slice(0, 30) : []);
     const conf = (Array.isArray(x.conf) ? x.conf : []).slice(0, 8).filter((c) => c && c.fid).map((c) => ({ fid: String(c.fid), ouro: Math.max(0, Math.floor(Number(c.ouro) || 0)), blocos: (Array.isArray(c.blocos) ? c.blocos : []).slice(0, 12).filter((b) => b && b.bid && Array.isArray(b.itens)).map((b) => ({ bid: String(b.bid), itens: JSON.parse(JSON.stringify(b.itens.slice(0, 200))) })) }));
     return { ativa: !!salas.length, nome: String(x.nome || 'Masmorra').slice(0, 60), salas, atual: ids.has(x.atual) ? x.atual : (salas[0] || {}).id || '', log: (Array.isArray(x.log) ? x.log : []).slice(0, 30).map((l) => String(l).slice(0, 300)),
       pontoId: String(x.pontoId || ''), pontoNome: String(x.pontoNome || '').slice(0, 60), dif: dif(x.dif), tema: TEMAS[x.tema] ? x.tema : 'cripta', criaturas: ok(x.criaturas), chefe: typeof x.chefe === 'string' ? x.chefe : '',
-      luz: { min: lim(Math.round(Number(x.luz && x.luz.min) || 0), 0, 720), fonte: String((x.luz && x.luz.fonte) || '').slice(0, 30) }, ameaca: lim(Math.round(Number(x.ameaca) || 0), 0, 10), acum: lim(Math.round(Number(x.acum) || 0), 0, 200), tempo: Math.max(0, Math.round(Number(x.tempo) || 0)), conf, form, papeis, portas, chaves: lim(parseInt(x.chaves, 10) || 0, 0, 20), ant: ids.has(x.ant) ? x.ant : '' };
+      luz: { min: lim(Math.round(Number(x.luz && x.luz.min) || 0), 0, 720), fonte: String((x.luz && x.luz.fonte) || '').slice(0, 30) }, ameaca: lim(Math.round(Number(x.ameaca) || 0), 0, 10), acum: lim(Math.round(Number(x.acum) || 0), 0, 200), tempo: Math.max(0, Math.round(Number(x.tempo) || 0)), conf, form, papeis, portas, chaves: lim(parseInt(x.chaves, 10) || 0, 0, 20), andares: lim(parseInt(x.andares, 10) || 1, 1, 6), andar: lim(parseInt(x.andar, 10) || 1, 1, Math.max(1, parseInt(x.andares, 10) || 1)), butim: Math.max(0, Math.floor(Number(x.butim) || 0)), maldicao: lim(parseInt(x.maldicao, 10) || 0, 0, 5), bencao: lim(parseInt(x.bencao, 10) || 0, 0, 9), aliado: !!x.aliado, ant: ids.has(x.ant) ? x.ant : '' };
   }
   const db = () => { const c = camp(); if (!c.masmorra || typeof c.masmorra !== 'object' || !('luz' in c.masmorra)) c.masmorra = normalizar(c.masmorra); return c.masmorra; };
 
-  function gerar(op) {
-    op = op || {};
-    const tema = TEMAS[op.tema] ? op.tema : 'cripta', T = TEMAS[tema], df = dif(op.dif);
-    const n = lim(op.n || 6 + df * 2, 5, 20);
-    const salas = [{ id: RPG.uid(), x: 0, y: 0, tipo: 'entrada', nome: 'Entrada da ' + T.nome, lig: [], vista: true, feita: true, txt: 'A porta pesada range atrás de vocês.' }];
+  // gera um andar: árvore de salas, laços, portas, chaves e segredos
+  function andarDe(f, N, T, df, nSalas, usados) {
+    const ini = f === 1 ? { tipo: 'entrada', nome: 'Entrada da ' + T.nome, txt: 'A porta pesada range atrás de vocês.' } : { tipo: 'escada', nome: 'Escada para cima', txt: 'Uma escada de pedra sobe daqui, de volta ao andar ' + (f - 1) + '.', sobe: true };
+    const salas = [{ id: RPG.uid(), a: f, x: 0, y: 0, ...ini, lig: [], vista: true, feita: true }];
     const em = (x, y) => salas.find((s) => s.x === x && s.y === y);
     const arvore = [], lacos = [];
     const lig = (a, b, lista) => { if (!a.lig.includes(b.id)) { a.lig.push(b.id); b.lig.push(a.id); if (lista) lista.push([a.id, b.id]); } };
     let tent = 0;
-    while (salas.length < n && tent++ < 500) {
+    while (salas.length < nSalas && tent++ < 500) {
       const base = pick(salas);
       const [dx, dy] = pick(DIR);
       if (em(base.x + dx, base.y + dy)) continue;
-      const s = { id: RPG.uid(), x: base.x + dx, y: base.y + dy, tipo: 'vazia', nome: '', lig: [], vista: false, feita: false, txt: '' };
+      const s = { id: RPG.uid(), a: f, x: base.x + dx, y: base.y + dy, tipo: 'vazia', nome: '', lig: [], vista: false, feita: false, txt: '' };
       salas.push(s); lig(base, s, arvore);
     }
     for (const a of salas) for (const [dx, dy] of DIR) { const b = em(a.x + dx, a.y + dy); if (b && !a.lig.includes(b.id) && Math.random() < 0.18) lig(a, b, lacos); }
     const dist = { [salas[0].id]: 0 }; const fila = [salas[0]];
     while (fila.length) { const a = fila.shift(); for (const i of a.lig) if (dist[i] === undefined) { dist[i] = dist[a.id] + 1; fila.push(salas.find((s) => s.id === i)); } }
     const ordem = [...salas].sort((a, b) => dist[b.id] - dist[a.id]);
-    // dificuldade alta: mais criaturas e armadilhas, menos descanso
     const pesos = PESOS.map(([t, p]) => [t, t === 'monstro' ? p + df * 3 : t === 'armadilha' ? p + df * 2 : t === 'descanso' ? Math.max(3, p + 4 - df * 2) : p]);
     const total = pesos.reduce((s, p) => s + p[1], 0);
     for (const s of salas) {
       if (s === salas[0]) continue;
-      if (s === ordem[0]) s.tipo = 'chefe';
-      else { let r = Math.random() * total; for (const [t, p] of pesos) { if ((r -= p) < 0) { s.tipo = t; break; } } }
+      if (s === ordem[0]) {
+        if (f === N) s.tipo = 'chefe';
+        else { s.tipo = 'escada'; s.desce = true; s.nome = 'Escada para baixo'; s.txt = 'Uma escada de pedra desce para o escuro. Mais fundo, mais perigoso (e mais ouro).'; s.feita = true; continue; }
+      } else { let r = Math.random() * total; for (const [t, p] of pesos) { if ((r -= p) < 0) { s.tipo = t; break; } } }
       s.nome = `${TIPOS[s.tipo][1] === 'Vazia' ? 'Sala' : TIPOS[s.tipo][1]} ${pick(T.subs)}`;
     }
-    // portas: laços podem ser secretos; arestas da árvore podem ser trancadas (precisam de chave) ou emperradas
+    // salas especiais (1 por andar pequeno, 2 nos maiores), sem repetir na masmorra
+    const livres = salas.filter((s) => s !== salas[0] && s.tipo !== 'chefe' && !s.desce);
+    for (let q = 0; q < (nSalas >= 8 ? 2 : 1); q++) {
+      const op = ESPECIAIS.filter((t) => !usados.includes(t)); if (!op.length || !livres.length) break;
+      const t = pick(op), s = livres.splice(Math.floor(Math.random() * livres.length), 1)[0];
+      s.tipo = t; s.nome = TIPOS[t][1]; usados.push(t);
+    }
     const portas = {};
     const pk2 = (a, b) => [a, b].sort().join('|');
     for (const [a, b] of lacos) if (df >= 2 && Math.random() < 0.4) portas[pk2(a, b)] = { t: 'secreta' };
     for (const [a, b] of arvore) { const r = Math.random(); if (r < 0.08 + 0.04 * df) portas[pk2(a, b)] = { t: 'trancada' }; else if (r < 0.18 + 0.04 * df) portas[pk2(a, b)] = { t: 'emperrada' }; }
-    // chaves: uma por porta trancada, em salas alcançáveis sem passar por porta trancada ou secreta
     const alc = new Set([salas[0].id]); const fq = [salas[0]];
     while (fq.length) { const a = fq.shift(); for (const i of a.lig) { const t = (portas[pk2(a.id, i)] || {}).t; if (alc.has(i) || t === 'trancada' || t === 'secreta') continue; alc.add(i); fq.push(salas.find((q) => q.id === i)); } }
-    const cand = salas.filter((q) => alc.has(q.id) && q.tipo !== 'entrada' && q.tipo !== 'chefe');
+    const cand = salas.filter((q) => alc.has(q.id) && ['vazia', 'monstro', 'tesouro', 'armadilha', 'enigma', 'descanso'].includes(q.tipo));
     for (const k of Object.keys(portas)) if (portas[k].t === 'trancada') { const q = cand.splice(Math.floor(Math.random() * cand.length), 1)[0]; if (q) q.chave = true; else portas[k].t = 'emperrada'; }
-    // segredos: algumas salas escondem um tesouro (achado com Procurar)
-    for (const q of salas) if (q.tipo !== 'entrada' && q.tipo !== 'chefe' && Math.random() < 0.2) q.seg = 'tesouro';
-    const m = { ativa: true, portas, nome: op.nome || `${T.nome} ${pick(['Esquecida', 'Maldita', 'Profunda', 'Silenciosa', 'Antiga'])}`, salas, atual: salas[0].id, log: [], pontoId: op.pontoId || '', pontoNome: op.pontoNome || '', dif: df, tema, criaturas: op.criaturas || [], chefe: op.chefe || '', luz: { min: 0, fonte: '' }, ameaca: 0, acum: 0, tempo: 0, conf: [] };
+    for (const q of salas) if (['vazia', 'monstro', 'tesouro', 'armadilha', 'enigma', 'descanso'].includes(q.tipo) && Math.random() < 0.2) q.seg = 'tesouro';
+    return { salas, portas };
+  }
+  function gerar(op) {
+    op = op || {};
+    const tema = TEMAS[op.tema] ? op.tema : 'cripta', T = TEMAS[tema], df = dif(op.dif);
+    const total = lim(op.n || 6 + df * 2, 5, 20);
+    const N = lim(op.andares || (total < 8 ? 1 : df >= 5 ? 4 : df >= 3 ? 3 : 2), 1, 5);
+    const nSalas = lim(Math.ceil(total / N) + (N > 1 ? 1 : 0), 5, 20);
+    const usados = []; let salas = []; const portas = {};
+    for (let f = 1; f <= N; f++) { const a = andarDe(f, N, T, df, nSalas, usados); salas = salas.concat(a.salas); Object.assign(portas, a.portas); }
+    const m = { ativa: true, portas, andar: 1, andares: N, butim: 0, maldicao: 0, bencao: 0, aliado: false, nome: op.nome || `${T.nome} ${pick(['Esquecida', 'Maldita', 'Profunda', 'Silenciosa', 'Antiga'])}`, salas, atual: salas[0].id, log: [], pontoId: op.pontoId || '', pontoNome: op.pontoNome || '', dif: df, tema, criaturas: op.criaturas || [], chefe: op.chefe || '', luz: { min: 0, fonte: '' }, ameaca: 0, acum: 0, tempo: 0, conf: [] };
     camp().masmorra = normalizar(m);
     const M = camp().masmorra;
-    RPG.diario.registrar(`🗝️ O grupo entra na masmorra: ${M.nome} (${salas.length} salas, dificuldade ${DIFS[df][0]}).`);
+    RPG.diario.registrar(`🗝️ O grupo entra na masmorra: ${M.nome} (${N} andar${N > 1 ? 'es' : ''}, ${salas.length} salas, dificuldade ${DIFS[df][0]}).`);
     acender(M, true);
     return M;
   }
@@ -140,7 +157,7 @@
   }
   function disparar(M, marco) {
     const cr = pool(M); if (!cr.length) { M.log.unshift('👣 Passos ecoam ao longe… (crie criaturas na Wiki para elas virem).'); return; }
-    const base = 1 + Math.floor(M.dif / 2);
+    const base = 1 + Math.floor(dfA(M) / 2);
     if (marco === 4) { const e = pick(cr); chamar(M, e, base, 'Ronda'); aviso(M, `👣 RONDA! ${base}× ${e.nome} ouviram o grupo e atacam. Vá à Batalha.`); }
     else if (marco === 7) { const e = pick(cr), e2 = pick(cr); chamar(M, e, base + 1, 'Ronda reforçada'); if (e2.id !== e.id) chamar(M, e2, 1, 'Ronda reforçada'); aviso(M, `🪨 RONDA REFORÇADA! O barulho acordou a masmorra: ${base + 1}× ${e.nome}${e2.id !== e.id ? ` e 1× ${e2.nome}` : ''}.`); }
     else { const c = chefeDe(M); if (c) { chamar(M, c, 1, 'O Despertar'); const g = pick(cr); chamar(M, g, 1, 'O Despertar'); } M.ameaca = 5; aviso(M, `💀 O DESPERTAR! ${c ? c.nome : 'O guardião'} saiu do seu covil atrás do grupo. A Ameaça volta a 5.`); }
@@ -159,7 +176,7 @@
     }
     if (quieto) return; // descansar ou esperar em silêncio: não soma Ameaça pelo tempo
     M.acum += min;
-    const por = POR_AMEACA[M.dif];
+    const por = Math.max(15, POR_AMEACA[dfA(M)] - 10 * (M.maldicao || 0));
     while (M.acum >= por) { M.acum -= por; subirAmeaca(M, 1, 'o tempo passa'); }
   }
   const escuro = (M) => M.luz.min <= 0;
@@ -177,10 +194,13 @@
   function teste(M, dc, bonus, rotulo) {
     const r = RPG.dados.lancar('2d6');
     const t = r && r.total ? r.total : d(6) + d(6);
-    const b = bonus + (escuro(M) ? -2 : 0);
+    let ex = ''; let bn = 0;
+    if (M.bencao > 0) { bn += 2; M.bencao--; ex += ' [bênção +2]'; }
+    if (M.aliado) { bn += 1; ex += ' [guia +1]'; }
+    const b = bonus + bn + (escuro(M) ? -2 : 0);
     const total = t + b;
     const ok = total >= dc;
-    const txt = `🎲 ${rotulo}: 2d6 = ${t}${b ? (b > 0 ? ' +' : ' ') + b : ''} = ${total} (precisa de ${dc}) → ${ok ? 'deu certo' : 'falhou'}${escuro(M) ? ' [no escuro −2]' : ''}`;
+    const txt = `🎲 ${rotulo}: 2d6 = ${t}${b ? (b > 0 ? ' +' : ' ') + b : ''} = ${total} (precisa de ${dc}) → ${ok ? 'deu certo' : 'falhou'}${ex}${escuro(M) ? ' [no escuro −2]' : ''}`;
     M.log.unshift(txt);
     return { ok, t, total, dc, txt };
   }
@@ -195,14 +215,20 @@
     return base[0];
   }
   function danoArmad(M, metade) {
-    const alvo = alvoForm(M), base = M.dif + d(2), n = metade ? Math.ceil(base / 2) : base;
+    const alvo = alvoForm(M), base = dfA(M) + d(2), n = metade ? Math.ceil(base / 2) : base;
     if (alvo) ferir(alvo, n);
     return `${alvo ? alvo.nome : 'Alguém'} sofre −${n} de vida`;
   }
 
+  // ---------- butim (o ouro só vira do grupo quando sai da masmorra) ----------
+  const capac = () => 12 * Math.max(1, membros().length);
+  const pesoButim = (M) => Math.ceil((M.butim || 0) / 25);
+  const pesado = (M) => pesoButim(M) > capac();
+  function ganhar(M, o, titulo) { M.butim += o; return `💰 +${o} de ouro no butim`; }
+
   // ---------- salas ----------
   function resolver(M, s) {
-    const f = D().ativa(), df = M.dif;
+    const f = D().ativa(), df = dfA(M);
     const A = RPG.eventos.aplicar;
     const nota = (t) => { s.txt = t; M.log.unshift(`${s.nome}: ${t}`); D().registrar('🗝️ ' + s.nome + ': ' + t); };
     const r2 = () => { const a = d(6), b = d(6); return { a, b, t: a + b }; };
@@ -222,11 +248,12 @@
           nota(`${q}× ${e.nome} ${q > 1 ? 'estão' : 'está'} nesta sala e ainda não ${q > 1 ? 'viram' : 'viu'} o grupo. Atacar, esgueirar-se ou recuar?`);
         }
       } else nota(`${chefe ? 'O guardião da masmorra surge!' : 'Criaturas hostis!'} (Crie criaturas na Wiki e elas virão automaticamente para a Batalha.)`);
-      if (chefe) { const o = (50 + d(6) * 10) * df; if (f) A({ ouro: o }, s.nome); s.txt += ` Tesouro do chefe: ${o} de ouro.`; }
+      if (chefe) { const o = (50 + d(6) * 10) * df; ganhar(M, o); s.txt += ` Tesouro do chefe: ${o} de ouro (no butim).`; regraChefe(M); }
     } else if (s.tipo === 'tesouro') {
-      const o = d(6) * 10 * df;
-      if (f) A({ ouro: o }, s.nome);
-      nota(`Um baú! ${o} de ouro para ${f ? f.nome : 'o grupo'}.`);
+      const mald = Math.random() < 0.15, o = d(6) * 10 * df * (mald ? 2 : 1);
+      ganhar(M, o);
+      if (mald) { M.maldicao = Math.min(5, M.maldicao + 1); nota(`Um baú com uma relíquia AMALDIÇOADA! ${o} de ouro no butim, mas a Ameaça agora sobe mais rápido. (Um Altar de sangue pode purificar.)`); }
+      else nota(`Um baú! ${o} de ouro no butim.`);
     } else if (s.tipo === 'armadilha') {
       if (escuro(M)) { s.armad = 'disparada'; nota(`${pick(ARMADILHAS)} No escuro não deu para perceber: ${danoArmad(M)}.`); }
       else {
@@ -236,10 +263,16 @@
       }
     } else if (s.tipo === 'enigma') {
       const r = r2(), dc = 6 + Math.floor(df / 2);
-      if (r.t >= dc) { const o = (20 + d(4) * 10) * df; if (f) A({ ouro: o }, s.nome); nota(`${pick(ENIGMAS)} O grupo decifrou! +${o} de ouro [2d6 ${r.a}+${r.b} = ${r.t}, precisava de ${dc}].`); }
+      if (r.t >= dc) { const o = (20 + d(4) * 10) * df; ganhar(M, o); nota(`${pick(ENIGMAS)} O grupo decifrou! +${o} de ouro no butim [2d6 ${r.a}+${r.b} = ${r.t}, precisava de ${dc}].`); }
       else { nota(`${pick(ENIGMAS)} Ninguém soube a resposta; a porta se abre assim mesmo, mas o esforço faz barulho [2d6 ${r.a}+${r.b} = ${r.t}, precisava de ${dc}].`); subirAmeaca(M, 1, 'enigma errado'); }
     } else if (s.tipo === 'descanso') {
       nota('Uma sala segura, com uma fonte e um canto seco. Dá para descansar aqui (botão ao lado).');
+    } else if (s.tipo === 'escada') {
+      nota(s.sobe ? 'A escada sobe de volta.' : 'A escada desce.');
+    } else if (ESPECIAIS.includes(s.tipo)) {
+      if (s.tipo === 'eco') subirAmeaca(M, 2, 'o eco devolve cada passo');
+      if (s.tipo !== 'mercador') s.pend = 'especial';
+      nota(DESC_ESP[s.tipo]);
     } else if (s.tipo === 'deposito') {
       devolver(M, s);
     }
@@ -247,11 +280,12 @@
   }
   function entrar(M, s, salvar) {
     if (M.atual !== s.id) M.ant = M.atual;
-    M.atual = s.id;
+    M.atual = s.id; M.andar = s.a || M.andar;
     const primeira = !s.vista;
     s.vista = true;
     const eraEscuro = escuro(M);
     passar(M, 10);
+    if (pesado(M)) { passar(M, 10); M.log.unshift('🎒 O peso do butim atrasa o grupo (+10 min).'); }
     if (eraEscuro) subirAmeaca(M, 1, 'andando no escuro');
     if (primeira && s.chave) { s.chave = false; M.chaves = Math.min(20, M.chaves + 1); M.log.unshift('🗝️ O grupo achou uma chave!'); D().registrar('🗝️ O grupo achou uma chave em ' + s.nome + '.'); }
     if (primeira && !s.feita) resolver(M, s);
@@ -262,11 +296,69 @@
   }
 
 
+
+  const DESC_ESP = {
+    altar: 'Um altar manchado de sangue seco. Ele aceita sangue (vida) ou ouro do butim em troca de proteção.',
+    biblioteca: 'Estantes tombadas e livros roídos. Talvez haja um mapa do lugar entre eles.',
+    forja: 'Uma forja antiga ainda quente. Dá para acender uma luz de graça.',
+    prisioneiro: 'Um prisioneiro acorrentado pede ajuda. Ele conhece estes corredores.',
+    mercador: 'Um mercador encapuzado vende o que o grupo precisa, por ouro do bolso.',
+    eco: 'Uma câmara redonda onde cada passo ecoa e sobe a Ameaça. Quem escuta com calma entende a planta do andar.',
+    poco: 'Um poço fundo, de água escura. Dá para beber ou pular (atalho para o andar de baixo).',
+    cofre: 'Um cofre de ferro, cheio de ouro, com uma fechadura pesada.',
+  };
+  function regraChefe(M) {
+    const r = REGRAS[M.tema] || REGRAS.cripta, cr = pool(M);
+    M.log.unshift(`👑 Regra do chefe — ${r[0]}: ${r[1]}`);
+    if (M.tema === 'cripta' && cr.length) { chamar(M, pick(cr), 2, 'Servos do guardião'); }
+    else if (M.tema === 'caverna') { M.luz.min = 0; }
+    else if (M.tema === 'ruina') { M.log.unshift(`🪤 ${danoArmad(M)}.`); }
+    else if (M.tema === 'esgoto') { membros().forEach((f) => ferir(f, 1)); }
+    else if (M.tema === 'laboratorio') { subirAmeaca(M, 3, 'alarme do laboratório'); }
+  }
+  // botões de cada sala especial: [texto, função, desabilitado]
+  function botoesEsp(M, s) {
+    const f = D().ativa(), ouro = f ? Math.floor(Number(f.ouro) || 0) : 0;
+    const uso = (t) => { s.uso = true; delete s.pend; M.log.unshift(t); D().registrar('🗝️ ' + s.nome + ': ' + t); };
+    const todas = () => M.salas.filter((q) => q.a === M.andar);
+    const O = () => RPG.oficios.db();
+    if (s.uso) return [];
+    switch (s.tipo) {
+      case 'altar': return [
+        ['🩸 Oferecer sangue (−2 de vida de alguém)', () => { const v = alvoForm(M); if (v) ferir(v, 2); M.bencao = 3; uso(`${v ? v.nome : 'Alguém'} oferece sangue. Bênção: +2 nos próximos 3 testes.`); }],
+        ['🪙 Oferecer 50 de butim', () => { M.butim -= 50; M.maldicao = 0; subirAmeaca(M, -3); uso('O altar aceita o ouro: −3 de Ameaça e a maldição some.'); }, M.butim < 50]];
+      case 'biblioteca': return [['📖 Estudar os livros (30 min)', () => { passar(M, 30); const r = teste(M, 7, bonBat(M, false), 'Estudar o mapa'); if (r.ok) { todas().forEach((q) => { q.ouvida = true; }); uso('Um mapa antigo! O tipo de todas as salas deste andar ficou conhecido.'); } }]];
+      case 'forja': return [['🔥 Acender a forja (20 min, luz de 2 h)', () => { M.luz = { min: 120, fonte: 'Forja antiga' }; passar(M, 20, true); M.luz.min = 120; uso('A forja acende uma luz de graça (2 h).'); }]];
+      case 'prisioneiro': return [['🔓 Libertar o prisioneiro (10 min)', () => { passar(M, 10); const r = teste(M, 5, bonBat(M, true), 'Soltar as correntes'); if (r.ok) { M.aliado = true; uso('O prisioneiro vira guia do grupo: +1 em todos os testes até o fim da masmorra.'); } else subirAmeaca(M, 1, 'correntes barulhentas'); }]];
+      case 'mercador': return [
+        [`🔦 Tocha (25 de ouro)`, () => { f.ouro -= 25; RPG.oficios.mexerMat(O(), 'Tocha', 1); M.log.unshift('🛒 Comprou uma tocha.'); }, ouro < 25],
+        [`🕯️ Vela (10 de ouro)`, () => { f.ouro -= 10; RPG.oficios.mexerMat(O(), 'Vela', 1); M.log.unshift('🛒 Comprou uma vela.'); }, ouro < 10],
+        [`🗝️ Chave (40 de ouro)`, () => { f.ouro -= 40; M.chaves = Math.min(20, M.chaves + 1); M.log.unshift('🛒 Comprou uma chave.'); }, ouro < 40]];
+      case 'eco': return [['👂 Ouvir os ecos (10 min)', () => { passar(M, 10, true); todas().forEach((q) => { q.ouvida = true; }); uso('Os ecos desenham a planta: o tipo das salas deste andar ficou conhecido.'); }]];
+      case 'poco': return [
+        ['💧 Beber (10 min)', () => { passar(M, 10); const r = teste(M, 7, 0, 'Beber do poço'); if (r.ok) membros().forEach((p) => { const b = (p.blocos || []).find((x) => x.auto === 'vida'); if (b && b.total) b.marcados = Math.min(b.total, (b.marcados || 0) + 3); }); else if (r.total <= 4) membros().forEach((p) => ferir(p, 1)); uso(r.ok ? 'Água limpa: +3 de vida para todos.' : r.total <= 4 ? 'Água podre: −1 de vida para todos.' : 'Só água parada.'); }],
+        ['🪂 Pular no poço (desce 1 andar, −dano)', () => { uso(`O grupo pulou no poço: ${danoArmad(M, true)}.`); descerPara(M, M.andar + 1, 'poco'); }, M.andar >= M.andares]];
+      case 'cofre': return [
+        [temFerr() ? '🔧 Arrombar o cofre (25 min)' : '🔧 Arrombar (precisa de Ferramentas)', () => { passar(M, 25); const r = teste(M, 7 + dfA(M), bonBat(M, true), 'Arrombar o cofre'); if (r.ok) { const o = 150 * dfA(M); ganhar(M, o); uso(`O cofre abriu! +${o} de ouro no butim.`); } else subirAmeaca(M, 1, 'ferros rangendo'); }, !temFerr()],
+        ['💪 Forçar o cofre (10 min, muito barulho)', () => { passar(M, 10); const r = teste(M, 9 + dfA(M), 0, 'Forçar o cofre'); if (r.ok) { const o = 150 * dfA(M); ganhar(M, o); uso(`O cofre cedeu! +${o} de ouro no butim.`); } else subirAmeaca(M, 2, 'pancadas no cofre'); }]];
+    }
+    return [];
+  }
+  // muda de andar: coloca o grupo na escada de cima (ou de baixo) do destino
+  function descerPara(M, novo, como) {
+    const subindo = novo < M.andar;
+    const alvo = M.salas.find((q) => q.a === novo && (subindo ? q.desce : q.sobe)) || M.salas.find((q) => q.a === novo);
+    if (!alvo) return;
+    M.ant = M.atual; M.andar = novo; M.atual = alvo.id; alvo.vista = true;
+    M.log.unshift(subindo ? `🪜 O grupo sobe ao andar ${novo}.` : como === 'poco' ? `🕳️ O grupo cai no andar ${novo}.` : `🪜 O grupo desce ao andar ${novo}: mais perigo e mais ouro.`);
+    D().registrar(`🗝️ O grupo ${subindo ? 'sobe' : 'desce'} ao andar ${novo} da masmorra ${M.nome}.`);
+  }
+
   // ---------- ações da sala (parte 2) ----------
   const A2 = () => RPG.eventos.aplicar;
   function escutar(M, a) {
     passar(M, 10);
-    const r = teste(M, 6 + Math.floor(M.dif / 2), bonBat(M, false), 'Escutar');
+    const r = teste(M, 6 + Math.floor(dfA(M) / 2), bonBat(M, false), 'Escutar');
     if (r.ok) {
       const viz = vias(M, a).map((i) => sala(M, i)).filter(Boolean);
       viz.forEach((q) => { q.ouvida = true; });
@@ -275,15 +367,15 @@
   }
   function procurar(M, a) {
     passar(M, 20);
-    const r = teste(M, 6 + M.dif, bonBat(M, false), 'Procurar');
+    const r = teste(M, 6 + dfA(M), bonBat(M, false), 'Procurar');
     if (!r.ok) return;
     const f = D().ativa(); let achou = false;
-    if (a.seg === 'tesouro' && !a.segAchado) { const o = (30 + d(6) * 10) * M.dif; a.segAchado = true; achou = true; if (f) A2()({ ouro: o }, a.nome); const t = `🔍 Um esconderijo! +${o} de ouro.`; M.log.unshift(t); D().registrar('🗝️ ' + a.nome + ': ' + t); }
+    if (a.seg === 'tesouro' && !a.segAchado) { const o = (30 + d(6) * 10) * dfA(M); a.segAchado = true; achou = true; ganhar(M, o); const t = `🔍 Um esconderijo! +${o} de ouro no butim.`; M.log.unshift(t); D().registrar('🗝️ ' + a.nome + ': ' + t); }
     for (const i of a.lig) if (portaDe(M, a.id, i).t === 'secreta') { M.portas[pk(a.id, i)] = { t: 'aberta' }; achou = true; M.log.unshift('🔍 Uma porta secreta se revelou!'); }
     if (!achou) M.log.unshift('🔍 Nada de especial por aqui.');
   }
   function resolverPend(M, s, acao) {
-    const df = M.dif;
+    const df = dfA(M);
     if (s.pend === 'monstro') {
       const ent = criaturas().find((e) => e.id === s.ref);
       const atacar = (extra) => { if (ent) chamar(M, ent, s.qtd || 1, s.nome); subirAmeaca(M, 1, 'combate'); s.pend = ''; delete s.pend; M.irBatalha = true; if (extra) M.log.unshift(extra); };
@@ -334,9 +426,9 @@
     const bs = [];
     if (p.t === 'trancada') {
       bs.push(btn(`🗝️ Usar chave (${M.chaves})`, () => { M.chaves--; abrir('Uma chave abriu a porta.'); }, M.chaves <= 0));
-      bs.push(btn('🔧 Arrombar (20 min)', () => tenta(20, 6 + M.dif, bonBat(M, true), 'Arrombar', false)));
-      bs.push(btn('💪 Forçar (10 min, faz barulho)', () => tenta(10, 8 + M.dif, 0, 'Forçar', true)));
-    } else bs.push(btn('💪 Forçar (10 min, faz barulho)', () => tenta(10, 5 + M.dif, 0, 'Forçar', true)));
+      bs.push(btn('🔧 Arrombar (20 min)', () => tenta(20, 6 + dfA(M), bonBat(M, true), 'Arrombar', false)));
+      bs.push(btn('💪 Forçar (10 min, faz barulho)', () => tenta(10, 8 + dfA(M), 0, 'Forçar', true)));
+    } else bs.push(btn('💪 Forçar (10 min, faz barulho)', () => tenta(10, 5 + dfA(M), 0, 'Forçar', true)));
     add(corpo, h('p', {}, p.t === 'trancada' ? '🔒 A porta está trancada. Chave, ferramentas ou força bruta (que faz barulho).' : '⚠️ A porta está emperrada. Só força bruta, e isso faz barulho.'), h('p', { class: 'dica' }, `Ferramentas ${temFerr() ? 'no grupo: +2 para arrombar.' : 'não encontradas (ajudam a arrombar).'}`), h('div', { class: 'md-acoes' }, ...bs), res);
     RPG.modal({ titulo: '🚪 ' + (p.t === 'trancada' ? 'Porta trancada' : 'Porta emperrada'), corpo, botoes: [{ texto: 'Fechar' }] });
   }
@@ -354,7 +446,7 @@
     }
     // o Depósito dos guardas: sala que já existia vira depósito; senão, a mais distante que não seja o chefe
     let dep = M.salas.find((s) => s.tipo === 'deposito');
-    if (!dep) { const cand = M.salas.filter((s) => s.tipo !== 'chefe' && s.tipo !== 'entrada'); dep = cand[cand.length - 1] || M.salas[M.salas.length - 1]; if (dep && dep.tipo !== 'entrada') { dep.tipo = 'deposito'; dep.nome = 'Depósito dos guardas'; dep.feita = false; dep.vista = false; } }
+    if (!dep) { const cand = M.salas.filter((s) => s.a === 1 && ['vazia', 'monstro', 'tesouro', 'armadilha', 'enigma', 'descanso'].includes(s.tipo)); dep = cand[cand.length - 1] || M.salas[M.salas.length - 1]; if (dep && dep.tipo !== 'entrada') { dep.tipo = 'deposito'; dep.nome = 'Depósito dos guardas'; dep.feita = false; dep.vista = false; } }
     return dep;
   }
   function devolver(M, s) {
@@ -372,7 +464,7 @@
   function aoDerrota() {
     const M = db(); if (!M.ativa) return;
     const dr = RPG.dados.lancar('2d6'), roll = dr ? dr.total : d(6) + d(6);
-    const modA = M.ameaca >= 7 ? -2 : M.ameaca >= 4 ? -1 : 0, modD = M.dif >= 4 ? -1 : M.dif <= 1 ? 1 : 0;
+    const modA = M.ameaca >= 7 ? -2 : M.ameaca >= 4 ? -1 : 0, modD = dfA(M) >= 4 ? -1 : dfA(M) <= 1 ? 1 : 0;
     const tot = roll + modA + modD, morte = RPG.jogo && RPG.jogo.ativo && RPG.jogo.ativo();
     const res = tot >= 8 ? 'resgate' : tot >= 5 ? 'captura' : morte ? 'morte' : 'captura';
     const quem = (camp().grupo || []).map((f) => f.nome).join(', ');
@@ -388,7 +480,7 @@
       } else if (res === 'captura') {
         const dep = confiscar(M);
         camp().grupo.forEach(levantar);
-        M.atual = M.salas[0].id; M.luz = { min: 0, fonte: '' }; M.ameaca = Math.max(M.ameaca, 5); M.acum = 0;
+        M.andar = 1; M.butim = 0; M.atual = M.salas[0].id; M.luz = { min: 0, fonte: '' }; M.ameaca = Math.max(M.ameaca, 5); M.acum = 0;
         M.log.unshift(`⛓️ Capturados! Itens e ouro foram para ${dep ? dep.nome : 'o depósito'}. Recuperem tudo e fujam.`);
         D().registrar(`🗝️ ${quem} foram capturados na masmorra ${M.nome}: itens e ouro confiscados (Depósito dos guardas).`);
       } else {
@@ -443,8 +535,8 @@
     const atual = sala(M, M.atual);
     const nada = escuro(M);
     const visiveis = new Set();
-    for (const s of M.salas) if (s.vista) { visiveis.add(s.id); vias(M, s).forEach((i) => visiveis.add(i)); }
-    const lista = M.salas.filter((s) => visiveis.has(s.id));
+    for (const s of M.salas) if (s.vista && s.a === M.andar) { visiveis.add(s.id); vias(M, s).forEach((i) => visiveis.add(i)); }
+    const lista = M.salas.filter((s) => visiveis.has(s.id) && s.a === M.andar);
     const xs = lista.map((s) => s.x), ys = lista.map((s) => s.y);
     const x0 = Math.min(...xs), y0 = Math.min(...ys), W = Math.max(...xs) - x0 + 1, H = Math.max(...ys) - y0 + 1;
     const vizinhas = new Set(vias(M, atual));
@@ -460,7 +552,7 @@
         ...portas.map((p, i) => (p ? h('i', { class: 'md-porta md-p' + i }, p) : null)).filter(Boolean));
     };
     const exploradas = M.salas.filter((s) => s.vista).length;
-    const chefe = M.salas.find((s) => s.tipo === 'chefe');
+    const chefe = M.salas.find((s) => s.tipo === 'chefe'); const regra = REGRAS[M.tema] || REGRAS.cripta;
     const descObs = atual.tipo === 'descanso' && !atual.descansou;
     const fs = fontes();
     const pips = Array.from({ length: 10 }, (_, i) => h('i', { class: 'md-pip' + (i < M.ameaca ? ' on' : '') + ([3, 6, 9].includes(i) ? ' marco' : '') }));
@@ -484,20 +576,25 @@
       caminhos.push(acaoBtn('🥾 Contornar (15 min)', () => resolverPend(M, atual, 'contornar')));
       caminhos.push(acaoBtn('💥 Atravessar correndo (5 min)', () => resolverPend(M, atual, 'atravessar')));
     }
-    if (!atual.pend) {
+    if (atual.desce && M.andar < M.andares) caminhos.push(acaoBtn(`🪜 Descer ao andar ${M.andar + 1}`, () => { passar(M, 10); subirAmeaca(M, 1, 'descendo mais fundo'); descerPara(M, M.andar + 1); }));
+    if (atual.sobe && M.andar > 1) caminhos.push(acaoBtn(`🪜 Subir ao andar ${M.andar - 1} (${dur(10 * M.andar * (pesado(M) ? 2 : 1))})`, () => { passar(M, 10 * M.andar * (pesado(M) ? 2 : 1)); descerPara(M, M.andar - 1); }));
+    if (ESPECIAIS.includes(atual.tipo)) for (const [t, fn, ds] of botoesEsp(M, atual)) caminhos.push(acaoBtn(t, fn, ds));
+    if (atual.pend !== 'monstro' && atual.pend !== 'armadilha') {
       caminhos.push(acaoBtn('🔊 Escutar (10 min)', () => escutar(M, atual)));
       caminhos.push(acaoBtn('🔍 Procurar (20 min)', () => procurar(M, atual)));
     }
     if (descObs) caminhos.push(acaoBtn('🛏️ Descansar (1 h)', () => { (camp().grupo || []).forEach((p) => { const b = (p.blocos || []).find((x) => x.auto === 'vida'); if (b && b.total) b.marcados = Math.min(b.total, (b.marcados || 0) + 2); }); atual.descansou = true; subirAmeaca(M, -3); passar(M, 60, true); D().registrar('🗝️ O grupo descansou em ' + atual.nome + ' (+2 de vida, −3 de Ameaça).'); }));
     caminhos.push(acaoBtn('🤫 Esperar em silêncio (30 min)', () => { passar(M, 30, true); subirAmeaca(M, -1); M.log.unshift('🤫 O grupo espera em silêncio: −1 de Ameaça.'); }));
     if (nada || M.luz.min < 60) caminhos.push(acaoBtn('🔥 Acender uma luz', () => { if (!acender(M, false)) RPG.toast('Não há tocha, vela nem lampião.'); }, fs.every((f) => f.qtd <= 0)));
-    if (atual.tipo === 'entrada') caminhos.push(h('button', { type: 'button', class: 'btn pequeno', onClick: async () => { if (await RPG.confirmar('Sair da masmorra? O que o grupo carrega, fica com ele; a masmorra é encerrada.', 'Sair')) { D().registrar(`🗝️ O grupo saiu da masmorra ${M.nome} (${dur(M.tempo)} lá dentro).`); camp().masmorra = normalizar(null); salvar(); redesenhar(); } } }, '🚪 Sair da masmorra'));
+    if (atual.tipo === 'entrada') caminhos.push(h('button', { type: 'button', class: 'btn pequeno', onClick: async () => { if (await RPG.confirmar(`Sair da masmorra? O que o grupo carrega fica com ele${M.butim ? `, e o butim (${M.butim} de ouro) vira ouro do grupo` : ''}; a masmorra é encerrada.`, 'Sair')) { const fa = D().ativa(); if (M.butim > 0 && fa) RPG.eventos.aplicar({ ouro: M.butim }, 'Butim da masmorra'); D().registrar(`🗝️ O grupo saiu da masmorra ${M.nome} (${dur(M.tempo)} lá dentro)${M.butim ? ` com ${M.butim} de ouro de butim` : ''}.`); camp().masmorra = normalizar(null); salvar(); redesenhar(); } } }, '🚪 Sair da masmorra'));
     container.replaceChildren(h('div', { class: 'or-pagina md-pagina' },
-      h('header', { class: 'mapa-cab' }, h('h2', { class: 'wiki-titulo-fixo' }, '🗝️ ' + M.nome), h('span', { class: 'cl-rank md-dif', style: `color:${DIFS[M.dif][1]}` }, `${'★'.repeat(M.dif)}${'☆'.repeat(5 - M.dif)} ${DIFS[M.dif][0]}`), h('span', { class: 'dica' }, `${exploradas}/${M.salas.length} salas · ${dur(M.tempo)} lá dentro${chefe && chefe.vista ? ' · chefe encontrado' : ''}`)),
+      h('header', { class: 'mapa-cab' }, h('h2', { class: 'wiki-titulo-fixo' }, '🗝️ ' + M.nome), h('span', { class: 'cl-rank md-dif', style: `color:${DIFS[M.dif][1]}` }, `${'★'.repeat(M.dif)}${'☆'.repeat(5 - M.dif)} ${DIFS[M.dif][0]}`), h('span', { class: 'cl-rank md-dif' }, `Andar ${M.andar}/${M.andares}`), h('span', { class: 'dica' }, `${exploradas}/${M.salas.length} salas · ${dur(M.tempo)} lá dentro${chefe && chefe.vista ? ' · chefe encontrado' : ''}`)),
       h('div', { class: 'md-hud' },
         h('div', { class: 'md-medidor' + (nada ? ' apagada' : '') }, h('strong', {}, nada ? '🌑 Sem luz' : `🔥 ${M.luz.fonte || 'Luz'}: ${dur(M.luz.min)}`), h('div', { class: 'md-barra-luz' }, h('i', { style: `width:${luzPct}%` })), h('small', {}, fs.map((f) => `${f.nome}s ${f.qtd}`).join(' · '))),
         h('div', { class: 'md-medidor' }, h('strong', {}, `☠️ Ameaça ${M.ameaca}/10`), h('div', { class: 'md-pips', role: 'img', 'aria-label': `Ameaça ${M.ameaca} de 10` }, ...pips), h('small', {}, 'Ronda em 4 · reforçada em 7 · Despertar em 10')),
-        h('div', { class: 'md-medidor' }, h('strong', {}, `🗝️ Chaves ${M.chaves}`), h('small', {}, 'Abrem portas trancadas'))),
+        h('div', { class: 'md-medidor' }, h('strong', {}, `🗝️ Chaves ${M.chaves}`), h('small', {}, 'Abrem portas trancadas')),
+        h('div', { class: 'md-medidor' + (pesado(M) ? ' apagada' : '') }, h('strong', {}, `💰 Butim ${M.butim} de ouro`), h('small', {}, `Peso ${pesoButim(M)}/${capac()}${pesado(M) ? ' — sobrecarregados: +10 min por passo' : ''}${M.maldicao ? ` · ☠️ maldição ×${M.maldicao}` : ''}${M.bencao ? ` · ✨ bênção ${M.bencao}` : ''}${M.aliado ? ' · 🧭 guia +1' : ''}`)),
+        chefe && chefe.vista ? h('div', { class: 'md-medidor' }, h('strong', {}, `👑 ${regra[0]}`), h('small', {}, regra[1])) : null),
       M.conf.length ? h('p', { class: 'cl-aviso' }, '⛓️ Itens e ouro do grupo estão confiscados no Depósito dos guardas. Encontrem a sala e recuperem tudo.') : null,
       h('div', { class: 'or-grade' },
         h('div', { class: 'or-col' }, h('section', { class: 'or-card md-perg' }, h('h3', {}, 'Mapa'), h('div', { class: 'md-grade', style: `grid-template-columns:repeat(${W},minmax(86px,1fr))` }, ...lista.map(cell)), h('small', { class: 'dica' }, 'Clique numa sala ligada (brilhando) para entrar. Cada passo leva 10 minutos.'))),
@@ -505,7 +602,7 @@
           h('section', { class: 'or-card' }, h('h3', {}, `${TIPOS[atual.tipo][0]} ${atual.nome}`), h('p', {}, atual.txt || '—'), h('div', { class: 'md-acoes' }, ...caminhos)),
           formacao,
           h('section', { class: 'or-card' }, h('h3', {}, '📜 Diário da masmorra'), ...(M.log.length ? M.log.slice(0, 10).map((l) => h('div', { class: 'or-item' }, h('div', { class: 'or-item-txt' }, h('span', {}, l)))) : [h('p', { class: 'vazio' }, 'Nada ainda.')]),
-            h('button', { type: 'button', class: 'btn-mini', onClick: async () => { if (await RPG.confirmar('Encerrar e apagar esta masmorra?', 'Encerrar')) { camp().masmorra = normalizar(null); salvar(); redesenhar(); } } }, 'Encerrar masmorra'))))));
+            h('button', { type: 'button', class: 'btn-mini', onClick: async () => { if (await RPG.confirmar(M.butim ? `Encerrar e apagar esta masmorra? O butim (${M.butim} de ouro) será perdido.` : 'Encerrar e apagar esta masmorra?', 'Encerrar')) { camp().masmorra = normalizar(null); salvar(); redesenhar(); } } }, 'Encerrar masmorra'))))));
   }
   RPG.masmorra = { render, gerar, normalizar, db, TIPOS, entrada, aoDerrota, passar, subirAmeaca, acender, fontes, DIFS, disparar, confiscar, devolver };
 })();

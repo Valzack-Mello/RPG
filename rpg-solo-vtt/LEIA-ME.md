@@ -1,4 +1,13 @@
-# RPG Solo VTT — versão 1.152.0
+# RPG Solo VTT — versão 1.153.0
+
+## Novidades da versão 1.153.0
+
+**Masmorra, parte 3 de 3: andares, chefes com regra própria, butim com peso e salas especiais.**
+- **Andares:** masmorras médias e grandes têm 2 a 4 andares ligados por 🪜 escadas. Cada andar é mais perigoso (testes, danos e Ameaça sobem) e dá mais ouro. **Subir custa 10 min × o número do andar** (o dobro se estiver sobrecarregado). O chefe só aparece no último andar.
+- **👑 Chefe com regra própria**, conforme o tema: Cripta (servos extras), Caverna (a luz se apaga), Ruína (armadilha do salão), Esgoto (miasma: −1 de vida de cada um), Laboratório (alarme: +3 de Ameaça). A regra aparece na tela quando o chefe é encontrado.
+- **💰 Butim:** o ouro achado na masmorra vai para o **butim** e só vira ouro do grupo quando o grupo **sai** pela entrada. Tem **peso** (1 a cada 25 de ouro; limite de 12 por personagem): sobrecarregado, cada passo leva +10 min. Se o grupo cair, o butim se perde. Alguns baús têm **relíquia amaldiçoada** (o dobro de ouro, mas a Ameaça sobe mais rápido).
+- **Salas especiais** (uma de cada tipo por masmorra): 🩸 Altar de sangue (vida por bênção, ou 50 de butim para tirar Ameaça e maldição), 📚 Biblioteca (revela o andar), ⚒️ Forja antiga (luz de graça), ⛓️ Prisioneiro (vira guia, +1 nos testes), 🛒 Mercador (tocha, vela, chave), 🔔 Câmara de eco (Ameaça +2, mas revela o andar), 🕳️ Poço (beber ou pular para o andar de baixo), 🔐 Cofre (muito ouro; arrombar com Ferramentas ou forçar).
+- Masmorras antigas continuam funcionando (viram 1 andar).
 
 ## Novidades da versão 1.152.0
 

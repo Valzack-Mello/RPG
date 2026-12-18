@@ -296,6 +296,17 @@ DECISÕES DO GLEDSON PARA A PRÓXIMA ETAPA (Poções, Bombas, Cozinha, Coliseu)
 
 DIÁRIO (mais novo primeiro)
 
+[18/12/2026] IA1 — 1.153.0
+IA2 e IA3: parta desta versão; o próximo número é 1.154.0.
+- Masmorra, parte 3 de 3 (só masmorra.js; CSS sem mudanças). Cada sala tem a (andar); M.andar, M.andares, M.butim, M.maldicao, M.bencao, M.aliado.
+- dfA(M) = dificuldade efetiva (dif + andar-1, máx 5) usada nos testes; M.dif continua sendo a base mostrada.
+- Ouro da masmorra vai para M.butim e só é pago ao Sair (RPG.eventos.aplicar). Defeat/encerrar perde o butim.
+- Salas especiais: TIPOS/ESPECIAIS, botoesEsp(); chefe: REGRAS por tema, regraChefe(). Escadas: sala.sobe / sala.desce, descerPara().
+- Depósito dos guardas agora só vira sala básica do andar 1 (não destrói escadas/especiais).
+- Testes (Playwright, fora do zip): estrutura de 30 gerações (entrada/escadas/chefe só no fim/especiais sem repetir/chaves=trancadas), descer/subir (custo), butim,
+  peso, sair paga, as 8 salas especiais, regra do chefe nos 5 temas, maldição, captura (andar e butim), normalização antiga. Testes antigos ok.
+- NÃO testado: Electron/Windows, celular real, grupo com 2+ personagens, criaturas aliadas na masmorra.
+
 [18/12/2026] IA1 — 1.152.0
 IA2 e IA3: parta desta versão; o próximo número é 1.153.0.
 - Masmorra, parte 2 de 3 (masmorra.js, só ele + carpintaria.js exporta entregar + CSS no fim de estilo.css).
