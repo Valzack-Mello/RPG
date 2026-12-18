@@ -296,6 +296,17 @@ DECISÕES DO GLEDSON PARA A PRÓXIMA ETAPA (Poções, Bombas, Cozinha, Coliseu)
 
 DIÁRIO (mais novo primeiro)
 
+[18/12/2026] IA1 — 1.154.0
+IA2 e IA3: parta desta versão; o próximo número é 1.155.0.
+- Masmorra: só visual/organização (masmorra.js render() reescrito + bloco "Masmorra: tela redesenhada (1.154)" no fim de estilo.css).
+- Novo: chance(M,dc,bonus) calcula o % de 2d6+bônus (mesmos modificadores do teste()); botões mostram "· NN%". Se mudar uma dificuldade em teste(), mude também no botão.
+- Estado só de tela (não salvo): verAndar, ultimoTeste, formAberta. imagemDe(M) acha a imagem do local pelo pontoId.
+- Classes: md-forte (medidores grandes), md-sala-card, md-grupo, md-dado-card, md-abas/md-aba, md-tocha, md-porta md-t-<tipo>. NÃO reutilizar md-grande (é o ícone da sala).
+- 1ª sala de andar >1 agora nasce vista:false (só aparece ao descer).
+- Kit de ícones/molduras externo: o Gledson vai escolher no fim (vinish.dev permite uso pessoal/comercial sem crédito, sem revender como pacote).
+- Testes (Playwright, fora do zip): abas de andar, ver outro andar (botões desabilitados), formação recolhida/aberta, aviso sem luz, cartão do dado, diário; mm7/mm8 e testes antigos ok.
+- NÃO testado: Electron/Windows, celular real (o menu lateral do app já aperta tudo em tela estreita), imagem grande de fundo.
+
 [18/12/2026] IA1 — 1.153.0
 IA2 e IA3: parta desta versão; o próximo número é 1.154.0.
 - Masmorra, parte 3 de 3 (só masmorra.js; CSS sem mudanças). Cada sala tem a (andar); M.andar, M.andares, M.butim, M.maldicao, M.bencao, M.aliado.

@@ -1,4 +1,19 @@
-# RPG Solo VTT — versão 1.153.0
+# RPG Solo VTT — versão 1.154.0
+
+## Novidades da versão 1.154.0
+
+**Masmorra: tela nova, mais organizada e mais bonita.** Só a aparência e a organização mudaram; as regras são as mesmas.
+- **Luz e Ameaça** ficaram grandes no topo. Chaves, butim, maldição, bênção, guia e a regra do chefe viraram uma fita de etiquetas logo abaixo.
+- **Mapa maior**, com a imagem do local ao fundo (escurecida), **névoa** nas salas desconhecidas, **portas desenhadas** entre as salas (douradas; vermelha = trancada, laranja = emperrada, verde = aberta), tochas nos cantos enquanto há luz e borda escura quando a luz está fraca ou apagada.
+- **Abas de andar** (Andar 1, 2, 3): dá para ver o mapa de um andar já visitado sem se mover.
+- **Sala atual** com ícone grande e texto em letra de livro. As ações ficam agrupadas: *Nesta sala*, *Explorar*, *Descanso e luz* e *Saída*.
+- **A chance de acerto aparece em cada botão** de teste, por exemplo "Procurar (20 min · 42%)", já contando bônus, bênção, guia e escuro.
+- **Último teste em destaque** (dado, total, contra quanto e se deu certo) e linhas de dados destacadas no diário.
+- **Diário da masmorra** agora fica logo abaixo do mapa.
+- **Formação do grupo** recolhida: mostra um resumo e abre ao clicar (e continua aberta enquanto você joga).
+- **Avisos:** sem luz nenhuma no grupo, ou luz apagada, aparece um aviso claro. A Ameaça muda de verde para vermelho e treme perto do 10.
+- **Estrelas de dificuldade** corrigidas (as vazias ficam apagadas).
+- Os andares que o grupo ainda não visitou ficam bloqueados nas abas.
 
 ## Novidades da versão 1.153.0
 

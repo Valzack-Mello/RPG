@@ -59,7 +59,7 @@
   // gera um andar: árvore de salas, laços, portas, chaves e segredos
   function andarDe(f, N, T, df, nSalas, usados) {
     const ini = f === 1 ? { tipo: 'entrada', nome: 'Entrada da ' + T.nome, txt: 'A porta pesada range atrás de vocês.' } : { tipo: 'escada', nome: 'Escada para cima', txt: 'Uma escada de pedra sobe daqui, de volta ao andar ' + (f - 1) + '.', sobe: true };
-    const salas = [{ id: RPG.uid(), a: f, x: 0, y: 0, ...ini, lig: [], vista: true, feita: true }];
+    const salas = [{ id: RPG.uid(), a: f, x: 0, y: 0, ...ini, lig: [], vista: f === 1, feita: true }];
     const em = (x, y) => salas.find((s) => s.x === x && s.y === y);
     const arvore = [], lacos = [];
     const lig = (a, b, lista) => { if (!a.lig.includes(b.id)) { a.lig.push(b.id); b.lig.push(a.id); if (lista) lista.push([a.id, b.id]); } };
@@ -181,6 +181,16 @@
   }
   const escuro = (M) => M.luz.min <= 0;
 
+  // estado só da tela (não é salvo)
+  let verAndar = 0, ultimoTeste = null, formAberta = false;
+  // chance (%) de 2d6 + bônus alcançar a dificuldade, com os mesmos modificadores do teste real
+  function chance(M, dc, bonus) {
+    const b = bonus + (M.bencao > 0 ? 2 : 0) + (M.aliado ? 1 : 0) + (escuro(M) ? -2 : 0), need = dc - b;
+    let c = 0; for (let x = 1; x <= 6; x++) for (let y = 1; y <= 6; y++) if (x + y >= need) c++;
+    return Math.round((c / 36) * 100);
+  }
+  const ch = (M, dc, bonus) => `${chance(M, dc, bonus)}%`;
+
   // ---------- testes, portas e formação (parte 2) ----------
   const pk = (a, b) => [a, b].sort().join('|');
   const portaDe = (M, a, b) => M.portas[pk(a, b)] || {};
@@ -202,6 +212,7 @@
     const ok = total >= dc;
     const txt = `🎲 ${rotulo}: 2d6 = ${t}${b ? (b > 0 ? ' +' : ' ') + b : ''} = ${total} (precisa de ${dc}) → ${ok ? 'deu certo' : 'falhou'}${ex}${escuro(M) ? ' [no escuro −2]' : ''}`;
     M.log.unshift(txt);
+    ultimoTeste = { ok, t, total, dc, rot: rotulo, b };
     return { ok, t, total, dc, txt };
   }
   function alvoForm(M, so) {
@@ -327,20 +338,20 @@
       case 'altar': return [
         ['🩸 Oferecer sangue (−2 de vida de alguém)', () => { const v = alvoForm(M); if (v) ferir(v, 2); M.bencao = 3; uso(`${v ? v.nome : 'Alguém'} oferece sangue. Bênção: +2 nos próximos 3 testes.`); }],
         ['🪙 Oferecer 50 de butim', () => { M.butim -= 50; M.maldicao = 0; subirAmeaca(M, -3); uso('O altar aceita o ouro: −3 de Ameaça e a maldição some.'); }, M.butim < 50]];
-      case 'biblioteca': return [['📖 Estudar os livros (30 min)', () => { passar(M, 30); const r = teste(M, 7, bonBat(M, false), 'Estudar o mapa'); if (r.ok) { todas().forEach((q) => { q.ouvida = true; }); uso('Um mapa antigo! O tipo de todas as salas deste andar ficou conhecido.'); } }]];
+      case 'biblioteca': return [[`📖 Estudar os livros (30 min · ${ch(M, 7, bonBat(M, false))})`, () => { passar(M, 30); const r = teste(M, 7, bonBat(M, false), 'Estudar o mapa'); if (r.ok) { todas().forEach((q) => { q.ouvida = true; }); uso('Um mapa antigo! O tipo de todas as salas deste andar ficou conhecido.'); } }]];
       case 'forja': return [['🔥 Acender a forja (20 min, luz de 2 h)', () => { M.luz = { min: 120, fonte: 'Forja antiga' }; passar(M, 20, true); M.luz.min = 120; uso('A forja acende uma luz de graça (2 h).'); }]];
-      case 'prisioneiro': return [['🔓 Libertar o prisioneiro (10 min)', () => { passar(M, 10); const r = teste(M, 5, bonBat(M, true), 'Soltar as correntes'); if (r.ok) { M.aliado = true; uso('O prisioneiro vira guia do grupo: +1 em todos os testes até o fim da masmorra.'); } else subirAmeaca(M, 1, 'correntes barulhentas'); }]];
+      case 'prisioneiro': return [[`🔓 Libertar o prisioneiro (10 min · ${ch(M, 5, bonBat(M, true))})`, () => { passar(M, 10); const r = teste(M, 5, bonBat(M, true), 'Soltar as correntes'); if (r.ok) { M.aliado = true; uso('O prisioneiro vira guia do grupo: +1 em todos os testes até o fim da masmorra.'); } else subirAmeaca(M, 1, 'correntes barulhentas'); }]];
       case 'mercador': return [
         [`🔦 Tocha (25 de ouro)`, () => { f.ouro -= 25; RPG.oficios.mexerMat(O(), 'Tocha', 1); M.log.unshift('🛒 Comprou uma tocha.'); }, ouro < 25],
         [`🕯️ Vela (10 de ouro)`, () => { f.ouro -= 10; RPG.oficios.mexerMat(O(), 'Vela', 1); M.log.unshift('🛒 Comprou uma vela.'); }, ouro < 10],
         [`🗝️ Chave (40 de ouro)`, () => { f.ouro -= 40; M.chaves = Math.min(20, M.chaves + 1); M.log.unshift('🛒 Comprou uma chave.'); }, ouro < 40]];
       case 'eco': return [['👂 Ouvir os ecos (10 min)', () => { passar(M, 10, true); todas().forEach((q) => { q.ouvida = true; }); uso('Os ecos desenham a planta: o tipo das salas deste andar ficou conhecido.'); }]];
       case 'poco': return [
-        ['💧 Beber (10 min)', () => { passar(M, 10); const r = teste(M, 7, 0, 'Beber do poço'); if (r.ok) membros().forEach((p) => { const b = (p.blocos || []).find((x) => x.auto === 'vida'); if (b && b.total) b.marcados = Math.min(b.total, (b.marcados || 0) + 3); }); else if (r.total <= 4) membros().forEach((p) => ferir(p, 1)); uso(r.ok ? 'Água limpa: +3 de vida para todos.' : r.total <= 4 ? 'Água podre: −1 de vida para todos.' : 'Só água parada.'); }],
+        [`💧 Beber (10 min · ${ch(M, 7, 0)})`, () => { passar(M, 10); const r = teste(M, 7, 0, 'Beber do poço'); if (r.ok) membros().forEach((p) => { const b = (p.blocos || []).find((x) => x.auto === 'vida'); if (b && b.total) b.marcados = Math.min(b.total, (b.marcados || 0) + 3); }); else if (r.total <= 4) membros().forEach((p) => ferir(p, 1)); uso(r.ok ? 'Água limpa: +3 de vida para todos.' : r.total <= 4 ? 'Água podre: −1 de vida para todos.' : 'Só água parada.'); }],
         ['🪂 Pular no poço (desce 1 andar, −dano)', () => { uso(`O grupo pulou no poço: ${danoArmad(M, true)}.`); descerPara(M, M.andar + 1, 'poco'); }, M.andar >= M.andares]];
       case 'cofre': return [
-        [temFerr() ? '🔧 Arrombar o cofre (25 min)' : '🔧 Arrombar (precisa de Ferramentas)', () => { passar(M, 25); const r = teste(M, 7 + dfA(M), bonBat(M, true), 'Arrombar o cofre'); if (r.ok) { const o = 150 * dfA(M); ganhar(M, o); uso(`O cofre abriu! +${o} de ouro no butim.`); } else subirAmeaca(M, 1, 'ferros rangendo'); }, !temFerr()],
-        ['💪 Forçar o cofre (10 min, muito barulho)', () => { passar(M, 10); const r = teste(M, 9 + dfA(M), 0, 'Forçar o cofre'); if (r.ok) { const o = 150 * dfA(M); ganhar(M, o); uso(`O cofre cedeu! +${o} de ouro no butim.`); } else subirAmeaca(M, 2, 'pancadas no cofre'); }]];
+        [temFerr() ? `🔧 Arrombar o cofre (25 min · ${ch(M, 7 + dfA(M), bonBat(M, true))})` : '🔧 Arrombar (precisa de Ferramentas)', () => { passar(M, 25); const r = teste(M, 7 + dfA(M), bonBat(M, true), 'Arrombar o cofre'); if (r.ok) { const o = 150 * dfA(M); ganhar(M, o); uso(`O cofre abriu! +${o} de ouro no butim.`); } else subirAmeaca(M, 1, 'ferros rangendo'); }, !temFerr()],
+        [`💪 Forçar o cofre (10 min · ${ch(M, 9 + dfA(M), 0)} · muito barulho)`, () => { passar(M, 10); const r = teste(M, 9 + dfA(M), 0, 'Forçar o cofre'); if (r.ok) { const o = 150 * dfA(M); ganhar(M, o); uso(`O cofre cedeu! +${o} de ouro no butim.`); } else subirAmeaca(M, 2, 'pancadas no cofre'); }]];
     }
     return [];
   }
@@ -349,7 +360,7 @@
     const subindo = novo < M.andar;
     const alvo = M.salas.find((q) => q.a === novo && (subindo ? q.desce : q.sobe)) || M.salas.find((q) => q.a === novo);
     if (!alvo) return;
-    M.ant = M.atual; M.andar = novo; M.atual = alvo.id; alvo.vista = true;
+    verAndar = 0; M.ant = M.atual; M.andar = novo; M.atual = alvo.id; alvo.vista = true;
     M.log.unshift(subindo ? `🪜 O grupo sobe ao andar ${novo}.` : como === 'poco' ? `🕳️ O grupo cai no andar ${novo}.` : `🪜 O grupo desce ao andar ${novo}: mais perigo e mais ouro.`);
     D().registrar(`🗝️ O grupo ${subindo ? 'sobe' : 'desce'} ao andar ${novo} da masmorra ${M.nome}.`);
   }
@@ -426,9 +437,9 @@
     const bs = [];
     if (p.t === 'trancada') {
       bs.push(btn(`🗝️ Usar chave (${M.chaves})`, () => { M.chaves--; abrir('Uma chave abriu a porta.'); }, M.chaves <= 0));
-      bs.push(btn('🔧 Arrombar (20 min)', () => tenta(20, 6 + dfA(M), bonBat(M, true), 'Arrombar', false)));
-      bs.push(btn('💪 Forçar (10 min, faz barulho)', () => tenta(10, 8 + dfA(M), 0, 'Forçar', true)));
-    } else bs.push(btn('💪 Forçar (10 min, faz barulho)', () => tenta(10, 5 + dfA(M), 0, 'Forçar', true)));
+      bs.push(btn(`🔧 Arrombar (20 min · ${ch(M, 6 + dfA(M), bonBat(M, true))})`, () => tenta(20, 6 + dfA(M), bonBat(M, true), 'Arrombar', false)));
+      bs.push(btn(`💪 Forçar (10 min · ${ch(M, 8 + dfA(M), 0)} · faz barulho)`, () => tenta(10, 8 + dfA(M), 0, 'Forçar', true)));
+    } else bs.push(btn(`💪 Forçar (10 min · ${ch(M, 5 + dfA(M), 0)} · faz barulho)`, () => tenta(10, 5 + dfA(M), 0, 'Forçar', true)));
     add(corpo, h('p', {}, p.t === 'trancada' ? '🔒 A porta está trancada. Chave, ferramentas ou força bruta (que faz barulho).' : '⚠️ A porta está emperrada. Só força bruta, e isso faz barulho.'), h('p', { class: 'dica' }, `Ferramentas ${temFerr() ? 'no grupo: +2 para arrombar.' : 'não encontradas (ajudam a arrombar).'}`), h('div', { class: 'md-acoes' }, ...bs), res);
     RPG.modal({ titulo: '🚪 ' + (p.t === 'trancada' ? 'Porta trancada' : 'Porta emperrada'), corpo, botoes: [{ texto: 'Fechar' }] });
   }
@@ -534,75 +545,109 @@
     }
     const atual = sala(M, M.atual);
     const nada = escuro(M);
+    const va = verAndar && verAndar !== M.andar && M.salas.some((q) => q.a === verAndar && q.vista) ? verAndar : M.andar;
+    const outro = va !== M.andar;
     const visiveis = new Set();
-    for (const s of M.salas) if (s.vista && s.a === M.andar) { visiveis.add(s.id); vias(M, s).forEach((i) => visiveis.add(i)); }
-    const lista = M.salas.filter((s) => visiveis.has(s.id) && s.a === M.andar);
-    const xs = lista.map((s) => s.x), ys = lista.map((s) => s.y);
-    const x0 = Math.min(...xs), y0 = Math.min(...ys), W = Math.max(...xs) - x0 + 1, H = Math.max(...ys) - y0 + 1;
-    const vizinhas = new Set(vias(M, atual));
-    const cell = (s) => {
-      const v = s.vista, ehAtual = s.id === M.atual;
-      const portas = DIR.map(([dx, dy], i) => { const o2 = M.salas.find((q) => q.x === s.x + dx && q.y === s.y + dy); return o2 && s.lig.includes(o2.id) && portaDe(M, s.id, o2.id).t !== 'secreta' && (v || o2.vista) ? ['▲', '▶', '▼', '◀'][i] : ''; });
-      const pt = vizinhas.has(s.id) && !ehAtual ? portaDe(M, M.atual, s.id).t : '';
-      const dica = v || s.ouvida || (M.papeis.mapa && vizinhas.has(s.id));
-      return h('button', { type: 'button', class: 'md-sala md-' + (v ? s.tipo : 'oculta') + (ehAtual ? ' atual' : '') + (vizinhas.has(s.id) && !ehAtual ? ' alcance' : ''), style: `grid-column:${s.x - x0 + 1};grid-row:${s.y - y0 + 1}`, disabled: !(vizinhas.has(s.id) || ehAtual), title: v ? s.nome : dica ? 'Sala ' + TIPOS[s.tipo][1].toLowerCase() + ' (ouvida)' : 'Sala desconhecida', 'aria-label': v ? s.nome + (ehAtual ? ' (aqui)' : '') : 'Sala desconhecida',
-        onClick: () => { if (ehAtual) return; if (pt === 'trancada' || pt === 'emperrada') { janelaPorta(M, atual, s, salvar, () => { if (container.isConnected) redesenhar(); }); return; } entrar(M, s, salvar); if (container.isConnected) redesenhar(); } },
-        h('span', { class: 'md-ic' }, ehAtual ? '🧍' : v ? TIPOS[s.tipo][0] : dica ? TIPOS[s.tipo][0] + '?' : '❔'), h('small', {}, v ? s.nome : '???'),
+    for (const q of M.salas) if (q.vista && q.a === va) { visiveis.add(q.id); vias(M, q).forEach((k) => visiveis.add(k)); }
+    const lista = M.salas.filter((q) => visiveis.has(q.id) && q.a === va);
+    const xs = lista.map((q) => q.x), ys = lista.map((q) => q.y);
+    const x0 = Math.min(...xs), y0 = Math.min(...ys), W = Math.max(...xs) - x0 + 1;
+    const vizinhas = new Set(outro ? [] : vias(M, atual));
+    const cell = (q) => {
+      const v = q.vista, ehAtual = q.id === M.atual && !outro;
+      const portas = DIR.map(([dx, dy], k) => { const o2 = M.salas.find((z) => z.a === q.a && z.x === q.x + dx && z.y === q.y + dy); if (!(o2 && q.lig.includes(o2.id) && portaDe(M, q.id, o2.id).t !== 'secreta' && (v || o2.vista))) return null; return h('i', { class: 'md-porta md-p' + k + ' md-t-' + (portaDe(M, q.id, o2.id).t || 'normal') }); }).filter(Boolean);
+      const pt = vizinhas.has(q.id) && !ehAtual ? portaDe(M, M.atual, q.id).t : '';
+      const dica = v || q.ouvida || (M.papeis.mapa && vizinhas.has(q.id));
+      return h('button', { type: 'button', class: 'md-sala md-' + (v ? q.tipo : 'oculta') + (ehAtual ? ' atual' : '') + (vizinhas.has(q.id) && !ehAtual ? ' alcance' : ''), style: `grid-column:${q.x - x0 + 1};grid-row:${q.y - y0 + 1}`, disabled: !(vizinhas.has(q.id) || ehAtual), title: v ? q.nome : dica ? 'Sala ' + TIPOS[q.tipo][1].toLowerCase() + ' (ouvida)' : 'Sala desconhecida', 'aria-label': v ? q.nome + (ehAtual ? ' (aqui)' : '') : 'Sala desconhecida',
+        onClick: () => { if (ehAtual) return; if (pt === 'trancada' || pt === 'emperrada') { janelaPorta(M, atual, q, salvar, () => { if (container.isConnected) redesenhar(); }); return; } entrar(M, q, salvar); if (container.isConnected) redesenhar(); } },
+        h('span', { class: 'md-ic' }, ehAtual ? '🧍' : v ? TIPOS[q.tipo][0] : dica ? TIPOS[q.tipo][0] + '?' : '❔'), h('small', {}, v ? q.nome : '???'),
         pt === 'trancada' ? h('i', { class: 'md-chv', title: 'Porta trancada' }, '🔒') : pt === 'emperrada' ? h('i', { class: 'md-chv', title: 'Porta emperrada' }, '⚠️') : null,
-        ...portas.map((p, i) => (p ? h('i', { class: 'md-porta md-p' + i }, p) : null)).filter(Boolean));
+        ...portas);
     };
-    const exploradas = M.salas.filter((s) => s.vista).length;
-    const chefe = M.salas.find((s) => s.tipo === 'chefe'); const regra = REGRAS[M.tema] || REGRAS.cripta;
+    const exploradas = M.salas.filter((q) => q.vista).length;
+    const chefe = M.salas.find((q) => q.tipo === 'chefe'); const regra = REGRAS[M.tema] || REGRAS.cripta;
     const descObs = atual.tipo === 'descanso' && !atual.descansou;
     const fs = fontes();
-    const pips = Array.from({ length: 10 }, (_, i) => h('i', { class: 'md-pip' + (i < M.ameaca ? ' on' : '') + ([3, 6, 9].includes(i) ? ' marco' : '') }));
+    const semFontes = fs.every((f) => f.qtd <= 0);
+    const pips = Array.from({ length: 10 }, (_, k) => h('i', { class: 'md-pip' + (k < M.ameaca ? ' on' : '') + ([3, 6, 9].includes(k) ? ' marco' : '') }));
+    const POS = { van: '🛡️', meio: '⚔️', reta: '🏹' };
     const selForm = (f) => h('select', { class: 'sel', 'aria-label': 'Posição de ' + f.nome, onChange: (e) => { M.form[f.id] = e.target.value; salvar(); } }, ...[['van', '🛡️ Vanguarda'], ['meio', '⚔️ Meio'], ['reta', '🏹 Retaguarda']].map(([k, t]) => h('option', { value: k, selected: (M.form[f.id] || 'meio') === k }, t)));
     const selPapel = (chave, rot) => h('label', { class: 'md-papel' }, rot + ' ', h('select', { class: 'sel', onChange: (e) => { M.papeis[chave] = e.target.value; salvar(); } }, h('option', { value: '' }, '— ninguém —'), ...membros().map((f) => h('option', { value: f.id, selected: M.papeis[chave] === f.id }, f.nome))));
-    const formacao = membros().length ? h('section', { class: 'or-card md-form' }, h('h3', {}, '🛡️ Formação do grupo'),
+    const nomeDe = (id) => { const f = porId(id); return f ? f.nome : ''; };
+    const resumoForm = membros().map((f) => `${f.nome} ${POS[M.form[f.id] || 'meio']}`).join(' · ') + [['batedor', '🥷'], ['luz', '🔥'], ['mapa', '🗺️']].filter(([k]) => nomeDe(M.papeis[k])).map(([k, e]) => ` · ${e} ${nomeDe(M.papeis[k])}`).join('');
+    const formacao = membros().length ? h('details', { class: 'or-card md-form md-o4', open: formAberta },
+      h('summary', { onClick: () => { formAberta = !formAberta; } }, h('strong', {}, '🛡️ Formação do grupo'), h('small', { class: 'md-resumo' }, resumoForm)),
       h('p', { class: 'dica' }, 'A vanguarda leva mais golpes e armadilhas; a retaguarda leva menos. Os papéis dão bônus.'),
       ...membros().map((f) => h('div', { class: 'md-membro' }, h('strong', {}, f.nome), selForm(f))),
       selPapel('batedor', '🥷 Batedor (+2 em escutar, procurar, esgueirar…)'), selPapel('luz', '🔥 Carregador de Luz (+25% de luz ao acender)'), selPapel('mapa', '🗺️ Mapeador (vê o tipo das salas vizinhas)')) : null;
     const luzPct = M.luz.min > 0 ? Math.min(100, (M.luz.min / 360) * 100) : 0;
-    const acaoBtn = (txt, fn, desab) => h('button', { type: 'button', class: 'btn pequeno', disabled: !!desab, onClick: () => { fn(); salvar(); if (M.irBatalha) { M.irBatalha = false; aBatalha(); } else if (container.isConnected) redesenhar(); } }, txt);
-    const caminhos = [];
+    const luzNivel = nada ? 'zero' : M.luz.min < 60 ? 'baixa' : 'ok';
+    const acaoBtn = (txt, fn, desab) => h('button', { type: 'button', class: 'btn pequeno', disabled: !!desab || outro, onClick: () => { fn(); salvar(); if (M.irBatalha) { M.irBatalha = false; aBatalha(); } else if (container.isConnected) redesenhar(); } }, txt);
+    // ações agrupadas
+    const gSala = [], gExp = [], gDesc = [], gSaida = [];
     if (atual.pend === 'monstro') {
       const e = criaturas().find((x) => x.id === atual.ref);
-      caminhos.push(acaoBtn(`⚔️ Atacar ${atual.qtd || 1}× ${e ? e.nome : 'eles'}`, () => resolverPend(M, atual, 'atacar')));
-      caminhos.push(acaoBtn('🥷 Esgueirar-se (10 min)', () => resolverPend(M, atual, 'esgueirar')));
-      if (M.ant && M.ant !== atual.id) caminhos.push(acaoBtn('↩️ Recuar (10 min)', () => { passar(M, 10); M.atual = M.ant; M.log.unshift('↩️ O grupo recuou em silêncio.'); }));
+      gSala.push(acaoBtn(`⚔️ Atacar ${atual.qtd || 1}× ${e ? e.nome : 'eles'}`, () => resolverPend(M, atual, 'atacar')));
+      gSala.push(acaoBtn(`🥷 Esgueirar-se (10 min · ${ch(M, 6 + dfA(M), bonBat(M, false))})`, () => resolverPend(M, atual, 'esgueirar')));
+      if (M.ant && M.ant !== atual.id) gSala.push(acaoBtn('↩️ Recuar (10 min)', () => { passar(M, 10); M.atual = M.ant; M.log.unshift('↩️ O grupo recuou em silêncio.'); }));
     }
     if (atual.pend === 'armadilha') {
-      caminhos.push(acaoBtn(temFerr() ? '🔧 Desarmar (15 min)' : '🔧 Desarmar (precisa de Ferramentas)', () => resolverPend(M, atual, 'desarmar'), !temFerr()));
-      caminhos.push(acaoBtn('🥾 Contornar (15 min)', () => resolverPend(M, atual, 'contornar')));
-      caminhos.push(acaoBtn('💥 Atravessar correndo (5 min)', () => resolverPend(M, atual, 'atravessar')));
+      gSala.push(acaoBtn(temFerr() ? `🔧 Desarmar (15 min · ${ch(M, 6 + dfA(M), bonBat(M, true))})` : '🔧 Desarmar (precisa de Ferramentas)', () => resolverPend(M, atual, 'desarmar'), !temFerr()));
+      gSala.push(acaoBtn(`🥾 Contornar (15 min · ${ch(M, 6 + dfA(M), bonBat(M, false))})`, () => resolverPend(M, atual, 'contornar')));
+      gSala.push(acaoBtn('💥 Atravessar correndo (5 min · leva o dano)', () => resolverPend(M, atual, 'atravessar')));
     }
-    if (atual.desce && M.andar < M.andares) caminhos.push(acaoBtn(`🪜 Descer ao andar ${M.andar + 1}`, () => { passar(M, 10); subirAmeaca(M, 1, 'descendo mais fundo'); descerPara(M, M.andar + 1); }));
-    if (atual.sobe && M.andar > 1) caminhos.push(acaoBtn(`🪜 Subir ao andar ${M.andar - 1} (${dur(10 * M.andar * (pesado(M) ? 2 : 1))})`, () => { passar(M, 10 * M.andar * (pesado(M) ? 2 : 1)); descerPara(M, M.andar - 1); }));
-    if (ESPECIAIS.includes(atual.tipo)) for (const [t, fn, ds] of botoesEsp(M, atual)) caminhos.push(acaoBtn(t, fn, ds));
+    if (atual.desce && M.andar < M.andares) gSala.push(acaoBtn(`🪜 Descer ao andar ${M.andar + 1}`, () => { passar(M, 10); subirAmeaca(M, 1, 'descendo mais fundo'); descerPara(M, M.andar + 1); }));
+    if (atual.sobe && M.andar > 1) gSala.push(acaoBtn(`🪜 Subir ao andar ${M.andar - 1} (${dur(10 * M.andar * (pesado(M) ? 2 : 1))})`, () => { passar(M, 10 * M.andar * (pesado(M) ? 2 : 1)); descerPara(M, M.andar - 1); }));
+    if (ESPECIAIS.includes(atual.tipo)) for (const [t, fn, ds] of botoesEsp(M, atual)) gSala.push(acaoBtn(t, fn, ds));
     if (atual.pend !== 'monstro' && atual.pend !== 'armadilha') {
-      caminhos.push(acaoBtn('🔊 Escutar (10 min)', () => escutar(M, atual)));
-      caminhos.push(acaoBtn('🔍 Procurar (20 min)', () => procurar(M, atual)));
+      gExp.push(acaoBtn(`🔊 Escutar (10 min · ${ch(M, 6 + Math.floor(dfA(M) / 2), bonBat(M, false))})`, () => escutar(M, atual)));
+      gExp.push(acaoBtn(`🔍 Procurar (20 min · ${ch(M, 6 + dfA(M), bonBat(M, false))})`, () => procurar(M, atual)));
     }
-    if (descObs) caminhos.push(acaoBtn('🛏️ Descansar (1 h)', () => { (camp().grupo || []).forEach((p) => { const b = (p.blocos || []).find((x) => x.auto === 'vida'); if (b && b.total) b.marcados = Math.min(b.total, (b.marcados || 0) + 2); }); atual.descansou = true; subirAmeaca(M, -3); passar(M, 60, true); D().registrar('🗝️ O grupo descansou em ' + atual.nome + ' (+2 de vida, −3 de Ameaça).'); }));
-    caminhos.push(acaoBtn('🤫 Esperar em silêncio (30 min)', () => { passar(M, 30, true); subirAmeaca(M, -1); M.log.unshift('🤫 O grupo espera em silêncio: −1 de Ameaça.'); }));
-    if (nada || M.luz.min < 60) caminhos.push(acaoBtn('🔥 Acender uma luz', () => { if (!acender(M, false)) RPG.toast('Não há tocha, vela nem lampião.'); }, fs.every((f) => f.qtd <= 0)));
-    if (atual.tipo === 'entrada') caminhos.push(h('button', { type: 'button', class: 'btn pequeno', onClick: async () => { if (await RPG.confirmar(`Sair da masmorra? O que o grupo carrega fica com ele${M.butim ? `, e o butim (${M.butim} de ouro) vira ouro do grupo` : ''}; a masmorra é encerrada.`, 'Sair')) { const fa = D().ativa(); if (M.butim > 0 && fa) RPG.eventos.aplicar({ ouro: M.butim }, 'Butim da masmorra'); D().registrar(`🗝️ O grupo saiu da masmorra ${M.nome} (${dur(M.tempo)} lá dentro)${M.butim ? ` com ${M.butim} de ouro de butim` : ''}.`); camp().masmorra = normalizar(null); salvar(); redesenhar(); } } }, '🚪 Sair da masmorra'));
-    container.replaceChildren(h('div', { class: 'or-pagina md-pagina' },
-      h('header', { class: 'mapa-cab' }, h('h2', { class: 'wiki-titulo-fixo' }, '🗝️ ' + M.nome), h('span', { class: 'cl-rank md-dif', style: `color:${DIFS[M.dif][1]}` }, `${'★'.repeat(M.dif)}${'☆'.repeat(5 - M.dif)} ${DIFS[M.dif][0]}`), h('span', { class: 'cl-rank md-dif' }, `Andar ${M.andar}/${M.andares}`), h('span', { class: 'dica' }, `${exploradas}/${M.salas.length} salas · ${dur(M.tempo)} lá dentro${chefe && chefe.vista ? ' · chefe encontrado' : ''}`)),
-      h('div', { class: 'md-hud' },
-        h('div', { class: 'md-medidor' + (nada ? ' apagada' : '') }, h('strong', {}, nada ? '🌑 Sem luz' : `🔥 ${M.luz.fonte || 'Luz'}: ${dur(M.luz.min)}`), h('div', { class: 'md-barra-luz' }, h('i', { style: `width:${luzPct}%` })), h('small', {}, fs.map((f) => `${f.nome}s ${f.qtd}`).join(' · '))),
-        h('div', { class: 'md-medidor' }, h('strong', {}, `☠️ Ameaça ${M.ameaca}/10`), h('div', { class: 'md-pips', role: 'img', 'aria-label': `Ameaça ${M.ameaca} de 10` }, ...pips), h('small', {}, 'Ronda em 4 · reforçada em 7 · Despertar em 10')),
-        h('div', { class: 'md-medidor' }, h('strong', {}, `🗝️ Chaves ${M.chaves}`), h('small', {}, 'Abrem portas trancadas')),
-        h('div', { class: 'md-medidor' + (pesado(M) ? ' apagada' : '') }, h('strong', {}, `💰 Butim ${M.butim} de ouro`), h('small', {}, `Peso ${pesoButim(M)}/${capac()}${pesado(M) ? ' — sobrecarregados: +10 min por passo' : ''}${M.maldicao ? ` · ☠️ maldição ×${M.maldicao}` : ''}${M.bencao ? ` · ✨ bênção ${M.bencao}` : ''}${M.aliado ? ' · 🧭 guia +1' : ''}`)),
-        chefe && chefe.vista ? h('div', { class: 'md-medidor' }, h('strong', {}, `👑 ${regra[0]}`), h('small', {}, regra[1])) : null),
+    if (descObs) gDesc.push(acaoBtn('🛏️ Descansar (1 h · +2 vida, −3 Ameaça)', () => { (camp().grupo || []).forEach((q) => { const b = (q.blocos || []).find((x) => x.auto === 'vida'); if (b && b.total) b.marcados = Math.min(b.total, (b.marcados || 0) + 2); }); atual.descansou = true; subirAmeaca(M, -3); passar(M, 60, true); D().registrar('🗝️ O grupo descansou em ' + atual.nome + ' (+2 de vida, −3 de Ameaça).'); }));
+    gDesc.push(acaoBtn('🤫 Esperar em silêncio (30 min · −1 Ameaça)', () => { passar(M, 30, true); subirAmeaca(M, -1); M.log.unshift('🤫 O grupo espera em silêncio: −1 de Ameaça.'); }));
+    if (nada || M.luz.min < 60) gDesc.push(acaoBtn('🔥 Acender uma luz', () => { if (!acender(M, false)) RPG.toast('Não há tocha, vela nem lampião.'); }, semFontes));
+    if (atual.tipo === 'entrada') gSaida.push(h('button', { type: 'button', class: 'btn pequeno', disabled: outro, onClick: async () => { if (await RPG.confirmar(`Sair da masmorra? O que o grupo carrega fica com ele${M.butim ? `, e o butim (${M.butim} de ouro) vira ouro do grupo` : ''}; a masmorra é encerrada.`, 'Sair')) { const fa = D().ativa(); if (M.butim > 0 && fa) RPG.eventos.aplicar({ ouro: M.butim }, 'Butim da masmorra'); D().registrar(`🗝️ O grupo saiu da masmorra ${M.nome} (${dur(M.tempo)} lá dentro)${M.butim ? ` com ${M.butim} de ouro de butim` : ''}.`); camp().masmorra = normalizar(null); salvar(); redesenhar(); } } }, '🚪 Sair da masmorra'));
+    const grupo = (tit, l) => (l.length ? h('div', { class: 'md-grupo' }, h('small', { class: 'md-grupo-t' }, tit), h('div', { class: 'md-acoes' }, ...l)) : null);
+    const img = imagemDe(M);
+    const fundo = img ? `background-image:linear-gradient(rgba(12,9,6,.84),rgba(12,9,6,.92)),url("${String(img).replace(/"/g, '%22')}");background-size:cover;background-position:center;` : '';
+    const abas = M.andares > 1 ? h('div', { class: 'md-abas', role: 'tablist', 'aria-label': 'Andares' }, ...Array.from({ length: M.andares }, (_, k) => k + 1).map((f) => { const vis = M.salas.some((q) => q.a === f && q.vista); return h('button', { type: 'button', role: 'tab', class: 'md-aba' + (f === va ? ' on' : '') + (f === M.andar ? ' aqui' : ''), disabled: !vis, 'aria-selected': f === va ? 'true' : 'false', onClick: () => { verAndar = f === M.andar ? 0 : f; redesenhar(); } }, `Andar ${f}${f === M.andar ? ' 🧍' : ''}`); })) : null;
+    const dado = ultimoTeste ? h('div', { class: 'md-dado-card ' + (ultimoTeste.ok ? 'ok' : 'falha') }, h('b', { class: 'md-dado-n' }, `🎲 ${ultimoTeste.total}`), h('span', {}, `${ultimoTeste.rot}: 2d6 = ${ultimoTeste.t}${ultimoTeste.b ? (ultimoTeste.b > 0 ? ' +' : ' ') + ultimoTeste.b : ''} contra ${ultimoTeste.dc}`), h('strong', {}, ultimoTeste.ok ? '✔ deu certo' : '✘ falhou')) : null;
+    const estrelas = h('span', { class: 'cl-rank md-dif md-estrelas', style: `color:${DIFS[M.dif][1]}`, 'aria-label': `Dificuldade ${DIFS[M.dif][0]}` }, h('span', {}, '★'.repeat(M.dif)), h('span', { class: 'vazia' }, '★'.repeat(5 - M.dif)), ' ' + DIFS[M.dif][0]);
+    const chips = [
+      h('span', { class: 'md-chip' }, `🗝️ Chaves ${M.chaves}`),
+      h('span', { class: 'md-chip' + (pesado(M) ? ' ruim' : '') }, `💰 Butim ${M.butim} · peso ${pesoButim(M)}/${capac()}${pesado(M) ? ' (+10 min por passo)' : ''}`),
+      M.maldicao ? h('span', { class: 'md-chip ruim' }, `☠️ Maldição ×${M.maldicao}`) : null,
+      M.bencao ? h('span', { class: 'md-chip bom' }, `✨ Bênção ${M.bencao}`) : null,
+      M.aliado ? h('span', { class: 'md-chip bom' }, '🧭 Guia +1') : null,
+      chefe && chefe.vista ? h('span', { class: 'md-chip ruim', title: regra[1] }, `👑 ${regra[0]}: ${regra[1]}`) : null].filter(Boolean);
+    container.replaceChildren(h('div', { class: 'or-pagina md-pagina md-luz-' + luzNivel + (M.ameaca >= 9 ? ' md-perigo' : '') },
+      h('header', { class: 'mapa-cab' }, h('h2', { class: 'wiki-titulo-fixo' }, '🗝️ ' + M.nome), estrelas, h('span', { class: 'cl-rank md-dif' }, `Andar ${M.andar}/${M.andares}`), h('span', { class: 'dica' }, `${exploradas}/${M.salas.length} salas · ${dur(M.tempo)} lá dentro`)),
+      h('div', { class: 'md-hud2' },
+        h('div', { class: 'md-medidor md-forte' + (nada ? ' apagada' : '') }, h('strong', {}, nada ? '🌑 Sem luz' : `🔥 ${M.luz.fonte || 'Luz'}: ${dur(M.luz.min)}`), h('div', { class: 'md-barra-luz' }, h('i', { style: `width:${luzPct}%` })), h('small', {}, fs.map((f) => `${f.nome}s ${f.qtd}`).join(' · '))),
+        h('div', { class: 'md-medidor md-forte' }, h('strong', {}, `☠️ Ameaça ${M.ameaca}/10`), h('div', { class: 'md-pips', role: 'img', 'aria-label': `Ameaça ${M.ameaca} de 10` }, ...pips), h('small', {}, 'Ronda em 4 · reforçada em 7 · Despertar em 10'))),
+      h('div', { class: 'md-fita' }, ...chips),
+      nada && semFontes ? h('p', { class: 'cl-aviso' }, '🌑 O grupo não tem luz (tocha, vela ou lampião). No escuro, cada passo soma Ameaça e os testes têm −2. Saiam e comprem luz, ou arrisquem.') : nada ? h('p', { class: 'cl-aviso' }, '🌑 A luz se apagou. Use "🔥 Acender uma luz" para não somar Ameaça a cada passo.') : null,
       M.conf.length ? h('p', { class: 'cl-aviso' }, '⛓️ Itens e ouro do grupo estão confiscados no Depósito dos guardas. Encontrem a sala e recuperem tudo.') : null,
       h('div', { class: 'or-grade' },
-        h('div', { class: 'or-col' }, h('section', { class: 'or-card md-perg' }, h('h3', {}, 'Mapa'), h('div', { class: 'md-grade', style: `grid-template-columns:repeat(${W},minmax(86px,1fr))` }, ...lista.map(cell)), h('small', { class: 'dica' }, 'Clique numa sala ligada (brilhando) para entrar. Cada passo leva 10 minutos.'))),
         h('div', { class: 'or-col' },
-          h('section', { class: 'or-card' }, h('h3', {}, `${TIPOS[atual.tipo][0]} ${atual.nome}`), h('p', {}, atual.txt || '—'), h('div', { class: 'md-acoes' }, ...caminhos)),
-          formacao,
-          h('section', { class: 'or-card' }, h('h3', {}, '📜 Diário da masmorra'), ...(M.log.length ? M.log.slice(0, 10).map((l) => h('div', { class: 'or-item' }, h('div', { class: 'or-item-txt' }, h('span', {}, l)))) : [h('p', { class: 'vazio' }, 'Nada ainda.')]),
-            h('button', { type: 'button', class: 'btn-mini', onClick: async () => { if (await RPG.confirmar(M.butim ? `Encerrar e apagar esta masmorra? O butim (${M.butim} de ouro) será perdido.` : 'Encerrar e apagar esta masmorra?', 'Encerrar')) { camp().masmorra = normalizar(null); salvar(); redesenhar(); } } }, 'Encerrar masmorra'))))));
+          h('section', { class: 'or-card md-perg md-o1', style: fundo }, h('div', { class: 'md-topo-mapa' }, h('h3', {}, outro ? `Mapa do andar ${va}` : 'Mapa'), abas),
+            M.luz.min > 0 ? h('i', { class: 'md-tocha esq', 'aria-hidden': 'true' }) : null, M.luz.min > 0 ? h('i', { class: 'md-tocha dir', 'aria-hidden': 'true' }) : null,
+            h('div', { class: 'md-grade', style: `grid-template-columns:repeat(${W},minmax(104px,1fr));--md-w:${W}` }, ...lista.map(cell)),
+            h('small', { class: 'dica' }, outro ? 'Você está vendo outro andar. O grupo está no andar ' + M.andar + '.' : 'Clique numa sala ligada (brilhando) para entrar. Cada passo leva 10 minutos.')),
+          h('section', { class: 'or-card md-o3 md-diario' }, h('h3', {}, '📜 Diário da masmorra'), ...(M.log.length ? M.log.slice(0, 12).map((l) => h('div', { class: 'md-linha' + (l.startsWith('🎲') ? ' md-dado' : '') }, l)) : [h('p', { class: 'vazio' }, 'Nada ainda.')]),
+            h('button', { type: 'button', class: 'btn-mini', onClick: async () => { if (await RPG.confirmar(M.butim ? `Encerrar e apagar esta masmorra? O butim (${M.butim} de ouro) será perdido.` : 'Encerrar e apagar esta masmorra?', 'Encerrar')) { camp().masmorra = normalizar(null); salvar(); redesenhar(); } } }, 'Encerrar masmorra'))),
+        h('div', { class: 'or-col' },
+          h('section', { class: 'or-card md-sala-card md-o2 md-tipo-' + atual.tipo }, h('div', { class: 'md-sala-topo' }, h('span', { class: 'md-grande', 'aria-hidden': 'true' }, TIPOS[atual.tipo][0]), h('div', {}, h('h3', {}, atual.nome), h('small', { class: 'dica' }, `${TIPOS[atual.tipo][1]} · andar ${atual.a || 1}`))),
+            h('p', { class: 'md-texto' }, atual.txt || '—'), dado, grupo('Nesta sala', gSala), grupo('Explorar', gExp), grupo('Descanso e luz', gDesc), grupo('Saída', gSaida)),
+          formacao))));
+  }
+  function imagemDe(M) {
+    if (!M.pontoId) return '';
+    try {
+      const e = RPG.wiki.achaEntrada(M.pontoId); if (e && e.imagem) return e.imagem;
+      for (const sc of camp().wiki.secoes) for (const k of sc.categorias) for (const en of [...k.entradas, ...(k.grupos || []).flatMap((g) => g.entradas)]) for (const pt of (en.pontos || [])) if (pt.id === M.pontoId && pt.imagem) return pt.imagem;
+    } catch (e) { /* sem imagem */ }
+    return '';
   }
   RPG.masmorra = { render, gerar, normalizar, db, TIPOS, entrada, aoDerrota, passar, subirAmeaca, acender, fontes, DIFS, disparar, confiscar, devolver };
 })();
