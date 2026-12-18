@@ -1,5 +1,9 @@
-// Masmorras em salas: um mapa de salas que se revela conforme o grupo explora. Cada sala tem um tipo (monstro, tesouro, armadilha…).
-// Dados: camp.masmorra = { ativa, nome, salas:[{id,x,y,tipo,nome,lig:[ids],vista,feita,txt}], atual, log }
+// Masmorras em salas (1.151: entrada ilustrada, Luz, Ameaça, dificuldade 1–5, Desfecho se o grupo cai).
+// Dados: camp.masmorra = { ativa, nome, salas:[{id,x,y,tipo,nome,lig:[ids],vista,feita,txt}], atual, log, pontoId, pontoNome, dif(1-5), tema, criaturas:[ids], chefe, luz:{min,fonte}, ameaca(0-10), acum, tempo, conf:[confiscado] }
+// Local da Wiki (aba Geral): masmorra:true, masmorraTema, masmorraDif (1–5), masmorraCriaturas[], masmorraChefe. A imagem do local é o fundo da entrada.
+// LUZ: tocha 2 h, vela 1 h (gastam 1 do inventário/Materiais), lampião/lamparina/lanterna 6 h (não gasta). Passa com o relógio dentro da masmorra; ao apagar, acende a próxima fonte sozinho. Sem luz: armadilha dispara sem chance de perceber e cada passo soma +1 de Ameaça.
+// AMEAÇA 0–10: +1 a cada (90/75/60/45/30 min conforme a dificuldade), +1 por combate de sala, +1 por passo no escuro, +1 por enigma errado. Cruzar 4 = ronda; 7 = ronda reforçada; 10 = O Despertar (o chefe vem atrás do grupo; Ameaça cai a 5). Descansar numa sala de descanso tira 3; esperar em silêncio (30 min) tira 1.
+// DESFECHO (todos caídos na masmorra): 2d6 + ajuste (Ameaça 4+ −1, 7+ −2; dificuldade 4+ −1, 1 +1): 8+ resgate (paga 25% do ouro, sai com 1 de Vida) · 5–7 capturados (acordam na cela com itens e ouro confiscados, guardados no Depósito dos guardas) · 4 ou menos morte (só no Modo de jogo; fora dele, captura).
 (function () {
   const RPG = (window.RPG = window.RPG || {});
   const h = (t, a, ...c) => RPG.h(t, a, ...c.filter((x) => x !== null && x !== undefined && x !== false));
@@ -7,7 +11,7 @@
   const d = (n) => 1 + Math.floor(Math.random() * n);
   const pick = (l) => l[Math.floor(Math.random() * l.length)];
   const camp = () => RPG.getCamp();
-  const TIPOS = { entrada: ['🚪', 'Entrada'], vazia: ['⬜', 'Vazia'], monstro: ['👹', 'Criaturas'], tesouro: ['💰', 'Tesouro'], armadilha: ['🪤', 'Armadilha'], enigma: ['❓', 'Enigma'], descanso: ['🛏️', 'Descanso'], chefe: ['💀', 'Chefe'] };
+  const TIPOS = { entrada: ['🚪', 'Entrada'], vazia: ['⬜', 'Vazia'], monstro: ['👹', 'Criaturas'], tesouro: ['💰', 'Tesouro'], armadilha: ['🪤', 'Armadilha'], enigma: ['❓', 'Enigma'], descanso: ['🛏️', 'Descanso'], chefe: ['💀', 'Chefe'], deposito: ['🔒', 'Depósito dos guardas'] };
   const PESOS = [['vazia', 25], ['monstro', 30], ['tesouro', 15], ['armadilha', 12], ['enigma', 8], ['descanso', 10]];
   const TEMAS = {
     cripta: { nome: 'Cripta', subs: ['dos Ossos', 'dos Sussurros', 'do Sarcófago', 'das Velas', 'do Ossuário', 'do Silêncio'] },
@@ -21,45 +25,81 @@
   const ARMADILHAS = ['Um piso falso cede!', 'Dardos saem da parede!', 'Uma lâmina oscila do teto!', 'Gás venenoso escapa de um cano!'];
   const DIR = [[0, -1], [1, 0], [0, 1], [-1, 0]];
 
+  const DIFS = { 1: ['Fácil', '#6fbf73'], 2: ['Moderada', '#c9d36a'], 3: ['Difícil', '#e8b33a'], 4: ['Mortal', '#e0703a'], 5: ['Lendária', '#d6455d'] };
+  const POR_AMEACA = [0, 90, 75, 60, 45, 30]; // minutos por +1 de Ameaça, por dificuldade
+  const FONTES = [
+    { k: 'lampiao', nome: 'Lampião', re: /\b(lampiao|lamparina|lanterna)s?\b/i, min: 360, gasta: false },
+    { k: 'tocha', nome: 'Tocha', re: /\btochas?\b/i, min: 120, gasta: true },
+    { k: 'vela', nome: 'Vela', re: /\bvelas?\b/i, min: 60, gasta: true },
+  ];
+  const urlCss = (u) => `background-image:url("${String(u).replace(/"/g, '%22')}")`;
+  const dur = (m) => { m = Math.max(0, Math.round(m)); return m >= 60 ? `${Math.floor(m / 60)}h${String(m % 60).padStart(2, '0')}` : `${m} min`; };
+  const dif = (n) => lim(parseInt(n, 10) || 2, 1, 5);
+
   function normalizar(x) {
-    if (!x || typeof x !== 'object' || !x.ativa || !Array.isArray(x.salas)) return { ativa: false, nome: '', salas: [], atual: '', log: [] };
-    const salas = x.salas.filter((s) => s && s.id).slice(0, 40).map((s) => ({ id: String(s.id), x: lim(parseInt(s.x, 10) || 0, -40, 40), y: lim(parseInt(s.y, 10) || 0, -40, 40), tipo: TIPOS[s.tipo] ? s.tipo : 'vazia', nome: String(s.nome || 'Sala').slice(0, 60), lig: (Array.isArray(s.lig) ? s.lig : []).map(String).slice(0, 4), vista: !!s.vista, feita: !!s.feita, txt: String(s.txt || '').slice(0, 400) }));
+    if (!x || typeof x !== 'object' || !x.ativa || !Array.isArray(x.salas)) return { ativa: false, nome: '', salas: [], atual: '', log: [], pontoId: '', pontoNome: '', dif: 2, tema: 'cripta', criaturas: [], chefe: '', luz: { min: 0, fonte: '' }, ameaca: 0, acum: 0, tempo: 0, conf: [], form: {}, papeis: { batedor: '', luz: '', mapa: '' }, portas: {}, chaves: 0, ant: '' };
+    const salas = x.salas.filter((s) => s && s.id).slice(0, 40).map((s) => ({ id: String(s.id), x: lim(parseInt(s.x, 10) || 0, -40, 40), y: lim(parseInt(s.y, 10) || 0, -40, 40), tipo: TIPOS[s.tipo] ? s.tipo : 'vazia', nome: String(s.nome || 'Sala').slice(0, 60), lig: (Array.isArray(s.lig) ? s.lig : []).map(String), vista: !!s.vista, feita: !!s.feita, txt: String(s.txt || '').slice(0, 400), ...(s.descansou ? { descansou: true } : {}), ...(s.seg === 'tesouro' ? { seg: 'tesouro' } : {}), ...(s.segAchado ? { segAchado: true } : {}), ...(s.chave ? { chave: true } : {}), ...(s.ouvida ? { ouvida: true } : {}), ...(s.pend === 'monstro' || s.pend === 'armadilha' ? { pend: s.pend } : {}), ...(['vista', 'desarmada', 'disparada'].includes(s.armad) ? { armad: s.armad } : {}), ...(typeof s.ref === 'string' && s.ref ? { ref: s.ref.slice(0, 80), qtd: lim(parseInt(s.qtd, 10) || 1, 1, 8) } : {}), ...(s.evitada ? { evitada: true } : {}) }));
     const ids = new Set(salas.map((s) => s.id));
     for (const s of salas) s.lig = s.lig.filter((i) => ids.has(i));
-    return { ativa: !!salas.length, nome: String(x.nome || 'Masmorra').slice(0, 60), salas, atual: ids.has(x.atual) ? x.atual : (salas[0] || {}).id || '', log: (Array.isArray(x.log) ? x.log : []).slice(0, 30).map((l) => String(l).slice(0, 300)) };
+    const pos = ['van', 'meio', 'reta'];
+    const form = {}; if (x.form && typeof x.form === 'object') for (const [k, v] of Object.entries(x.form).slice(0, 8)) if (pos.includes(v)) form[String(k)] = v;
+    const pap = x.papeis && typeof x.papeis === 'object' ? x.papeis : {}; const papeis = { batedor: String(pap.batedor || ''), luz: String(pap.luz || ''), mapa: String(pap.mapa || '') };
+    const portas = {}; if (x.portas && typeof x.portas === 'object') for (const [k, v] of Object.entries(x.portas).slice(0, 80)) { const [a, b] = String(k).split('|'); if (ids.has(a) && ids.has(b) && v && ['trancada', 'emperrada', 'secreta', 'aberta'].includes(v.t)) portas[[a, b].sort().join('|')] = { t: v.t }; }
+    const ok = (v) => (Array.isArray(v) ? v.filter((i) => typeof i === 'string').slice(0, 30) : []);
+    const conf = (Array.isArray(x.conf) ? x.conf : []).slice(0, 8).filter((c) => c && c.fid).map((c) => ({ fid: String(c.fid), ouro: Math.max(0, Math.floor(Number(c.ouro) || 0)), blocos: (Array.isArray(c.blocos) ? c.blocos : []).slice(0, 12).filter((b) => b && b.bid && Array.isArray(b.itens)).map((b) => ({ bid: String(b.bid), itens: JSON.parse(JSON.stringify(b.itens.slice(0, 200))) })) }));
+    return { ativa: !!salas.length, nome: String(x.nome || 'Masmorra').slice(0, 60), salas, atual: ids.has(x.atual) ? x.atual : (salas[0] || {}).id || '', log: (Array.isArray(x.log) ? x.log : []).slice(0, 30).map((l) => String(l).slice(0, 300)),
+      pontoId: String(x.pontoId || ''), pontoNome: String(x.pontoNome || '').slice(0, 60), dif: dif(x.dif), tema: TEMAS[x.tema] ? x.tema : 'cripta', criaturas: ok(x.criaturas), chefe: typeof x.chefe === 'string' ? x.chefe : '',
+      luz: { min: lim(Math.round(Number(x.luz && x.luz.min) || 0), 0, 720), fonte: String((x.luz && x.luz.fonte) || '').slice(0, 30) }, ameaca: lim(Math.round(Number(x.ameaca) || 0), 0, 10), acum: lim(Math.round(Number(x.acum) || 0), 0, 200), tempo: Math.max(0, Math.round(Number(x.tempo) || 0)), conf, form, papeis, portas, chaves: lim(parseInt(x.chaves, 10) || 0, 0, 20), ant: ids.has(x.ant) ? x.ant : '' };
   }
-  const db = () => { const c = camp(); if (!c.masmorra || typeof c.masmorra !== 'object') c.masmorra = normalizar(null); return c.masmorra; };
+  const db = () => { const c = camp(); if (!c.masmorra || typeof c.masmorra !== 'object' || !('luz' in c.masmorra)) c.masmorra = normalizar(c.masmorra); return c.masmorra; };
 
-  function gerar(n, tema) {
-    const T = TEMAS[tema] || TEMAS.cripta;
+  function gerar(op) {
+    op = op || {};
+    const tema = TEMAS[op.tema] ? op.tema : 'cripta', T = TEMAS[tema], df = dif(op.dif);
+    const n = lim(op.n || 6 + df * 2, 5, 20);
     const salas = [{ id: RPG.uid(), x: 0, y: 0, tipo: 'entrada', nome: 'Entrada da ' + T.nome, lig: [], vista: true, feita: true, txt: 'A porta pesada range atrás de vocês.' }];
     const em = (x, y) => salas.find((s) => s.x === x && s.y === y);
-    const lig = (a, b) => { if (!a.lig.includes(b.id)) { a.lig.push(b.id); b.lig.push(a.id); } };
+    const arvore = [], lacos = [];
+    const lig = (a, b, lista) => { if (!a.lig.includes(b.id)) { a.lig.push(b.id); b.lig.push(a.id); if (lista) lista.push([a.id, b.id]); } };
     let tent = 0;
     while (salas.length < n && tent++ < 500) {
       const base = pick(salas);
       const [dx, dy] = pick(DIR);
       if (em(base.x + dx, base.y + dy)) continue;
       const s = { id: RPG.uid(), x: base.x + dx, y: base.y + dy, tipo: 'vazia', nome: '', lig: [], vista: false, feita: false, txt: '' };
-      salas.push(s); lig(base, s);
+      salas.push(s); lig(base, s, arvore);
     }
-    // laços: algumas ligações extras entre salas vizinhas
-    for (const a of salas) for (const [dx, dy] of DIR) { const b = em(a.x + dx, a.y + dy); if (b && !a.lig.includes(b.id) && Math.random() < 0.18) lig(a, b); }
-    // distância a partir da entrada → chefe na mais distante
+    for (const a of salas) for (const [dx, dy] of DIR) { const b = em(a.x + dx, a.y + dy); if (b && !a.lig.includes(b.id) && Math.random() < 0.18) lig(a, b, lacos); }
     const dist = { [salas[0].id]: 0 }; const fila = [salas[0]];
     while (fila.length) { const a = fila.shift(); for (const i of a.lig) if (dist[i] === undefined) { dist[i] = dist[a.id] + 1; fila.push(salas.find((s) => s.id === i)); } }
     const ordem = [...salas].sort((a, b) => dist[b.id] - dist[a.id]);
-    const total = PESOS.reduce((s, p) => s + p[1], 0);
+    // dificuldade alta: mais criaturas e armadilhas, menos descanso
+    const pesos = PESOS.map(([t, p]) => [t, t === 'monstro' ? p + df * 3 : t === 'armadilha' ? p + df * 2 : t === 'descanso' ? Math.max(3, p + 4 - df * 2) : p]);
+    const total = pesos.reduce((s, p) => s + p[1], 0);
     for (const s of salas) {
       if (s === salas[0]) continue;
       if (s === ordem[0]) s.tipo = 'chefe';
-      else { let r = Math.random() * total; for (const [t, p] of PESOS) { if ((r -= p) < 0) { s.tipo = t; break; } } }
+      else { let r = Math.random() * total; for (const [t, p] of pesos) { if ((r -= p) < 0) { s.tipo = t; break; } } }
       s.nome = `${TIPOS[s.tipo][1] === 'Vazia' ? 'Sala' : TIPOS[s.tipo][1]} ${pick(T.subs)}`;
     }
-    const m = { ativa: true, nome: `${T.nome} ${pick(['Esquecida', 'Maldita', 'Profunda', 'Silenciosa', 'Antiga'])}`, salas, atual: salas[0].id, log: [] };
-    camp().masmorra = m;
-    RPG.diario.registrar(`🗝️ O grupo entra na masmorra: ${m.nome} (${salas.length} salas).`);
-    return m;
+    // portas: laços podem ser secretos; arestas da árvore podem ser trancadas (precisam de chave) ou emperradas
+    const portas = {};
+    const pk2 = (a, b) => [a, b].sort().join('|');
+    for (const [a, b] of lacos) if (df >= 2 && Math.random() < 0.4) portas[pk2(a, b)] = { t: 'secreta' };
+    for (const [a, b] of arvore) { const r = Math.random(); if (r < 0.08 + 0.04 * df) portas[pk2(a, b)] = { t: 'trancada' }; else if (r < 0.18 + 0.04 * df) portas[pk2(a, b)] = { t: 'emperrada' }; }
+    // chaves: uma por porta trancada, em salas alcançáveis sem passar por porta trancada ou secreta
+    const alc = new Set([salas[0].id]); const fq = [salas[0]];
+    while (fq.length) { const a = fq.shift(); for (const i of a.lig) { const t = (portas[pk2(a.id, i)] || {}).t; if (alc.has(i) || t === 'trancada' || t === 'secreta') continue; alc.add(i); fq.push(salas.find((q) => q.id === i)); } }
+    const cand = salas.filter((q) => alc.has(q.id) && q.tipo !== 'entrada' && q.tipo !== 'chefe');
+    for (const k of Object.keys(portas)) if (portas[k].t === 'trancada') { const q = cand.splice(Math.floor(Math.random() * cand.length), 1)[0]; if (q) q.chave = true; else portas[k].t = 'emperrada'; }
+    // segredos: algumas salas escondem um tesouro (achado com Procurar)
+    for (const q of salas) if (q.tipo !== 'entrada' && q.tipo !== 'chefe' && Math.random() < 0.2) q.seg = 'tesouro';
+    const m = { ativa: true, portas, nome: op.nome || `${T.nome} ${pick(['Esquecida', 'Maldita', 'Profunda', 'Silenciosa', 'Antiga'])}`, salas, atual: salas[0].id, log: [], pontoId: op.pontoId || '', pontoNome: op.pontoNome || '', dif: df, tema, criaturas: op.criaturas || [], chefe: op.chefe || '', luz: { min: 0, fonte: '' }, ameaca: 0, acum: 0, tempo: 0, conf: [] };
+    camp().masmorra = normalizar(m);
+    const M = camp().masmorra;
+    RPG.diario.registrar(`🗝️ O grupo entra na masmorra: ${M.nome} (${salas.length} salas, dificuldade ${DIFS[df][0]}).`);
+    acender(M, true);
+    return M;
   }
   const sala = (M, id) => M.salas.find((s) => s.id === id);
   const criaturas = () => {
@@ -67,91 +107,405 @@
     for (const s of camp().wiki.secoes) for (const k of s.categorias) for (const e of [...k.entradas, ...(k.grupos || []).flatMap((g) => g.entradas)]) if (e.criatura) out.push(e);
     return out;
   };
-  function ferir(f, n) { const b = (f.blocos || []).find((x) => x.auto === 'vida'); if (b) b.marcados = Math.max(1, (b.marcados || 0) - n); }
+  const pool = (M) => { const todas = criaturas(), ids = M.criaturas.map((i) => todas.find((e) => e.id === i)).filter(Boolean); return ids.length ? ids : todas; };
+  const chefeDe = (M) => { const todas = criaturas(); return todas.find((e) => e.id === M.chefe) || [...pool(M)].sort((a, b) => (b.criatura.vida || 0) - (a.criatura.vida || 0))[0] || null; };
+  function ferir(f, n) { const b = (f.blocos || []).find((x) => x.auto === 'vida'); if (b) { b.marcados = Math.max(1, (b.marcados || 0) - n); if (RPG.blocos.recalcularVida) RPG.blocos.recalcularVida(f); } }
   const D = () => RPG.diario;
+  const F = () => RPG.forja;
+  const aBatalha = () => { if (RPG.app && RPG.app.mudou) RPG.app.mudou(); if (RPG.irPara) RPG.irPara('batalha'); };
 
-  // resolve o que acontece ao entrar pela primeira vez
+  // ---------- Luz ----------
+  const fontes = () => FONTES.map((f) => ({ ...f, qtd: F() ? F().total(f.re) : 0 }));
+  function acender(M, silencioso) {
+    for (const f of fontes()) {
+      if (f.qtd <= 0) continue;
+      if (f.gasta) F().gastar(f.re, 1);
+      const ex = porId(M.papeis && M.papeis.luz) ? 1.25 : 1;
+      M.luz = { min: Math.round(f.min * ex), fonte: f.nome };
+      const t = `🔥 ${f.nome} acesa: ${dur(M.luz.min)} de luz${ex > 1 ? ' (o Carregador de Luz rende mais)' : ''}.`;
+      M.log.unshift(t); D().registrar('🗝️ ' + t); if (!silencioso) RPG.toast(t);
+      return true;
+    }
+    return false;
+  }
+  function subirAmeaca(M, n, motivo) {
+    const antes = M.ameaca;
+    M.ameaca = lim(antes + n, 0, 10);
+    if (n > 0 && motivo) M.log.unshift(`☠️ Ameaça ${M.ameaca}/10 (${motivo}).`);
+    for (const marco of [4, 7, 10]) if (antes < marco && M.ameaca >= marco) disparar(M, marco);
+  }
+  function chamar(M, ent, q, titulo) {
+    RPG.eventos.aplicar({ criaturaRef: ent.id, criaturaQtd: q }, titulo);
+    camp().batalha.masmorra = true;
+  }
+  function disparar(M, marco) {
+    const cr = pool(M); if (!cr.length) { M.log.unshift('👣 Passos ecoam ao longe… (crie criaturas na Wiki para elas virem).'); return; }
+    const base = 1 + Math.floor(M.dif / 2);
+    if (marco === 4) { const e = pick(cr); chamar(M, e, base, 'Ronda'); aviso(M, `👣 RONDA! ${base}× ${e.nome} ouviram o grupo e atacam. Vá à Batalha.`); }
+    else if (marco === 7) { const e = pick(cr), e2 = pick(cr); chamar(M, e, base + 1, 'Ronda reforçada'); if (e2.id !== e.id) chamar(M, e2, 1, 'Ronda reforçada'); aviso(M, `🪨 RONDA REFORÇADA! O barulho acordou a masmorra: ${base + 1}× ${e.nome}${e2.id !== e.id ? ` e 1× ${e2.nome}` : ''}.`); }
+    else { const c = chefeDe(M); if (c) { chamar(M, c, 1, 'O Despertar'); const g = pick(cr); chamar(M, g, 1, 'O Despertar'); } M.ameaca = 5; aviso(M, `💀 O DESPERTAR! ${c ? c.nome : 'O guardião'} saiu do seu covil atrás do grupo. A Ameaça volta a 5.`); }
+  }
+  const aviso = (M, t) => { M.log.unshift(t); D().registrar('🗝️ ' + t); RPG.toast(t); M.irBatalha = true; };
+
+  // o tempo passa dentro da masmorra: relógio, luz e Ameaça
+  function passar(M, min, quieto) {
+    RPG.relogio.avancar(camp(), min);
+    M.tempo += min;
+    const usa = Math.min(min, M.luz.min);
+    M.luz.min -= usa;
+    if (usa > 0 && M.luz.min <= 0) {
+      M.log.unshift(`🌑 ${M.luz.fonte || 'A luz'} se apagou.`);
+      if (!acender(M, false)) { RPG.toast('🌑 Sem luz! Cada passo no escuro soma Ameaça.'); M.luz.fonte = ''; }
+    }
+    if (quieto) return; // descansar ou esperar em silêncio: não soma Ameaça pelo tempo
+    M.acum += min;
+    const por = POR_AMEACA[M.dif];
+    while (M.acum >= por) { M.acum -= por; subirAmeaca(M, 1, 'o tempo passa'); }
+  }
+  const escuro = (M) => M.luz.min <= 0;
+
+  // ---------- testes, portas e formação (parte 2) ----------
+  const pk = (a, b) => [a, b].sort().join('|');
+  const portaDe = (M, a, b) => M.portas[pk(a, b)] || {};
+  const membros = () => camp().grupo || [];
+  const porId = (id) => (id ? membros().find((f) => f.id === id) : null);
+  const ator = (M) => porId(M.papeis.batedor) || D().ativa();
+  const temFerr = () => !!(F() && F().total(/ferramentas?/i) > 0);
+  const bonBat = (M, ferr) => (porId(M.papeis.batedor) ? 2 : 0) + (ferr && temFerr() ? 2 : 0);
+  const vias = (M, s) => s.lig.filter((i) => portaDe(M, s.id, i).t !== 'secreta');
+  // rola 2d6 + bônus contra a dificuldade e escreve tudo no diário da masmorra
+  function teste(M, dc, bonus, rotulo) {
+    const r = RPG.dados.lancar('2d6');
+    const t = r && r.total ? r.total : d(6) + d(6);
+    const b = bonus + (escuro(M) ? -2 : 0);
+    const total = t + b;
+    const ok = total >= dc;
+    const txt = `🎲 ${rotulo}: 2d6 = ${t}${b ? (b > 0 ? ' +' : ' ') + b : ''} = ${total} (precisa de ${dc}) → ${ok ? 'deu certo' : 'falhou'}${escuro(M) ? ' [no escuro −2]' : ''}`;
+    M.log.unshift(txt);
+    return { ok, t, total, dc, txt };
+  }
+  function alvoForm(M, so) {
+    const m = membros(); if (!m.length) return null;
+    const peso = { van: 3, meio: 2, reta: 1 };
+    const l = (so ? m.filter((f) => M.form[f.id] === so) : []);
+    const base = l.length ? l : m;
+    const ws = base.map((f) => (l.length ? 1 : peso[M.form[f.id] || 'meio']));
+    let x = Math.random() * ws.reduce((a, b) => a + b, 0);
+    for (let i = 0; i < base.length; i++) { x -= ws[i]; if (x <= 0) return base[i]; }
+    return base[0];
+  }
+  function danoArmad(M, metade) {
+    const alvo = alvoForm(M), base = M.dif + d(2), n = metade ? Math.ceil(base / 2) : base;
+    if (alvo) ferir(alvo, n);
+    return `${alvo ? alvo.nome : 'Alguém'} sofre −${n} de vida`;
+  }
+
+  // ---------- salas ----------
   function resolver(M, s) {
-    const f = D().ativa();
+    const f = D().ativa(), df = M.dif;
     const A = RPG.eventos.aplicar;
     const nota = (t) => { s.txt = t; M.log.unshift(`${s.nome}: ${t}`); D().registrar('🗝️ ' + s.nome + ': ' + t); };
+    const r2 = () => { const a = d(6), b = d(6); return { a, b, t: a + b }; };
     if (s.tipo === 'vazia' || s.tipo === 'entrada') { nota(pick(VAZIAS)); }
     else if (s.tipo === 'monstro' || s.tipo === 'chefe') {
-      const cr = criaturas();
-      const chefe = s.tipo === 'chefe';
+      const cr = pool(M), chefe = s.tipo === 'chefe';
       if (cr.length) {
-        const e = chefe ? [...cr].sort((a, b) => (b.criatura.vida || 0) - (a.criatura.vida || 0))[0] : pick(cr);
-        const q = chefe ? 1 : d(3);
-        A({ criaturaRef: e.id, criaturaQtd: q }, s.nome);
-        nota(`${chefe ? 'O guardião da masmorra!' : 'Criaturas atacam!'} ${q}× ${e.nome} ${q > 1 ? 'foram' : 'foi'} para a aba Batalha.`);
-        RPG.toast('⚔️ Combate! Vá à aba Batalha.');
+        const e = chefe ? chefeDe(M) : pick(cr);
+        const q = chefe ? 1 : d(1 + Math.ceil(df / 2));
+        if (chefe) {
+          chamar(M, e, q, s.nome);
+          nota(`O guardião da masmorra! ${q}× ${e.nome} foi para a Batalha.`);
+          subirAmeaca(M, 1, 'combate');
+          M.irBatalha = true;
+        } else {
+          s.pend = 'monstro'; s.ref = e.id; s.qtd = q;
+          nota(`${q}× ${e.nome} ${q > 1 ? 'estão' : 'está'} nesta sala e ainda não ${q > 1 ? 'viram' : 'viu'} o grupo. Atacar, esgueirar-se ou recuar?`);
+        }
       } else nota(`${chefe ? 'O guardião da masmorra surge!' : 'Criaturas hostis!'} (Crie criaturas na Wiki e elas virão automaticamente para a Batalha.)`);
-      if (chefe) { const o = 50 + d(6) * 10; if (f) { A({ ouro: o }, s.nome); } s.txt += ` Tesouro do chefe: ${o} de ouro.`; }
+      if (chefe) { const o = (50 + d(6) * 10) * df; if (f) A({ ouro: o }, s.nome); s.txt += ` Tesouro do chefe: ${o} de ouro.`; }
     } else if (s.tipo === 'tesouro') {
-      const o = d(6) * 10;
+      const o = d(6) * 10 * df;
       if (f) A({ ouro: o }, s.nome);
       nota(`Um baú! ${o} de ouro para ${f ? f.nome : 'o grupo'}.`);
     } else if (s.tipo === 'armadilha') {
-      const r = d(20);
-      if (r >= 10) nota(`${pick(ARMADILHAS)} Mas o grupo percebeu a tempo [d20 ${r}].`);
-      else { const dano = d(2); (RPG.getCamp().grupo || []).forEach((p) => ferir(p, dano)); RPG.getCamp().grupo.forEach((p) => RPG.blocos.recalcularVida && RPG.blocos.recalcularVida(p)); nota(`${pick(ARMADILHAS)} Todos sofrem −${dano} de vida [d20 ${r}].`); }
+      if (escuro(M)) { s.armad = 'disparada'; nota(`${pick(ARMADILHAS)} No escuro não deu para perceber: ${danoArmad(M)}.`); }
+      else {
+        const r = teste(M, 5 + df, bonBat(M, false), 'Perceber a armadilha');
+        if (r.ok) { s.armad = 'vista'; s.pend = 'armadilha'; nota(`${pick(ARMADILHAS)} O grupo percebeu a tempo! Desarmar, contornar ou atravessar?`); }
+        else { s.armad = 'disparada'; nota(`${pick(ARMADILHAS)} Ninguém percebeu: ${danoArmad(M)}.`); }
+      }
     } else if (s.tipo === 'enigma') {
-      const r = d(20);
-      if (r >= 12) { const o = 20 + d(4) * 10; if (f) A({ ouro: o }, s.nome); nota(`${pick(ENIGMAS)} O grupo decifrou! +${o} de ouro [d20 ${r}].`); }
-      else nota(`${pick(ENIGMAS)} Ninguém soube a resposta; a porta se abre assim mesmo, mas sem recompensa [d20 ${r}].`);
+      const r = r2(), dc = 6 + Math.floor(df / 2);
+      if (r.t >= dc) { const o = (20 + d(4) * 10) * df; if (f) A({ ouro: o }, s.nome); nota(`${pick(ENIGMAS)} O grupo decifrou! +${o} de ouro [2d6 ${r.a}+${r.b} = ${r.t}, precisava de ${dc}].`); }
+      else { nota(`${pick(ENIGMAS)} Ninguém soube a resposta; a porta se abre assim mesmo, mas o esforço faz barulho [2d6 ${r.a}+${r.b} = ${r.t}, precisava de ${dc}].`); subirAmeaca(M, 1, 'enigma errado'); }
     } else if (s.tipo === 'descanso') {
-      nota('Uma sala segura, com uma fonte e um canto seco. Dá para descansar aqui (botão abaixo).');
+      nota('Uma sala segura, com uma fonte e um canto seco. Dá para descansar aqui (botão ao lado).');
+    } else if (s.tipo === 'deposito') {
+      devolver(M, s);
     }
     s.feita = true;
   }
   function entrar(M, s, salvar) {
+    if (M.atual !== s.id) M.ant = M.atual;
     M.atual = s.id;
     const primeira = !s.vista;
     s.vista = true;
-    RPG.relogio.avancar(camp(), 10);
+    const eraEscuro = escuro(M);
+    passar(M, 10);
+    if (eraEscuro) subirAmeaca(M, 1, 'andando no escuro');
+    if (primeira && s.chave) { s.chave = false; M.chaves = Math.min(20, M.chaves + 1); M.log.unshift('🗝️ O grupo achou uma chave!'); D().registrar('🗝️ O grupo achou uma chave em ' + s.nome + '.'); }
     if (primeira && !s.feita) resolver(M, s);
+    else if (s.tipo === 'deposito' && M.conf.length) devolver(M, s);
     salvar();
+    if (M.irBatalha) { M.irBatalha = false; aBatalha(); return true; }
+    return false;
   }
 
+
+  // ---------- ações da sala (parte 2) ----------
+  const A2 = () => RPG.eventos.aplicar;
+  function escutar(M, a) {
+    passar(M, 10);
+    const r = teste(M, 6 + Math.floor(M.dif / 2), bonBat(M, false), 'Escutar');
+    if (r.ok) {
+      const viz = vias(M, a).map((i) => sala(M, i)).filter(Boolean);
+      viz.forEach((q) => { q.ouvida = true; });
+      M.log.unshift('🔊 Ouviu: ' + (viz.map((q) => TIPOS[q.tipo][0] + ' ' + TIPOS[q.tipo][1]).join(' · ') || 'silêncio.'));
+    } else if (r.total <= 3) subirAmeaca(M, 1, 'barulho ao escutar');
+  }
+  function procurar(M, a) {
+    passar(M, 20);
+    const r = teste(M, 6 + M.dif, bonBat(M, false), 'Procurar');
+    if (!r.ok) return;
+    const f = D().ativa(); let achou = false;
+    if (a.seg === 'tesouro' && !a.segAchado) { const o = (30 + d(6) * 10) * M.dif; a.segAchado = true; achou = true; if (f) A2()({ ouro: o }, a.nome); const t = `🔍 Um esconderijo! +${o} de ouro.`; M.log.unshift(t); D().registrar('🗝️ ' + a.nome + ': ' + t); }
+    for (const i of a.lig) if (portaDe(M, a.id, i).t === 'secreta') { M.portas[pk(a.id, i)] = { t: 'aberta' }; achou = true; M.log.unshift('🔍 Uma porta secreta se revelou!'); }
+    if (!achou) M.log.unshift('🔍 Nada de especial por aqui.');
+  }
+  function resolverPend(M, s, acao) {
+    const df = M.dif;
+    if (s.pend === 'monstro') {
+      const ent = criaturas().find((e) => e.id === s.ref);
+      const atacar = (extra) => { if (ent) chamar(M, ent, s.qtd || 1, s.nome); subirAmeaca(M, 1, 'combate'); s.pend = ''; delete s.pend; M.irBatalha = true; if (extra) M.log.unshift(extra); };
+      if (acao === 'atacar') { M.log.unshift('⚔️ O grupo ataca primeiro!'); atacar(); }
+      else if (acao === 'esgueirar') {
+        passar(M, 10);
+        const r = teste(M, 6 + df, bonBat(M, false), 'Esgueirar-se');
+        if (r.ok) { s.evitada = true; delete s.pend; M.log.unshift(`🥷 O grupo passou sem ser visto por ${ent ? ent.nome : 'eles'}.`); }
+        else { const v = alvoForm(M, 'van'); if (v) ferir(v, 1); atacar(`🥷 Foram vistos! Emboscada: ${v ? v.nome : 'alguém'} sofre −1 de vida.`); }
+      }
+    } else if (s.pend === 'armadilha') {
+      if (acao === 'desarmar') {
+        passar(M, 15);
+        const r = teste(M, 6 + df, bonBat(M, true) + 0, 'Desarmar');
+        if (r.ok) {
+          s.armad = 'desarmada'; delete s.pend;
+          let t = '🔧 Armadilha desarmada.';
+          if (r.total >= r.dc + 3 && RPG.carpintaria && RPG.carpintaria.entregar) { const rec = RPG.carpintaria.RECEITAS.find((x) => x.id === 'espinhos'), f = ator(M); if (rec && f) { RPG.carpintaria.entregar(rec, 1, f); t += ' Ainda deu para levar a Armadilha de espinhos!'; } }
+          M.log.unshift(t); D().registrar('🗝️ ' + s.nome + ': ' + t);
+        } else { s.armad = 'disparada'; delete s.pend; M.log.unshift(`💥 Falhou e disparou! ${danoArmad(M)}.`); }
+      } else if (acao === 'contornar') {
+        passar(M, 15);
+        const r = teste(M, 6 + df, bonBat(M, false), 'Contornar');
+        delete s.pend; s.armad = r.ok ? 'desarmada' : 'disparada';
+        M.log.unshift(r.ok ? '🥾 O grupo contornou a armadilha.' : `🥾 Escorregaram e a armadilha pegou de raspão: ${danoArmad(M, true)}.`);
+      } else if (acao === 'atravessar') {
+        passar(M, 5); delete s.pend; s.armad = 'disparada';
+        M.log.unshift(`💥 O grupo atravessou correndo: ${danoArmad(M)}.`);
+      }
+    }
+  }
+  // porta trancada ou emperrada: janela com as formas de passar
+  function janelaPorta(M, a, b, salvar, depois) {
+    const k = pk(a.id, b.id), p = M.portas[k] || {};
+    const res = h('p', { class: 'md-res' }, '');
+    const corpo = h('div', { class: 'md-porta-corpo' });
+    const fechar = () => { const f = corpo.closest('.modal-fundo'); if (f) f.remove(); };
+    const abrir = (t) => { M.portas[k] = { t: 'aberta' }; M.log.unshift(t); D().registrar('🗝️ ' + t); salvar(); fechar(); entrar(M, b, salvar); depois(); };
+    const tenta = (min, dc, bon, rot, ruido) => {
+      passar(M, min);
+      const r = teste(M, dc, bon, rot);
+      if (r.ok) { if (ruido) subirAmeaca(M, 1, 'barulho na porta'); abrir(`A porta cedeu (${rot.toLowerCase()}).`); return; }
+      subirAmeaca(M, ruido ? 1 : (r.total <= 3 ? 2 : 1), 'barulho na porta');
+      res.textContent = r.txt; salvar();
+      if (M.irBatalha) { M.irBatalha = false; fechar(); aBatalha(); }
+    };
+    const btn = (txt, fn, desab) => h('button', { type: 'button', class: 'btn pequeno', disabled: !!desab, onClick: fn }, txt);
+    const bs = [];
+    if (p.t === 'trancada') {
+      bs.push(btn(`🗝️ Usar chave (${M.chaves})`, () => { M.chaves--; abrir('Uma chave abriu a porta.'); }, M.chaves <= 0));
+      bs.push(btn('🔧 Arrombar (20 min)', () => tenta(20, 6 + M.dif, bonBat(M, true), 'Arrombar', false)));
+      bs.push(btn('💪 Forçar (10 min, faz barulho)', () => tenta(10, 8 + M.dif, 0, 'Forçar', true)));
+    } else bs.push(btn('💪 Forçar (10 min, faz barulho)', () => tenta(10, 5 + M.dif, 0, 'Forçar', true)));
+    add(corpo, h('p', {}, p.t === 'trancada' ? '🔒 A porta está trancada. Chave, ferramentas ou força bruta (que faz barulho).' : '⚠️ A porta está emperrada. Só força bruta, e isso faz barulho.'), h('p', { class: 'dica' }, `Ferramentas ${temFerr() ? 'no grupo: +2 para arrombar.' : 'não encontradas (ajudam a arrombar).'}`), h('div', { class: 'md-acoes' }, ...bs), res);
+    RPG.modal({ titulo: '🚪 ' + (p.t === 'trancada' ? 'Porta trancada' : 'Porta emperrada'), corpo, botoes: [{ texto: 'Fechar' }] });
+  }
+
+  // ---------- Desfecho: o grupo caiu ----------
+  const blocosEq = (f) => f.blocos.filter((b) => (b.tipo === 'lista' || b.tipo === 'ataques') && !b.deRaca);
+  function limparBatalha() { const bt = camp().batalha; bt.inimigos = []; bt.selIni = ''; bt.emCombate = false; bt.caidos = {}; bt.rodada = 0; bt.masmorra = false; }
+  function levantar(f) { const v = (f.blocos || []).find((b) => b.auto === 'vida'); if (v) v.marcados = 1; if (RPG.blocos.recalcularVida) RPG.blocos.recalcularVida(f); }
+  function confiscar(M) {
+    M.conf = [];
+    for (const f of camp().grupo) {
+      const c = { fid: f.id, ouro: Math.max(0, Math.floor(Number(f.ouro) || 0)), blocos: [] };
+      for (const b of blocosEq(f)) if ((b.itens || []).length) { c.blocos.push({ bid: b.id, itens: b.itens }); b.itens = []; }
+      f.ouro = 0; M.conf.push(c);
+    }
+    // o Depósito dos guardas: sala que já existia vira depósito; senão, a mais distante que não seja o chefe
+    let dep = M.salas.find((s) => s.tipo === 'deposito');
+    if (!dep) { const cand = M.salas.filter((s) => s.tipo !== 'chefe' && s.tipo !== 'entrada'); dep = cand[cand.length - 1] || M.salas[M.salas.length - 1]; if (dep && dep.tipo !== 'entrada') { dep.tipo = 'deposito'; dep.nome = 'Depósito dos guardas'; dep.feita = false; dep.vista = false; } }
+    return dep;
+  }
+  function devolver(M, s) {
+    if (!M.conf.length) { s.txt = 'Prateleiras vazias: o que era do grupo já foi recuperado.'; return; }
+    let n = 0, ouro = 0;
+    for (const c of M.conf) {
+      const f = (camp().grupo || []).find((x) => x.id === c.fid); if (!f) continue;
+      ouro += c.ouro; f.ouro = (Number(f.ouro) || 0) + c.ouro;
+      for (const bl of c.blocos) { const b = f.blocos.find((x) => x.id === bl.bid); if (b) { b.itens = [...(b.itens || []), ...bl.itens]; n += bl.itens.length; } }
+    }
+    M.conf = [];
+    s.txt = `O grupo recupera tudo o que os guardas confiscaram: ${n} item(ns) e ${ouro} de ouro.`;
+    M.log.unshift(`${s.nome}: ${s.txt}`); D().registrar('🗝️ ' + s.txt);
+  }
+  function aoDerrota() {
+    const M = db(); if (!M.ativa) return;
+    const dr = RPG.dados.lancar('2d6'), roll = dr ? dr.total : d(6) + d(6);
+    const modA = M.ameaca >= 7 ? -2 : M.ameaca >= 4 ? -1 : 0, modD = M.dif >= 4 ? -1 : M.dif <= 1 ? 1 : 0;
+    const tot = roll + modA + modD, morte = RPG.jogo && RPG.jogo.ativo && RPG.jogo.ativo();
+    const res = tot >= 8 ? 'resgate' : tot >= 5 ? 'captura' : morte ? 'morte' : 'captura';
+    const quem = (camp().grupo || []).map((f) => f.nome).join(', ');
+    const aplicar = () => {
+      limparBatalha();
+      if (res === 'resgate') {
+        const f = D().ativa(); const tot2 = (camp().grupo || []).reduce((a, p) => a + (Math.floor(Number(p.ouro) || 0)), 0);
+        const custo = Math.floor(tot2 * 0.25);
+        let falta = custo; for (const p of camp().grupo) { const t = Math.min(falta, Math.floor(Number(p.ouro) || 0)); if (t > 0) { p.ouro -= t; falta -= t; } }
+        camp().grupo.forEach(levantar);
+        D().registrar(`🗝️ Resgatados da masmorra ${M.nome}: ${quem} acordam do lado de fora com 1 de Vida. Resgate pago: ${custo} ${RPG.moeda().nl}.`);
+        camp().masmorra = normalizar(null);
+      } else if (res === 'captura') {
+        const dep = confiscar(M);
+        camp().grupo.forEach(levantar);
+        M.atual = M.salas[0].id; M.luz = { min: 0, fonte: '' }; M.ameaca = Math.max(M.ameaca, 5); M.acum = 0;
+        M.log.unshift(`⛓️ Capturados! Itens e ouro foram para ${dep ? dep.nome : 'o depósito'}. Recuperem tudo e fujam.`);
+        D().registrar(`🗝️ ${quem} foram capturados na masmorra ${M.nome}: itens e ouro confiscados (Depósito dos guardas).`);
+      } else {
+        D().registrar(`🗝️ ${quem} morreram na masmorra ${M.nome}.`);
+        camp().masmorra = normalizar(null);
+        RPG.jogo.aoDerrota();
+      }
+      if (RPG.app && RPG.app.mudou) RPG.app.mudou();
+      if (res !== 'morte' && RPG.irPara) RPG.irPara('masmorra');
+    };
+    const txt = { resgate: `🚑 RESGATADOS. Alguém da cidade encontrou o grupo e o arrastou para fora. Os resgatadores cobraram 25% do ouro. Todos acordam com 1 de Vida.`, captura: `⛓️ CAPTURADOS. Os guardas da masmorra arrastam o grupo para uma cela. Itens e ouro foram confiscados e estão no Depósito dos guardas. Todos têm 1 de Vida: recuperem as coisas e fujam.`, morte: `💀 MORTOS. Ninguém viu o grupo cair. (Modo de jogo: a morte vale.)` }[res];
+    RPG.modal({ titulo: '🗝️ Todos caíram…', corpo: h('div', { class: 'local-dialogo' }, h('p', { class: 'alq-dado' }, `🎲 2d6 = ${roll}${modA ? ` ${modA} (Ameaça ${M.ameaca})` : ''}${modD ? ` ${modD > 0 ? '+' : ''}${modD} (dificuldade ${DIFS[M.dif][0]})` : ''} = ${tot}. (8+ resgate · 5–7 captura · 4 ou menos ${morte ? 'morte' : 'captura, pois o Modo de jogo está desligado'})`), h('p', {}, txt)), botoes: [{ texto: 'Continuar', tipo: 'primario', onClick: aplicar }] });
+  }
+
+  // ---------- entrada ilustrada ----------
+  function entrada(ponto, ctx, volta) {
+    const corpo = h('div', { class: 'cl-cena md-cena-entrada' + (ponto.imagem ? '' : ' sem-img'), style: ponto.imagem ? urlCss(ponto.imagem) : '' });
+    const M = db(), df = dif(ponto.masmorraDif), tema = TEMAS[ponto.masmorraTema] ? ponto.masmorraTema : 'cripta';
+    const mesma = M.ativa && M.pontoId === ponto.id, outra = M.ativa && !mesma;
+    const tira = () => { const m = corpo.closest('.modal-fundo'); if (m) m.remove(); };
+    const fs = fontes(), temLuz = fs.some((f) => f.qtd > 0);
+    const cartaLuz = h('div', { class: 'md-luzes' }, ...fs.map((f) => h('div', { class: 'md-luz-item' + (f.qtd ? '' : ' zero') }, h('span', { class: 'md-luz-ic', 'aria-hidden': 'true' }, f.k === 'lampiao' ? '🏮' : f.k === 'tocha' ? '🔥' : '🕯️'), h('strong', {}, f.nome), h('small', {}, `${f.qtd} · ${dur(f.min)}${f.gasta ? '' : ' (não gasta)'}`))));
+    const descer = () => {
+      const ir = () => { tira(); gerar({ nome: ponto.nome, tema, dif: df, criaturas: (ponto.masmorraCriaturas || []).filter(Boolean), chefe: ponto.masmorraChefe || '', pontoId: ponto.id, pontoNome: ponto.nome || '' }); if (RPG.app && RPG.app.mudou) RPG.app.mudou(); RPG.irPara('masmorra'); };
+      if (!temLuz) RPG.modal({ titulo: '🌑 Sem luz', corpo: h('p', {}, 'O grupo não tem tocha, vela nem lampião. No escuro as armadilhas pegam de surpresa e a Ameaça sobe a cada passo. Descer assim mesmo?'), botoes: [{ texto: 'Voltar' }, { texto: 'Descer no escuro', tipo: 'primario', onClick: ir }] });
+      else ir();
+    };
+    add(corpo, h('div', { class: 'cl-topo' }, h('h2', { class: 'cl-nome' }, ponto.nome || 'Masmorra'), h('span', { class: 'cl-rank md-dif', style: `color:${DIFS[df][1]}` }, `${'★'.repeat(df)}${'☆'.repeat(5 - df)} ${DIFS[df][0]}`)),
+      h('p', { class: 'md-sub' }, `${TEMAS[tema].nome} · quanto mais tempo e barulho, mais a Ameaça sobe. Levem luz.`),
+      h('div', { class: 'md-painel' }, h('strong', {}, '🔥 Luz do grupo'), cartaLuz, !temLuz ? h('p', { class: 'cl-trava' }, 'Nenhuma fonte de luz no inventário nem nos Materiais.') : null),
+      h('div', { class: 'md-painel' }, h('strong', {}, '☠️ Ameaça'), h('small', {}, 'Sobe com o tempo, os combates e o barulho. Em 4 vem uma ronda, em 7 uma ronda reforçada e em 10 o chefe sai atrás do grupo.')),
+      outra ? h('p', { class: 'cl-trava' }, `O grupo já está em outra masmorra (${M.nome}).`) : null,
+      h('div', { class: 'md-botoes' }, mesma ? h('button', { type: 'button', class: 'btn primario', onClick: () => { tira(); RPG.irPara('masmorra'); } }, '🗝️ Continuar a descida') : h('button', { type: 'button', class: 'btn primario', disabled: outra, onClick: descer }, '🪜 Descer')));
+    RPG.modal({ titulo: '🗝️ Masmorra', corpo, botoes: [{ texto: '‹ Voltar', onClick: volta }], classe: 'coliseu-modal' });
+  }
+  const add = (el, ...c) => el.append(...c.filter((x) => x !== null && x !== undefined && x !== false));
+
+  // ---------- tela da masmorra ativa ----------
   function render(container, c0, o) {
     const salvar = () => o.mudou();
     const redesenhar = () => render(container, c0, o);
     const M = db();
     if (!M.ativa) {
-      const n = h('input', { type: 'number', min: 5, max: 20, value: 9, class: 'we-peso', 'aria-label': 'Número de salas' });
+      const n = h('input', { type: 'number', min: 5, max: 20, value: 10, class: 'we-peso', 'aria-label': 'Número de salas' });
       const t = h('select', { class: 'sel' }, ...Object.entries(TEMAS).map(([k, v]) => h('option', { value: k }, v.nome)));
+      const dd = h('select', { class: 'sel', 'aria-label': 'Dificuldade' }, ...Object.entries(DIFS).map(([k, v]) => h('option', { value: k, selected: k === '2' }, `${'★'.repeat(+k)} ${v[0]}`)));
       container.replaceChildren(h('div', { class: 'or-pagina' }, h('header', { class: 'mapa-cab' }, h('h2', { class: 'wiki-titulo-fixo' }, '🗝️ Masmorra')),
-        h('section', { class: 'or-card' }, h('p', { class: 'dica' }, 'Gera um mapa de salas ligadas por portas. As salas só aparecem quando o grupo chega perto; cada uma guarda uma surpresa: criaturas (vão para a Batalha), tesouros, armadilhas, enigmas e salas de descanso. A sala mais distante abriga o chefe.'),
-          h('div', { class: 'or-linha' }, h('label', {}, 'Tema ', t), h('label', {}, 'Salas ', n), h('button', { type: 'button', class: 'btn primario', onClick: () => { gerar(lim(+n.value || 9, 5, 20), t.value); salvar(); redesenhar(); } }, '🎲 Gerar masmorra')))));
+        h('section', { class: 'or-card' }, h('p', { class: 'dica' }, 'As masmorras de verdade ficam nos locais da cidade ou do mapa que você marcar na Wiki como "masmorra" (com imagem, dificuldade e criaturas). Aqui você também pode gerar uma masmorra rápida, só para jogar agora. Leve tocha, vela ou lampião: a luz acaba e a Ameaça sobe com o tempo.'),
+          h('div', { class: 'or-linha' }, h('label', {}, 'Tema ', t), h('label', {}, 'Dificuldade ', dd), h('label', {}, 'Salas ', n), h('button', { type: 'button', class: 'btn primario', onClick: () => { gerar({ n: lim(+n.value || 10, 5, 20), tema: t.value, dif: +dd.value }); salvar(); redesenhar(); } }, '🎲 Gerar masmorra rápida')))));
       return;
     }
     const atual = sala(M, M.atual);
+    const nada = escuro(M);
     const visiveis = new Set();
-    for (const s of M.salas) if (s.vista) { visiveis.add(s.id); s.lig.forEach((i) => visiveis.add(i)); }
+    for (const s of M.salas) if (s.vista) { visiveis.add(s.id); vias(M, s).forEach((i) => visiveis.add(i)); }
     const lista = M.salas.filter((s) => visiveis.has(s.id));
     const xs = lista.map((s) => s.x), ys = lista.map((s) => s.y);
     const x0 = Math.min(...xs), y0 = Math.min(...ys), W = Math.max(...xs) - x0 + 1, H = Math.max(...ys) - y0 + 1;
-    const vizinhas = new Set(atual.lig);
+    const vizinhas = new Set(vias(M, atual));
     const cell = (s) => {
-      const v = s.vista;
-      const ehAtual = s.id === M.atual;
-      const portas = DIR.map(([dx, dy], i) => { const o2 = M.salas.find((q) => q.x === s.x + dx && q.y === s.y + dy); return o2 && s.lig.includes(o2.id) && (v || o2.vista) ? ['▲', '▶', '▼', '◀'][i] : ''; });
-      return h('button', { type: 'button', class: 'md-sala md-' + (v ? s.tipo : 'oculta') + (ehAtual ? ' atual' : '') + (vizinhas.has(s.id) && !ehAtual ? ' alcance' : ''), style: `grid-column:${s.x - x0 + 1};grid-row:${s.y - y0 + 1}`, disabled: !(vizinhas.has(s.id) || ehAtual), title: v ? s.nome : 'Sala desconhecida', 'aria-label': v ? s.nome : 'Sala desconhecida', onClick: () => { if (ehAtual) return; if (RPG.emBatalha && RPG.emBatalha()) return RPG.avisoBatalha(); entrar(M, s, salvar); redesenhar(); } },
-        h('span', { class: 'md-ic' }, ehAtual ? '🧍' : v ? TIPOS[s.tipo][0] : '❔'), h('small', {}, v ? s.nome : '???'),
+      const v = s.vista, ehAtual = s.id === M.atual;
+      const portas = DIR.map(([dx, dy], i) => { const o2 = M.salas.find((q) => q.x === s.x + dx && q.y === s.y + dy); return o2 && s.lig.includes(o2.id) && portaDe(M, s.id, o2.id).t !== 'secreta' && (v || o2.vista) ? ['▲', '▶', '▼', '◀'][i] : ''; });
+      const pt = vizinhas.has(s.id) && !ehAtual ? portaDe(M, M.atual, s.id).t : '';
+      const dica = v || s.ouvida || (M.papeis.mapa && vizinhas.has(s.id));
+      return h('button', { type: 'button', class: 'md-sala md-' + (v ? s.tipo : 'oculta') + (ehAtual ? ' atual' : '') + (vizinhas.has(s.id) && !ehAtual ? ' alcance' : ''), style: `grid-column:${s.x - x0 + 1};grid-row:${s.y - y0 + 1}`, disabled: !(vizinhas.has(s.id) || ehAtual), title: v ? s.nome : dica ? 'Sala ' + TIPOS[s.tipo][1].toLowerCase() + ' (ouvida)' : 'Sala desconhecida', 'aria-label': v ? s.nome + (ehAtual ? ' (aqui)' : '') : 'Sala desconhecida',
+        onClick: () => { if (ehAtual) return; if (pt === 'trancada' || pt === 'emperrada') { janelaPorta(M, atual, s, salvar, () => { if (container.isConnected) redesenhar(); }); return; } entrar(M, s, salvar); if (container.isConnected) redesenhar(); } },
+        h('span', { class: 'md-ic' }, ehAtual ? '🧍' : v ? TIPOS[s.tipo][0] : dica ? TIPOS[s.tipo][0] + '?' : '❔'), h('small', {}, v ? s.nome : '???'),
+        pt === 'trancada' ? h('i', { class: 'md-chv', title: 'Porta trancada' }, '🔒') : pt === 'emperrada' ? h('i', { class: 'md-chv', title: 'Porta emperrada' }, '⚠️') : null,
         ...portas.map((p, i) => (p ? h('i', { class: 'md-porta md-p' + i }, p) : null)).filter(Boolean));
     };
     const exploradas = M.salas.filter((s) => s.vista).length;
     const chefe = M.salas.find((s) => s.tipo === 'chefe');
     const descObs = atual.tipo === 'descanso' && !atual.descansou;
-    container.replaceChildren(h('div', { class: 'or-pagina' },
-      h('header', { class: 'mapa-cab' }, h('h2', { class: 'wiki-titulo-fixo' }, '🗝️ ' + M.nome), h('span', { class: 'dica' }, `${exploradas}/${M.salas.length} salas exploradas${chefe && chefe.vista ? ' · chefe encontrado' : ''}`)),
+    const fs = fontes();
+    const pips = Array.from({ length: 10 }, (_, i) => h('i', { class: 'md-pip' + (i < M.ameaca ? ' on' : '') + ([3, 6, 9].includes(i) ? ' marco' : '') }));
+    const selForm = (f) => h('select', { class: 'sel', 'aria-label': 'Posição de ' + f.nome, onChange: (e) => { M.form[f.id] = e.target.value; salvar(); } }, ...[['van', '🛡️ Vanguarda'], ['meio', '⚔️ Meio'], ['reta', '🏹 Retaguarda']].map(([k, t]) => h('option', { value: k, selected: (M.form[f.id] || 'meio') === k }, t)));
+    const selPapel = (chave, rot) => h('label', { class: 'md-papel' }, rot + ' ', h('select', { class: 'sel', onChange: (e) => { M.papeis[chave] = e.target.value; salvar(); } }, h('option', { value: '' }, '— ninguém —'), ...membros().map((f) => h('option', { value: f.id, selected: M.papeis[chave] === f.id }, f.nome))));
+    const formacao = membros().length ? h('section', { class: 'or-card md-form' }, h('h3', {}, '🛡️ Formação do grupo'),
+      h('p', { class: 'dica' }, 'A vanguarda leva mais golpes e armadilhas; a retaguarda leva menos. Os papéis dão bônus.'),
+      ...membros().map((f) => h('div', { class: 'md-membro' }, h('strong', {}, f.nome), selForm(f))),
+      selPapel('batedor', '🥷 Batedor (+2 em escutar, procurar, esgueirar…)'), selPapel('luz', '🔥 Carregador de Luz (+25% de luz ao acender)'), selPapel('mapa', '🗺️ Mapeador (vê o tipo das salas vizinhas)')) : null;
+    const luzPct = M.luz.min > 0 ? Math.min(100, (M.luz.min / 360) * 100) : 0;
+    const acaoBtn = (txt, fn, desab) => h('button', { type: 'button', class: 'btn pequeno', disabled: !!desab, onClick: () => { fn(); salvar(); if (M.irBatalha) { M.irBatalha = false; aBatalha(); } else if (container.isConnected) redesenhar(); } }, txt);
+    const caminhos = [];
+    if (atual.pend === 'monstro') {
+      const e = criaturas().find((x) => x.id === atual.ref);
+      caminhos.push(acaoBtn(`⚔️ Atacar ${atual.qtd || 1}× ${e ? e.nome : 'eles'}`, () => resolverPend(M, atual, 'atacar')));
+      caminhos.push(acaoBtn('🥷 Esgueirar-se (10 min)', () => resolverPend(M, atual, 'esgueirar')));
+      if (M.ant && M.ant !== atual.id) caminhos.push(acaoBtn('↩️ Recuar (10 min)', () => { passar(M, 10); M.atual = M.ant; M.log.unshift('↩️ O grupo recuou em silêncio.'); }));
+    }
+    if (atual.pend === 'armadilha') {
+      caminhos.push(acaoBtn(temFerr() ? '🔧 Desarmar (15 min)' : '🔧 Desarmar (precisa de Ferramentas)', () => resolverPend(M, atual, 'desarmar'), !temFerr()));
+      caminhos.push(acaoBtn('🥾 Contornar (15 min)', () => resolverPend(M, atual, 'contornar')));
+      caminhos.push(acaoBtn('💥 Atravessar correndo (5 min)', () => resolverPend(M, atual, 'atravessar')));
+    }
+    if (!atual.pend) {
+      caminhos.push(acaoBtn('🔊 Escutar (10 min)', () => escutar(M, atual)));
+      caminhos.push(acaoBtn('🔍 Procurar (20 min)', () => procurar(M, atual)));
+    }
+    if (descObs) caminhos.push(acaoBtn('🛏️ Descansar (1 h)', () => { (camp().grupo || []).forEach((p) => { const b = (p.blocos || []).find((x) => x.auto === 'vida'); if (b && b.total) b.marcados = Math.min(b.total, (b.marcados || 0) + 2); }); atual.descansou = true; subirAmeaca(M, -3); passar(M, 60, true); D().registrar('🗝️ O grupo descansou em ' + atual.nome + ' (+2 de vida, −3 de Ameaça).'); }));
+    caminhos.push(acaoBtn('🤫 Esperar em silêncio (30 min)', () => { passar(M, 30, true); subirAmeaca(M, -1); M.log.unshift('🤫 O grupo espera em silêncio: −1 de Ameaça.'); }));
+    if (nada || M.luz.min < 60) caminhos.push(acaoBtn('🔥 Acender uma luz', () => { if (!acender(M, false)) RPG.toast('Não há tocha, vela nem lampião.'); }, fs.every((f) => f.qtd <= 0)));
+    if (atual.tipo === 'entrada') caminhos.push(h('button', { type: 'button', class: 'btn pequeno', onClick: async () => { if (await RPG.confirmar('Sair da masmorra? O que o grupo carrega, fica com ele; a masmorra é encerrada.', 'Sair')) { D().registrar(`🗝️ O grupo saiu da masmorra ${M.nome} (${dur(M.tempo)} lá dentro).`); camp().masmorra = normalizar(null); salvar(); redesenhar(); } } }, '🚪 Sair da masmorra'));
+    container.replaceChildren(h('div', { class: 'or-pagina md-pagina' },
+      h('header', { class: 'mapa-cab' }, h('h2', { class: 'wiki-titulo-fixo' }, '🗝️ ' + M.nome), h('span', { class: 'cl-rank md-dif', style: `color:${DIFS[M.dif][1]}` }, `${'★'.repeat(M.dif)}${'☆'.repeat(5 - M.dif)} ${DIFS[M.dif][0]}`), h('span', { class: 'dica' }, `${exploradas}/${M.salas.length} salas · ${dur(M.tempo)} lá dentro${chefe && chefe.vista ? ' · chefe encontrado' : ''}`)),
+      h('div', { class: 'md-hud' },
+        h('div', { class: 'md-medidor' + (nada ? ' apagada' : '') }, h('strong', {}, nada ? '🌑 Sem luz' : `🔥 ${M.luz.fonte || 'Luz'}: ${dur(M.luz.min)}`), h('div', { class: 'md-barra-luz' }, h('i', { style: `width:${luzPct}%` })), h('small', {}, fs.map((f) => `${f.nome}s ${f.qtd}`).join(' · '))),
+        h('div', { class: 'md-medidor' }, h('strong', {}, `☠️ Ameaça ${M.ameaca}/10`), h('div', { class: 'md-pips', role: 'img', 'aria-label': `Ameaça ${M.ameaca} de 10` }, ...pips), h('small', {}, 'Ronda em 4 · reforçada em 7 · Despertar em 10')),
+        h('div', { class: 'md-medidor' }, h('strong', {}, `🗝️ Chaves ${M.chaves}`), h('small', {}, 'Abrem portas trancadas'))),
+      M.conf.length ? h('p', { class: 'cl-aviso' }, '⛓️ Itens e ouro do grupo estão confiscados no Depósito dos guardas. Encontrem a sala e recuperem tudo.') : null,
       h('div', { class: 'or-grade' },
-        h('div', { class: 'or-col' }, h('section', { class: 'or-card' }, h('h3', {}, 'Mapa'), h('div', { class: 'md-grade', style: `grid-template-columns:repeat(${W},minmax(86px,1fr))` }, ...lista.map(cell)), h('small', { class: 'dica' }, 'Clique numa sala ligada (brilhando) para entrar. Cada passo leva 10 minutos.'))),
+        h('div', { class: 'or-col' }, h('section', { class: 'or-card md-perg' }, h('h3', {}, 'Mapa'), h('div', { class: 'md-grade', style: `grid-template-columns:repeat(${W},minmax(86px,1fr))` }, ...lista.map(cell)), h('small', { class: 'dica' }, 'Clique numa sala ligada (brilhando) para entrar. Cada passo leva 10 minutos.'))),
         h('div', { class: 'or-col' },
-          h('section', { class: 'or-card' }, h('h3', {}, `${TIPOS[atual.tipo][0]} ${atual.nome}`), h('p', {}, atual.txt || '—'),
-            descObs ? h('button', { type: 'button', class: 'btn', onClick: () => { (camp().grupo || []).forEach((p) => { const b = (p.blocos || []).find((x) => x.auto === 'vida'); if (b && b.total) b.marcados = Math.min(b.total, (b.marcados || 0) + 2); }); atual.descansou = true; RPG.relogio.avancar(camp(), 60); D().registrar('🛏️ O grupo descansou na masmorra (+2 de vida).'); salvar(); redesenhar(); } }, '🛏️ Descansar aqui (+2 de vida, 1 h)') : null),
+          h('section', { class: 'or-card' }, h('h3', {}, `${TIPOS[atual.tipo][0]} ${atual.nome}`), h('p', {}, atual.txt || '—'), h('div', { class: 'md-acoes' }, ...caminhos)),
+          formacao,
           h('section', { class: 'or-card' }, h('h3', {}, '📜 Diário da masmorra'), ...(M.log.length ? M.log.slice(0, 10).map((l) => h('div', { class: 'or-item' }, h('div', { class: 'or-item-txt' }, h('span', {}, l)))) : [h('p', { class: 'vazio' }, 'Nada ainda.')]),
             h('button', { type: 'button', class: 'btn-mini', onClick: async () => { if (await RPG.confirmar('Encerrar e apagar esta masmorra?', 'Encerrar')) { camp().masmorra = normalizar(null); salvar(); redesenhar(); } } }, 'Encerrar masmorra'))))));
   }
-  RPG.masmorra = { render, gerar, normalizar, db, TIPOS };
+  RPG.masmorra = { render, gerar, normalizar, db, TIPOS, entrada, aoDerrota, passar, subirAmeaca, acender, fontes, DIFS, disparar, confiscar, devolver };
 })();

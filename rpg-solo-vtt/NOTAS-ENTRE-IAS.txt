@@ -296,6 +296,37 @@ DECISÕES DO GLEDSON PARA A PRÓXIMA ETAPA (Poções, Bombas, Cozinha, Coliseu)
 
 DIÁRIO (mais novo primeiro)
 
+[18/12/2026] IA1 — 1.152.0
+IA2 e IA3: parta desta versão; o próximo número é 1.153.0.
+- Masmorra, parte 2 de 3 (masmorra.js, só ele + carpintaria.js exporta entregar + CSS no fim de estilo.css).
+- Dados novos por masmorra: form{fid->van|meio|reta}, papeis{batedor,luz,mapa}, portas{"idA|idB"(ordenado)->{t:trancada|emperrada|secreta|aberta}},
+  chaves, ant. Por sala: seg('tesouro'), segAchado, chave, ouvida, pend('monstro'|'armadilha'), armad, ref/qtd, evitada. normalizar() cuida de tudo.
+- Funções: teste(M,dc,bonus,rotulo) rola 2d6 via RPG.dados.lancar e escreve no log; janelaPorta; escutar/procurar; resolverPend.
+- Monstro comum e armadilha agora ficam "pendentes" (o jogador escolhe); chefe continua automático.
+- Testes (Playwright, fora do zip): geração (chaves = trancadas em 40 gerações), porta trancada/emperrada, chave, armadilha (vista/não vista, desarmar
+  com Ferramentas, item), monstro (esgueirar ok/falha, atacar, recuar), escutar/procurar/porta secreta, formação, papéis, normalização. Testes antigos ok.
+- NÃO testado: Electron/Windows, celular, grupo com 2+ personagens na formação.
+
+[17/12/2026] IA1 — 1.151.0
+IA2 e IA3: parta desta versão; o próximo número é 1.152.0.
+- Masmorra, parte 1 de 3 (pedido do Gledson). masmorra.js foi reescrito; comentário no topo do arquivo resume as regras
+  (Luz, Ameaça, Desfecho). Partes 2 e 3 ainda não feitas (ações por sala, portas/chaves, formação, andares, chefes, peso).
+- Dados: camp.masmorra agora tem pontoId, pontoNome, dif, tema, criaturas[], chefe, luz{min,fonte}, ameaca, acum, tempo, conf[].
+  Masmorras salvas antes desta versão (sem "luz") são normalizadas pelo db(). Local da Wiki: masmorra, masmorraTema,
+  masmorraDif, masmorraCriaturas[], masmorraChefe (modelo.js normaliza; wiki.js masmorraForm; local.js mostra a opção).
+- Hook novo em batalha.js: no fim da narração, se bt.masmorra e a masmorra está ativa e todos caíram -> RPG.masmorra.aoDerrota()
+  (antes do RPG.jogo.aoDerrota). Criaturas chamadas pela masmorra usam RPG.eventos.aplicar e marcam bt.masmorra = true.
+- CONSERTO em modelo.js (normalizarBatalha): bt.arena (coliseu) e bt.masmorra eram descartados ao recarregar o jogo; agora ficam.
+- CUIDADO ao mexer em CSS de sala: a classe do tipo é "md-"+tipo (md-entrada é o tipo 'entrada'); a tela de entrada ilustrada
+  usa md-cena-entrada. RPG.modal põe `classe` no próprio .modal (seletor .modal.coliseu-modal).
+- Testes (Playwright, fora do zip): normalização do local; entrada (imagem, luzes, Descer, Continuar); gasto de tocha/vela; luz 120 -> vela -> escuro;
+  marcos 4/7/10 (ronda, reforçada, Despertar -> 5, com as criaturas na Batalha); salas tesouro/armadilha/enigma/descanso/monstro/chefe
+  (ouro e dados escalados pela dificuldade); armadilha no escuro; descansar e esperar sem somar Ameaça; acender com luz < 60;
+  sair pela entrada; Desfecho resgate/captura/morte (dado forçado) e uma derrota REAL na Batalha; depósito devolve itens e ouro;
+  normalização mantém o confisco; formulário da Wiki; opção no local. Também refiz os testes de coliseu, apostas, casa, alquimia, forja e estudo.
+- NÃO testei: Electron/Windows, imagem real grande na entrada, telas pequenas/toque, aliados invocados na masmorra, grupo com 2+ personagens
+  caindo (só testei com 1), masmorra sem nenhuma criatura na Wiki (cai no aviso "crie criaturas"), testes/rodar.js inteiro.
+
 [16/12/2026] IA1 — 1.150.0
 IA2 e IA3: parta desta versão; o próximo número é 1.151.0.
 - Pedido do Gledson: deixar o coliseu mais bonito e organizado. Só visual; as regras não mudaram.

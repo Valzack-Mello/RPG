@@ -1,4 +1,27 @@
-# RPG Solo VTT — versão 1.150.0
+# RPG Solo VTT — versão 1.152.0
+
+## Novidades da versão 1.152.0
+
+**Masmorra, parte 2 de 3: ações por sala, portas e chaves, armadilhas e formação do grupo.** Todas as rolagens (2d6 + bônus contra a dificuldade) aparecem no diário da masmorra.
+- **Ações em cada sala:** 🔊 **Escutar** (10 min: mostra o tipo das salas vizinhas; resultado muito baixo faz barulho) e 🔍 **Procurar** (20 min: acha o esconderijo com ouro e portas secretas da sala).
+- **Portas:** algumas são **trancadas** (🔒: use uma 🗝️ chave, arrombe com 🔧 ferramentas ou force) e outras **emperradas** (⚠️: só força, e faz barulho). Cada porta trancada tem uma chave escondida numa sala que dá para alcançar sem ela. Há também **portas secretas** (só aparecem ao Procurar).
+- **Criaturas:** ao entrar na sala o grupo escolhe: ⚔️ atacar primeiro, 🥷 **esgueirar-se** (se falhar, emboscada) ou ↩️ recuar.
+- **Armadilhas:** se o grupo percebe, escolhe 🔧 desarmar (precisa de Ferramentas; com sucesso alto leva uma **Armadilha de espinhos** da Carpintaria), 🥾 contornar ou 💥 atravessar correndo. No escuro, dispara sozinha.
+- **🛡️ Formação do grupo:** cada personagem fica na vanguarda, no meio ou na retaguarda (a vanguarda leva mais armadilhas e emboscadas). **Papéis:** 🥷 Batedor (+2 nos testes), 🔥 Carregador de Luz (+25% de luz ao acender) e 🗺️ Mapeador (vê o tipo das salas vizinhas).
+- Masmorras antigas continuam funcionando.
+
+## Novidades da versão 1.151.0
+
+**Masmorra, parte 1 de 3: entrada, Luz, Ameaça e dificuldade.**
+- **Local de masmorra na Wiki** (aba Geral do local, quadro "🗝️ Masmorra"): tema (Cripta, Caverna, Ruína, Esgoto, Laboratório), **dificuldade de 1 a 5 estrelas** (Fácil, Moderada, Difícil, Mortal, Lendária), as criaturas que moram lá e o chefe. A **imagem do local vira a tela de entrada**.
+- No local aparece **🗝️ Entrar na masmorra**: tela com a imagem ao fundo, a dificuldade, a **Luz do grupo** (lampião, tochas e velas que o grupo tem) e o botão **🪜 Descer**. As salas são **sorteadas a cada descida**. A aba **Masmorra** continua gerando uma masmorra rápida (agora com dificuldade).
+- **🔥 Luz:** tocha 2 h e vela 1 h (gastam 1 do inventário ou dos Materiais); lampião, lamparina ou lanterna 6 h (não gasta). A luz passa com o relógio dentro da masmorra e, ao apagar, acende a próxima fonte sozinha. **Sem luz:** a armadilha dispara sem chance de perceber e cada passo soma +1 de Ameaça.
+- **☠️ Ameaça (0 a 10):** sobe com o tempo (+1 a cada 90, 75, 60, 45 ou 30 min, conforme a dificuldade), com cada combate, com enigma errado e com passos no escuro. **Em 4** vem uma ronda; **em 7**, uma ronda reforçada; **em 10**, **o Despertar**: o chefe sai atrás do grupo e a Ameaça cai para 5. **Descansar** numa sala de descanso tira 3 (+2 de Vida, 1 h) e **esperar em silêncio** (30 min) tira 1; os dois não somam Ameaça pelo tempo.
+- **Dificuldade muda tudo:** mais salas, mais criaturas e armadilhas, menos descanso, e também mais ouro nos tesouros e no chefe. Armadilha: 2d6 contra 5 + dificuldade (dados à mostra); enigma: 2d6 contra 6 + metade da dificuldade.
+- **Se o grupo inteiro cair na masmorra:** rola 2d6 (Ameaça 4+ dá −1 e 7+ dá −2; dificuldade 4+ dá −1 e 1 dá +1). **8 ou mais: resgate** (os resgatadores levam 25% do ouro; todos saem com 1 de Vida). **5 a 7: captura** (acordam na entrada com 1 de Vida, e os itens e o ouro ficam no **🔒 Depósito dos guardas**, que é uma sala da masmorra; recuperem tudo e fujam). **4 ou menos: morte**, só se o Modo de jogo estiver ligado; sem ele vira captura.
+- **Visual:** barra da Luz, 10 marcas de Ameaça (com os marcos 4, 7 e 10), mapa em pergaminho e o grupo na sala atual. Só CSS.
+- Vem a seguir: **parte 2** (ações por sala com dados: escutar, procurar, esgueirar, arrombar e forçar; portas e chaves; armadilhas com ferramentas; formação do grupo) e **parte 3** (andares com escada, chefes com regra própria, peso do butim e salas especiais).
+- **Conserto:** a luta de arena do coliseu e a marca de batalha de masmorra se perdiam ao fechar e abrir o jogo no meio de um torneio (a luta voltava a ser comum, com saque). Agora são guardadas.
 
 ## Novidades da versão 1.150.0
 

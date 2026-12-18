@@ -5442,3 +5442,38 @@ svg[data-tok="1"] .grupo-mini .grupo-tk { display: inline; }
 .cl-resultado.ganhou { background: #cfe8c3; color: #1f4d1a; } .cl-resultado.perdeu { background: #f0cfc7; color: #6a231a; } .cl-resultado.emp { background: #e3dcc9; }
 .cl-regras summary { cursor: pointer; font-size: .85rem; color: #ffe2a3; }
 @media (max-width: 640px) { .cl-vs-grade { grid-template-columns: 1fr; } .cl-vs { text-align: center; } .cl-ranks { grid-template-columns: 1fr 1fr; } }
+
+/* ===== Masmorra (1.151): entrada ilustrada, Luz, Ameaça, mapa em pergaminho ===== */
+.md-cena-entrada { min-height: 380px; justify-content: flex-end; }
+.md-sub { margin: 0; color: #e9d9b8; text-shadow: 0 1px 3px #000; }
+.cl-rank.md-dif { letter-spacing: .06em; }
+.md-painel { display: flex; flex-direction: column; gap: 6px; padding: 10px 12px; border-radius: 10px; background: rgba(24,17,11,.82); border: 1px solid rgba(255,226,163,.3); }
+.md-painel strong { color: #ffe2a3; }
+.md-painel small { opacity: .85; }
+.md-luzes { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; }
+.md-luz-item { display: grid; grid-template-columns: auto 1fr; column-gap: 8px; align-items: center; padding: 6px 8px; border-radius: 8px; background: rgba(255,170,60,.1); border: 1px solid rgba(255,170,60,.45); }
+.md-luz-item.zero { opacity: .45; filter: grayscale(.8); border-color: rgba(255,255,255,.2); }
+.md-luz-ic { grid-row: span 2; font-size: 1.5rem; }
+.md-luz-item small { opacity: .85; }
+.md-botoes { display: flex; justify-content: flex-end; gap: 8px; }
+.md-hud { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px; margin-bottom: 10px; }
+.md-medidor { display: flex; flex-direction: column; gap: 4px; padding: 8px 12px; border-radius: 10px; background: var(--painel, #1b1e25); border: 1px solid var(--borda, #333); }
+.md-medidor.apagada { border-color: #6a4040; background: #1d1517; }
+.md-barra-luz { height: 10px; border-radius: 999px; background: #000; border: 1px solid rgba(255,170,60,.4); overflow: hidden; }
+.md-barra-luz i { display: block; height: 100%; background: linear-gradient(90deg, #b8501c, #ffb43a); }
+.md-pips { display: flex; gap: 4px; }
+.md-pip { flex: 1; height: 12px; border-radius: 3px; background: #2a2a30; border: 1px solid #444; }
+.md-pip.marco { border-color: #b89a63; }
+.md-pip.on { background: #c9a43a; border-color: #e8c466; }
+.md-pip.on:nth-child(n+4) { background: #d9822a; } .md-pip.on:nth-child(n+7) { background: #d6455d; border-color: #ff8a9a; }
+.md-perg { background: radial-gradient(120% 100% at 50% 0%, #4a3a26, #2b2117 70%); border: 1px solid #8a6a3f; }
+.md-perg .md-grade { padding: 6px; }
+.md-acoes { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+
+/* Masmorra parte 2 (1.152): portas, formação, ações */
+.md-sala { position: relative; }
+.md-chv { position: absolute; top: 2px; right: 3px; font-style: normal; font-size: .85rem; filter: drop-shadow(0 1px 1px #000); }
+.md-res { margin: 8px 0 0; padding: 6px 8px; border-left: 3px solid var(--destaque); background: rgba(0,0,0,.18); font-size: .9rem; }
+.md-res:empty { display: none; }
+.md-form .md-membro { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 6px 0; }
+.md-form .md-papel { display: flex; flex-direction: column; gap: 3px; margin-top: 8px; font-size: .88rem; }

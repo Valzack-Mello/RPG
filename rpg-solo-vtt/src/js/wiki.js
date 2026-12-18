@@ -2390,7 +2390,8 @@
         h('label', { class: 'we-linha' }, 'Personagem dono (da Wiki) ', h('select', { class: 'sel', onChange: (ev) => (ev.target.value ? (e.proprietarioRef = ev.target.value) : delete e.proprietarioRef, o.mudou()) }, h('option', { value: '' }, '— nenhum (usar só o nome abaixo) —'), entradasDe('personagens').map((x) => h('option', { value: x.id, selected: e.proprietarioRef === x.id }, x.nome)))),
         h('div', { class: 'we-linha-par' }, txt('Proprietário', 'proprietario', 'nome do dono'), horarioForm(e)),
         bancoForm(e),
-        coliseuForm(e)
+        coliseuForm(e),
+        masmorraForm(e)
         ),
         h('div', { class: 'we-sec', 'data-sec': 'comercio' },
         ehGuilda(e) ? null : h('label', { class: 'we-linha' }, 'Paga em ', h('select', { class: 'sel', onChange: (ev) => { ev.target.value === 'mg' ? (e.moeda = 'mg') : delete e.moeda; o.mudou(); } }, h('option', { value: '', selected: e.moeda !== 'mg' }, RPG.moeda().nome), h('option', { value: 'mg', selected: e.moeda === 'mg' }, 'Moedas da Guilda (M.G.)'))),
@@ -2470,6 +2471,24 @@
         h('label', { class: 'chk' }, h('input', { type: 'checkbox', checked: !!e.banco, onChange: (ev) => { ev.target.checked ? (e.banco = true) : (delete e.banco, delete e.bancoJuros, delete e.bancoEmprestimo, delete e.assaltantes, delete e.assaltantesQtd, delete e.assaltoRecompensa); o.mudou(); desenhar(); } }), ' Este local é um banco (guarda ouro, juros, empréstimo, cofre de itens)'),
         ...(e.banco ? [num('bancoJuros', 'Juros do saldo (% por semana, vazio = 2):', '2', 50), num('bancoEmprestimo', 'Limite do empréstimo (ouro, vazio = 300, 0 = sem empréstimo):', '300', 99999), h('label', { class: 'we-linha' }, '🏴‍☠️ Assaltantes (criatura da Wiki; sem ela nunca há assalto) ', h('select', { class: 'sel', 'aria-label': 'Assaltantes', onChange: (ev) => { ev.target.value ? (e.assaltantes = ev.target.value) : (delete e.assaltantes, delete e.assaltantesQtd, delete e.assaltoRecompensa); o.mudou(); desenhar(); } }, h('option', { value: '' }, '— ninguém —'), entradasDe('perigos').filter((x) => x.criatura).map((x) => h('option', { value: x.id, selected: e.assaltantes === x.id }, x.nome)))), ...(e.assaltantes ? [num('assaltantesQtd', 'Quantos assaltantes (1 a 6, vazio = 3):', '3', 6), num('assaltoRecompensa', 'Recompensa por salvar o banco (ouro, vazio = 200):', '200', 99999)] : []), h('p', { class: 'dica' }, 'Há um banco só: o saldo vale em todas as agências. Ponha a agência dentro de uma cidade grande, como Local de Comércio.')] : []));
       bancoRedesenhar = desenhar;
+      desenhar();
+      return raiz;
+    }
+    function masmorraForm(e) {
+      const raiz = h('div', { class: 'we-cassino' });
+      const desenhar = () => {
+        const lutadores = entradasDe('perigos').filter((x) => x.criatura);
+        const lista = e.masmorra ? (e.masmorraCriaturas = e.masmorraCriaturas || []) : [];
+        raiz.replaceChildren(h('strong', {}, '🗝️ Masmorra'),
+          h('label', { class: 'chk' }, h('input', { type: 'checkbox', checked: !!e.masmorra, onChange: (ev) => { ev.target.checked ? (e.masmorra = true, e.masmorraDif = e.masmorraDif || 2, e.masmorraTema = e.masmorraTema || 'cripta') : (delete e.masmorra, delete e.masmorraTema, delete e.masmorraDif, delete e.masmorraCriaturas, delete e.masmorraChefe); o.mudou(); desenhar(); } }), ' Este local é uma masmorra (Luz, Ameaça, salas sorteadas a cada descida; a imagem do local vira a entrada)'),
+          ...(e.masmorra ? [
+            h('label', { class: 'we-linha' }, 'Tema ', h('select', { class: 'sel', onChange: (ev) => { e.masmorraTema = ev.target.value; o.mudou(); } }, ...[['cripta', 'Cripta'], ['caverna', 'Caverna'], ['ruina', 'Ruína'], ['esgoto', 'Esgoto'], ['laboratorio', 'Laboratório']].map(([k, n]) => h('option', { value: k, selected: (e.masmorraTema || 'cripta') === k }, n)))),
+            h('label', { class: 'we-linha' }, 'Dificuldade ', h('select', { class: 'sel', onChange: (ev) => { e.masmorraDif = parseInt(ev.target.value, 10); o.mudou(); } }, ...[[1, '★ Fácil'], [2, '★★ Moderada'], [3, '★★★ Difícil'], [4, '★★★★ Mortal'], [5, '★★★★★ Lendária']].map(([k, n]) => h('option', { value: k, selected: (e.masmorraDif || 2) === k }, n)))),
+            h('p', { class: 'dica' }, 'Criaturas que habitam a masmorra (vazio = qualquer criatura da Wiki):'),
+            h('div', { class: 'we-chips' }, ...lista.map((id) => { const x = lutadores.find((y) => y.id === id); return h('span', { class: 'tag-chip' }, x ? x.nome : '(removida)', h('button', { type: 'button', class: 'btn-mini', 'aria-label': 'Tirar ' + (x ? x.nome : 'criatura'), onClick: () => { e.masmorraCriaturas = lista.filter((z) => z !== id); o.mudou(); desenhar(); } }, '✕')); })),
+            h('select', { class: 'sel', 'aria-label': 'Adicionar criatura da masmorra', onChange: (ev) => { if (ev.target.value) { e.masmorraCriaturas = [...lista, ev.target.value]; o.mudou(); desenhar(); } } }, h('option', { value: '' }, '+ adicionar criatura…'), ...lutadores.map((x) => h('option', { value: x.id }, x.nome))),
+            h('label', { class: 'we-linha' }, 'Chefe ', h('select', { class: 'sel', 'aria-label': 'Chefe da masmorra', onChange: (ev) => { ev.target.value ? (e.masmorraChefe = ev.target.value) : delete e.masmorraChefe; o.mudou(); } }, h('option', { value: '' }, 'o mais forte da lista'), ...lutadores.map((x) => h('option', { value: x.id, selected: e.masmorraChefe === x.id }, x.nome))))] : []));
+      };
       desenhar();
       return raiz;
     }

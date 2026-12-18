@@ -1350,6 +1350,7 @@
       repinta();
       if (entrouIni) entrada('ini');
       if (bt.arena && bt.arena.pendente && RPG.coliseu) RPG.coliseu.resolver(bt);
+      else if (bt.masmorra && RPG.masmorra && RPG.masmorra.db().ativa && camp.grupo.length && camp.grupo.every((f) => jogCaidoF(f))) RPG.masmorra.aoDerrota();
       else if (RPG.jogo && RPG.jogo.ativo() && camp.grupo.length && camp.grupo.every((f) => jogCaidoF(f))) RPG.jogo.aoDerrota();
     }
 

@@ -351,6 +351,7 @@
         aberto && !hostil && ponto.cassino && RPG.cassino ? op('🎰 Entrar no cassino', () => RPG.cassino.abrir(ponto, volta)) : null,
         aberto && !hostil && !ponto.banco && !ponto.naoAceitaCheque && (ponto.venda || []).length && RPG.banco && RPG.banco.chequesPortador().length ? op('📜 Trocar cheque por ouro', () => RPG.banco.trocarNaLoja(ponto, volta)) : null,
         aberto && !hostil && ponto.banco && RPG.banco ? op('🏦 Entrar no banco', () => RPG.banco.abrir(ponto, volta)) : null,
+        aberto && !hostil && ponto.masmorra && RPG.masmorra ? op('🗝️ Entrar na masmorra', () => RPG.masmorra.entrada(ponto, ctx, volta)) : null,
         aberto && !hostil && ponto.coliseu && RPG.coliseu ? op('🏟️ Entrar no coliseu', () => RPG.coliseu.abrir(ponto, ctx, volta)) : null,
         aberto && (ponto.dialogoMissao || ponto.missaoRef) ? op('Tem alguma missão para mim?', () => missao(ponto, volta)) : null,
         ...(RPG.casa ? RPG.casa.opcoes(ponto, ctx, volta).map((o) => op(o.txt, o.fn)) : []),

@@ -116,5 +116,5 @@
     return { corpo, E };
   }
 
-  RPG.carpintaria = { abrir, RECEITAS, analisar, trabalhar, maxLote };
+  RPG.carpintaria = { abrir, RECEITAS, analisar, trabalhar, maxLote, entregar };
 })();
