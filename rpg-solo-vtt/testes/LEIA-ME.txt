@@ -19,6 +19,8 @@ Arquivos
                       salvamento repete, e que a gravação atrasada não sobrescreve a mais nova.
 - controlador.js .... raça Controlador do Fogo (extras/): importa pela tela da Wiki sem duplicar nada, cria o
                       personagem, confere Domínio e as fontes de fogo com usos e joga combates reais.
+- controlador-gelo.js raça Controlador do Gelo: importa junto com a do Fogo sem colidir, cria o personagem, confere
+                      Domínio e fontes de gelo com usos e joga combates reais (atordoar, invocar, armadura).
 - poker-sinuca.js ... ranking de mãos contra avaliador independente, potes laterais (fuzz com
                       referência ficha a ficha) e sinuca (regras e partidas NPC x NPC). Só Node.
 - poker-maos.js ..... centenas de mãos completas no Electron, robô aleatório; procura travamento,

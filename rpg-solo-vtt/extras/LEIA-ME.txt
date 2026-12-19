@@ -8,3 +8,9 @@ wiki-controlador-do-fogo.json
   campanha nova.
 gerar_controlador_do_fogo.py
   Gera o json acima. Rode:  python extras/gerar_controlador_do_fogo.py
+wiki-controlador-do-gelo.json  (1.157.1)
+  Raça Controlador do Gelo: 3 habilidades, 6 magias, 4 traços, 4 fontes de gelo (Odre de Neve, Bloco de Gelo,
+  Frasco de Geada, Cristal de Gelo Eterno) e a criatura Golem de Gelo. Mesmo jeito de importar. Pode importar
+  as duas raças (Fogo e Gelo) na mesma campanha: os ids são diferentes e nada colide.
+gerar_controlador_do_gelo.py
+  Gera o json acima. Rode:  python extras/gerar_controlador_do_gelo.py

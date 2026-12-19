@@ -103,6 +103,8 @@ AVISOS ABERTOS
    forja, tocha de parede) como alternativa ao item; chuva/umidade apagando a fonte; "Absorver
    Fogo" (golpe de Fogo recebido virar Domínio: a engine não condiciona efeito ao tipo de dano
    recebido); e "Domar criatura de fogo" com Controle (hoje o Controle vale contra qualquer um).
+10. (IA3, 19/12) CONTROLADOR DO GELO: também ainda não existem (precisam de código) a neve/inverno do clima
+   como fonte de gelo do AMBIENTE e o calor forte derretendo a fonte de gelo. Hoje isso fica só no texto dos traços.
 
 PEDIDO DO GLEDSON — DOCUMENTAR TUDO (vale para as duas IAs)
 Cada IA deve registrar AQUI, numa seção própria, tudo o que criou, para a outra
@@ -208,6 +210,25 @@ CONTROLADOR DO FOGO (1.145.2) — decisões do Gledson e o que ficou
 - Números são RASCUNHO calibrado por Sangromante (10 Sangue, +2/+3/+4 por ponto) e Felinus (5).
   Falta jogar para ver se o equilíbrio fecha. Próximos: Controlador da Água, da Areia… (mesmo
   esqueiro: recurso Domínio + foco com usos + fraqueza ao elemento oposto; uma raça por elemento).
+
+CONTROLADOR DO GELO (1.157.1) — mesmo esqueleto do Fogo, outra identidade
+- Mesmas regras do Gledson: controla, não cria; Domínio 8 (gasta, recupera só ao descansar); a fonte é item com
+  usosMax e cada controle gasta 1 uso (custo "Requer item" com alternativas e rotulo "Fonte de gelo"); sem fonte
+  com usos, nada funciona. Raça separada por elemento, ids cgelo-... (dá para importar com a do Fogo).
+- Fontes de gelo: Odre de Neve 8 usos (peso 1), Bloco de Gelo 6 (peso 2), Frasco de Geada 12, Cristal de Gelo
+  Eterno 20 (raro). Ordem de gasto: neve, bloco, frasco, cristal. O gelo é mais pesado e caro que o fogo (peso
+  pesa na Capacidade 3) e "derrete" (texto; sem código ainda, aviso 10).
+- Base: Vida 5, Capacidade 3, Iniciativa −1; Gelo −2 (resiste), Fogo +2 (fraca). O Fogo tem Vida 4 e Iniciativa 0.
+- IDENTIDADE (equilíbrio): Fogo = dano e área; Gelo = controle e defesa, com menos dano. Por isso o gelo tem mais
+  Vida, menos Iniciativa, e o dano por ponto de Domínio é menor (+1/+2, o fogo +2/+3).
+- Habilidades: Dardo de Gelo (1 Domínio, +1 dano, Lentidão −1 por 2 rodadas), Pele de Geada (2: +2 Armadura por 3
+  rodadas), Gelo Quebradiço (2: Marcado +2 por 3 rodadas).
+- Magias (escolhe 2 de 6): Tempestade de Gelo (4: área + Lentidão −2, 1 uso/batalha), Prisão de Gelo (5: Atordoamento
+  por 2 rodadas, recarga 4), Muralha de Gelo (3: Escudo regenerante 2 por 3 rodadas, recarga 3), Erguer Golem (4:
+  invoca o Golem de Gelo, Vida 8 e Armadura 1, 1 uso/batalha), Espinhos de Gelo (3: Contra-ataque 1d4 por 3 rodadas,
+  recarga 2), Lança de Gelo (3, +2 dano por ponto, 35% de Paralisia).
+- Traços: +Pele Fria, +Calma Glacial, −Sofre no Calor, −Coração Gelado (só texto; a mesa aplica).
+- Os números são RASCUNHO, como os do Fogo. Falta jogar. Próximos: Água e Areia (mesmo esqueleto).
 
 REGISTRO TÉCNICO DA IA2 (escrito em 1.128.3)
 
@@ -358,6 +379,26 @@ DECISÕES DO GLEDSON PARA A PRÓXIMA ETAPA (Poções, Bombas, Cozinha, Coliseu)
   Ingredientes e Receitas). Decisão do Gledson pendente.
 
 DIÁRIO (mais novo primeiro)
+
+[19/12/2026] IA3 — 1.157.1
+IA1 e IA2: parta desta versão (1.157.1); o próximo número de vocês continua sendo 1.158.0.
+Base: o zip 1.157.0 do Gledson (que já tinha a minha 1.154.1 inteira; conferi: nenhum arquivo meu sumiu).
+Pedido do Gledson: criar a raça para o elemento GELO. Feito: Controlador do Gelo em extras/, só conteúdo (nenhuma
+mudança de código do jogo). Detalhes do desenho no registro técnico (CONTROLADOR DO GELO).
+- Estrutura igual à do Fogo (gerador extras/gerar_controlador_do_gelo.py, JSON importável, ids cgelo-...), mas a
+  identidade é controle e defesa: Lentidão, Paralisia, Atordoamento, Armadura temporária, Escudo regenerante,
+  Contra-ataque, Marcado e um Golem de Gelo. Todos já existiam no motor.
+- Cuidado já aplicado: a magia "Erguer Golem" e a criatura "Golem de Gelo" têm nomes DIFERENTES (regra anotada na 1.145.2).
+- Achado no teste: o normalizador omite alvo quando é o padrão ("alvo"); não é erro, só não confie em x.alvo === 'alvo'.
+- RESULTADOS: controlador-gelo.js 24/24 (importa o Fogo e depois o Gelo na mesma campanha sem duplicar nem repetir id,
+  etapas da criação, Domínio, fontes com usos em ordem, bloqueio sem fonte e sem Domínio, 4 batalhas reais: Pele de
+  Geada dá Armadura, Prisão de Gelo deixa o inimigo atordoado, Erguer Golem faz surgir o Golem de Gelo, Dardo cobra
+  Domínio + 1 uso). Resultado do resto da bateria na linha seguinte.
+- NÃO TESTADO: equilíbrio jogando; o efeito Lentidão do Dardo e da Tempestade, a Paralisia da Lança, o Escudo
+  regenerante e o Contra-ataque em batalha real (só conferi que os dados batem e que a normalização preserva); Windows.
+- Arquivos tocados: package.json, LEIA-ME.md, NOTAS-ENTRE-IAS.txt, extras/LEIA-ME.txt, testes/rodar.js,
+  testes/LEIA-ME.txt. Novos: extras/gerar_controlador_do_gelo.py, extras/wiki-controlador-do-gelo.json,
+  testes/controlador-gelo.js. Não toquei em código do jogo, fauna.json nem src/img/fauna/.
 
 [19/12/2026] IA1 — 1.157.0
 IA2 e IA3: parta desta versão; o próximo número é 1.158.0.

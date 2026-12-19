@@ -1,0 +1,802 @@
+{
+ "tipo": "rpgsolo-wiki",
+ "versao": 1,
+ "wiki": {
+  "secoes": [
+   {
+    "id": "racas",
+    "nome": "Raças",
+    "tipo": "racas",
+    "categorias": [
+     {
+      "id": "cgelo-racas",
+      "nome": "Controlador do Gelo",
+      "restrita": false,
+      "entradas": [
+       {
+        "id": "cgelo-raca",
+        "nome": "Controlador do Gelo",
+        "pericia": "",
+        "descricao": "Nasceram com o dom de dobrar o gelo e o frio à própria vontade, mas só o gelo de verdade. Não criam gelo do nada: precisam de uma fonte à mão (neve, um bloco de gelo, geada guardada, um cristal) e, a cada gesto, gastam Domínio, a concentração que os mantém no controle. Sem gelo, o dom fica mudo. Onde o fogo ou o calor dominam, a fonte derrete e eles sofrem.",
+        "historia": "Controlar não é criar. O Controlador do Gelo escuta o frio como quem escuta um bicho dormindo: não o fabrica, mas o desperta e o conduz. Por isso carrega sempre um pouco de gelo consigo, e vive com medo do calor e do fogo.",
+        "campos": [],
+        "permite": [],
+        "recursos": [
+         {
+          "id": "cgelo-dominio",
+          "nome": "Domínio",
+          "total": 8,
+          "cor": "#6ec6ff",
+          "recupera": "descanso",
+          "modo": "gasta"
+         }
+        ],
+        "estados": [
+         {
+          "id": "cgelo-e1",
+          "mau": "Sedento",
+          "bom": "Hidratado",
+          "porDia": 3,
+          "desc": 0,
+          "tipo": "agua",
+          "andar": 0,
+          "gatilhos": [],
+          "vital": true,
+          "ic": "💧",
+          "fonte": "",
+          "ganho": 4,
+          "mauDano": 0,
+          "mauMal": "",
+          "mauTexto": "",
+          "bomCura": 0,
+          "bomTexto": ""
+         },
+         {
+          "id": "cgelo-e2",
+          "mau": "Fome",
+          "bom": "Saciado",
+          "porDia": 2,
+          "desc": 0,
+          "tipo": "comida",
+          "andar": 0,
+          "gatilhos": [],
+          "vital": true,
+          "ic": "🍖",
+          "fonte": "",
+          "ganho": 4,
+          "mauDano": 0,
+          "mauMal": "",
+          "mauTexto": "",
+          "bomCura": 0,
+          "bomTexto": ""
+         },
+         {
+          "id": "cgelo-e3",
+          "mau": "Cansado",
+          "bom": "Descansado",
+          "porDia": 1,
+          "desc": 1.25,
+          "tipo": "",
+          "andar": 0.4,
+          "gatilhos": [],
+          "vital": true,
+          "ic": "🌙",
+          "fonte": "",
+          "ganho": 4,
+          "mauDano": 0,
+          "mauMal": "",
+          "mauTexto": "",
+          "bomCura": 0,
+          "bomTexto": ""
+         }
+        ],
+        "vidaBase": 5,
+        "capacidadeBase": 3,
+        "iniciativaBase": -1,
+        "fraquezas": [
+         {
+          "tipo": "Gelo",
+          "valor": -2
+         },
+         {
+          "tipo": "Fogo",
+          "valor": 2
+         }
+        ],
+        "blocos": [
+         {
+          "chave": "habilidades",
+          "tipo": "ataques",
+          "titulo": "Habilidades do Controlador",
+          "etiqueta": "",
+          "largura": 3,
+          "secaoWiki": "magias",
+          "categoriaWiki": "cgelo-habilidades",
+          "grupoWiki": "",
+          "depois": "Vida"
+         },
+         {
+          "chave": "magias-gelo",
+          "tipo": "ataques",
+          "titulo": "Magias do Gelo",
+          "etiqueta": "Escolha 2",
+          "largura": 3,
+          "secaoWiki": "magias",
+          "categoriaWiki": "cgelo-magias",
+          "grupoWiki": "",
+          "depois": "habilidades",
+          "limite": 2,
+          "opcional": true
+         }
+        ],
+        "etapas": [
+         {
+          "id": "cgelo-et1",
+          "nome": "Habilidades do Controlador",
+          "fonte": {
+           "tipo": "lista",
+           "chave": "habilidades"
+          },
+          "min": 3,
+          "max": 3,
+          "ajuda": "Todo Controlador do Gelo começa com as três técnicas de base: marque as três."
+         },
+         {
+          "id": "cgelo-et2",
+          "nome": "Magias do Gelo",
+          "fonte": {
+           "tipo": "lista",
+           "chave": "magias-gelo"
+          },
+          "min": 2,
+          "max": 2,
+          "ajuda": "Escolha 2 magias. Elas gastam mais Domínio, mas controlam o combate."
+         },
+         {
+          "id": "cgelo-et3",
+          "nome": "Traços Positivos",
+          "fonte": {
+           "tipo": "lista",
+           "chave": "mec-tracos-tracos-positivos"
+          },
+          "min": 0,
+          "max": 1,
+          "ajuda": "Escolha uma opção ou pule."
+         },
+         {
+          "id": "cgelo-et4",
+          "nome": "Traços Negativos",
+          "fonte": {
+           "tipo": "lista",
+           "chave": "mec-tracos-tracos-negativos"
+          },
+          "min": 0,
+          "max": 1,
+          "ajuda": "Escolha uma opção ou pule."
+         },
+         {
+          "id": "cgelo-et5",
+          "nome": "Profissão",
+          "fonte": {
+           "tipo": "profissao"
+          },
+          "min": 1,
+          "max": 1
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "magias",
+    "nome": "Magias",
+    "tipo": "magias",
+    "categorias": [
+     {
+      "id": "cgelo-habilidades",
+      "nome": "Habilidades do Controlador do Gelo",
+      "restrita": false,
+      "mecanica": true,
+      "entradas": [
+       {
+        "id": "cgelo-h1",
+        "nome": "Dardo de Gelo",
+        "pericia": "Magia",
+        "descricao": "Dispara uma lasca de gelo que ainda deixa o alvo mais lento (−1 de Iniciativa por 2 rodadas). Gasta 1 de Domínio (+1 de dano) e 1 uso de uma fonte de gelo.",
+        "campos": [
+         {
+          "id": "cgelo-c006",
+          "rotulo": "Dano",
+          "valor": "1d4"
+         },
+         {
+          "id": "cgelo-c007",
+          "rotulo": "Tipo",
+          "valor": "Gelo"
+         },
+         {
+          "id": "cgelo-c008",
+          "rotulo": "Alcance",
+          "valor": "Médio"
+         }
+        ],
+        "permite": [],
+        "custos": [
+         {
+          "id": "cgelo-k004",
+          "tipo": "recurso",
+          "recurso": "Domínio",
+          "valor": 1,
+          "dano": 1
+         },
+         {
+          "id": "cgelo-k005",
+          "tipo": "requisito",
+          "recurso": "Odre de Neve|Bloco de Gelo|Frasco de Geada|Cristal de Gelo Eterno",
+          "rotulo": "Fonte de gelo",
+          "onde": "mochila",
+          "gasta": 1
+         }
+        ],
+        "tag": "Ataque",
+        "usa": [
+         "cgelo-raca"
+        ],
+        "efeitosExtra": [
+         {
+          "tipo": "Lentidão",
+          "chance": 100,
+          "rodadas": 2,
+          "alvo": "alvo",
+          "valor": 1
+         }
+        ]
+       },
+       {
+        "id": "cgelo-h2",
+        "nome": "Pele de Geada",
+        "pericia": "Magia",
+        "descricao": "Gasta 2 de Domínio e 1 uso de uma fonte de gelo: uma casca de gelo cobre o corpo e dá +2 de Armadura por 3 rodadas.",
+        "campos": [],
+        "permite": [],
+        "custos": [
+         {
+          "id": "cgelo-k009",
+          "tipo": "recurso",
+          "recurso": "Domínio",
+          "valor": 2
+         },
+         {
+          "id": "cgelo-k010",
+          "tipo": "requisito",
+          "recurso": "Odre de Neve|Bloco de Gelo|Frasco de Geada|Cristal de Gelo Eterno",
+          "rotulo": "Fonte de gelo",
+          "onde": "mochila",
+          "gasta": 1
+         }
+        ],
+        "tag": "Efeito",
+        "usa": [
+         "cgelo-raca"
+        ],
+        "efeitosExtra": [
+         {
+          "tipo": "Armadura temporária",
+          "chance": 100,
+          "rodadas": 3,
+          "alvo": "eu",
+          "valor": 2
+         }
+        ]
+       },
+       {
+        "id": "cgelo-h3",
+        "nome": "Gelo Quebradiço",
+        "pericia": "Magia",
+        "descricao": "Gasta 2 de Domínio e 1 uso de uma fonte de gelo: o alvo fica coberto de gelo frágil e todo golpe que sofrer causa +2 de dano, por 3 rodadas.",
+        "campos": [],
+        "permite": [],
+        "custos": [
+         {
+          "id": "cgelo-k011",
+          "tipo": "recurso",
+          "recurso": "Domínio",
+          "valor": 2
+         },
+         {
+          "id": "cgelo-k012",
+          "tipo": "requisito",
+          "recurso": "Odre de Neve|Bloco de Gelo|Frasco de Geada|Cristal de Gelo Eterno",
+          "rotulo": "Fonte de gelo",
+          "onde": "mochila",
+          "gasta": 1
+         }
+        ],
+        "tag": "Efeito",
+        "usa": [
+         "cgelo-raca"
+        ],
+        "efeitosExtra": [
+         {
+          "tipo": "Marcado",
+          "chance": 100,
+          "rodadas": 3,
+          "alvo": "alvo",
+          "valor": 2
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "id": "cgelo-magias",
+      "nome": "Magias do Gelo",
+      "restrita": false,
+      "mecanica": true,
+      "entradas": [
+       {
+        "id": "cgelo-m1",
+        "nome": "Tempestade de Gelo",
+        "pericia": "Magia",
+        "descricao": "Gasta 4 de Domínio e 1 uso de fonte de gelo: uma ventania gelada fere todos os inimigos e deixa todos lentos (−2 de Iniciativa por 3 rodadas). 1 vez por batalha.",
+        "campos": [],
+        "permite": [],
+        "custos": [
+         {
+          "id": "cgelo-k013",
+          "tipo": "recurso",
+          "recurso": "Domínio",
+          "valor": 4
+         },
+         {
+          "id": "cgelo-k014",
+          "tipo": "requisito",
+          "recurso": "Odre de Neve|Bloco de Gelo|Frasco de Geada|Cristal de Gelo Eterno",
+          "rotulo": "Fonte de gelo",
+          "onde": "mochila",
+          "gasta": 1
+         },
+         {
+          "id": "cgelo-k015",
+          "tipo": "usos",
+          "valor": 1
+         }
+        ],
+        "tag": "Efeito",
+        "usa": [
+         "cgelo-raca"
+        ],
+        "efeitosExtra": [
+         {
+          "tipo": "Dano imediato",
+          "chance": 100,
+          "rodadas": 0,
+          "alvo": "inimigos",
+          "valor": "1d4"
+         },
+         {
+          "tipo": "Lentidão",
+          "chance": 100,
+          "rodadas": 3,
+          "alvo": "inimigos",
+          "valor": 2
+         }
+        ]
+       },
+       {
+        "id": "cgelo-m2",
+        "nome": "Prisão de Gelo",
+        "pericia": "Magia",
+        "descricao": "Gasta 5 de Domínio e 1 uso de fonte de gelo: o alvo fica preso num bloco de gelo e perde a vez por 2 rodadas, mesmo que apanhe. Recarga de 4 rodadas.",
+        "campos": [],
+        "permite": [],
+        "custos": [
+         {
+          "id": "cgelo-k016",
+          "tipo": "recurso",
+          "recurso": "Domínio",
+          "valor": 5
+         },
+         {
+          "id": "cgelo-k017",
+          "tipo": "requisito",
+          "recurso": "Odre de Neve|Bloco de Gelo|Frasco de Geada|Cristal de Gelo Eterno",
+          "rotulo": "Fonte de gelo",
+          "onde": "mochila",
+          "gasta": 1
+         },
+         {
+          "id": "cgelo-k018",
+          "tipo": "recarga",
+          "valor": 4
+         }
+        ],
+        "tag": "Efeito",
+        "usa": [
+         "cgelo-raca"
+        ],
+        "efeitosExtra": [
+         {
+          "tipo": "Atordoamento",
+          "chance": 100,
+          "rodadas": 2,
+          "alvo": "alvo",
+          "valor": 0
+         }
+        ]
+       },
+       {
+        "id": "cgelo-m3",
+        "nome": "Muralha de Gelo",
+        "pericia": "Magia",
+        "descricao": "Gasta 3 de Domínio e 1 uso de fonte de gelo: ergue uma parede de gelo que protege 2 pontos de dano e se refaz sozinha no fim de cada rodada, por 3 rodadas. Recarga de 3 rodadas.",
+        "campos": [],
+        "permite": [],
+        "custos": [
+         {
+          "id": "cgelo-k019",
+          "tipo": "recurso",
+          "recurso": "Domínio",
+          "valor": 3
+         },
+         {
+          "id": "cgelo-k020",
+          "tipo": "requisito",
+          "recurso": "Odre de Neve|Bloco de Gelo|Frasco de Geada|Cristal de Gelo Eterno",
+          "rotulo": "Fonte de gelo",
+          "onde": "mochila",
+          "gasta": 1
+         },
+         {
+          "id": "cgelo-k021",
+          "tipo": "recarga",
+          "valor": 3
+         }
+        ],
+        "tag": "Efeito",
+        "usa": [
+         "cgelo-raca"
+        ],
+        "efeitosExtra": [
+         {
+          "tipo": "Escudo regenerante",
+          "chance": 100,
+          "rodadas": 3,
+          "alvo": "eu",
+          "valor": 2
+         }
+        ]
+       },
+       {
+        "id": "cgelo-m4",
+        "nome": "Erguer Golem",
+        "pericia": "Magia",
+        "descricao": "Gasta 4 de Domínio e 1 uso de fonte de gelo: molda um Golem de Gelo, um aliado resistente que luta ao seu lado e toma golpes no seu lugar. 1 vez por batalha.",
+        "campos": [],
+        "permite": [],
+        "custos": [
+         {
+          "id": "cgelo-k022",
+          "tipo": "recurso",
+          "recurso": "Domínio",
+          "valor": 4
+         },
+         {
+          "id": "cgelo-k023",
+          "tipo": "requisito",
+          "recurso": "Odre de Neve|Bloco de Gelo|Frasco de Geada|Cristal de Gelo Eterno",
+          "rotulo": "Fonte de gelo",
+          "onde": "mochila",
+          "gasta": 1
+         },
+         {
+          "id": "cgelo-k024",
+          "tipo": "usos",
+          "valor": 1
+         }
+        ],
+        "tag": "Efeito",
+        "usa": [
+         "cgelo-raca"
+        ],
+        "efeitosExtra": [
+         {
+          "tipo": "Aliado invocado",
+          "chance": 100,
+          "rodadas": 0,
+          "alvo": "eu",
+          "valor": 0,
+          "contra": "cgelo-golem"
+         }
+        ]
+       },
+       {
+        "id": "cgelo-m5",
+        "nome": "Espinhos de Gelo",
+        "pericia": "Magia",
+        "descricao": "Gasta 3 de Domínio e 1 uso de fonte de gelo: cobre o corpo de espinhos; quem ferir o Controlador leva 1d4 de volta, por 3 rodadas. Recarga de 2 rodadas.",
+        "campos": [],
+        "permite": [],
+        "custos": [
+         {
+          "id": "cgelo-k025",
+          "tipo": "recurso",
+          "recurso": "Domínio",
+          "valor": 3
+         },
+         {
+          "id": "cgelo-k026",
+          "tipo": "requisito",
+          "recurso": "Odre de Neve|Bloco de Gelo|Frasco de Geada|Cristal de Gelo Eterno",
+          "rotulo": "Fonte de gelo",
+          "onde": "mochila",
+          "gasta": 1
+         },
+         {
+          "id": "cgelo-k027",
+          "tipo": "recarga",
+          "valor": 2
+         }
+        ],
+        "tag": "Efeito",
+        "usa": [
+         "cgelo-raca"
+        ],
+        "efeitosExtra": [
+         {
+          "tipo": "Contra-ataque",
+          "chance": 100,
+          "rodadas": 3,
+          "alvo": "eu",
+          "valor": "1d4"
+         }
+        ]
+       },
+       {
+        "id": "cgelo-m6",
+        "nome": "Lança de Gelo",
+        "pericia": "Magia",
+        "descricao": "Gasta 3 de Domínio (+2 de dano por ponto) e 1 uso de fonte de gelo: uma lança gelada que pode deixar o alvo paralisado (35% de perder a vez por 2 rodadas).",
+        "campos": [
+         {
+          "id": "cgelo-c030",
+          "rotulo": "Dano",
+          "valor": "1d6"
+         },
+         {
+          "id": "cgelo-c031",
+          "rotulo": "Tipo",
+          "valor": "Gelo"
+         },
+         {
+          "id": "cgelo-c032",
+          "rotulo": "Alcance",
+          "valor": "Médio"
+         }
+        ],
+        "permite": [],
+        "custos": [
+         {
+          "id": "cgelo-k028",
+          "tipo": "recurso",
+          "recurso": "Domínio",
+          "valor": 3,
+          "dano": 2
+         },
+         {
+          "id": "cgelo-k029",
+          "tipo": "requisito",
+          "recurso": "Odre de Neve|Bloco de Gelo|Frasco de Geada|Cristal de Gelo Eterno",
+          "rotulo": "Fonte de gelo",
+          "onde": "mochila",
+          "gasta": 1
+         }
+        ],
+        "tag": "Ataque",
+        "usa": [
+         "cgelo-raca"
+        ],
+        "efeitosExtra": [
+         {
+          "tipo": "Paralisia",
+          "chance": 100,
+          "rodadas": 2,
+          "alvo": "alvo",
+          "valor": 35
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "tracos",
+    "nome": "Traços",
+    "tipo": "mecanicas",
+    "categorias": [
+     {
+      "id": "tracos-positivos",
+      "nome": "Traços Positivos",
+      "restrita": false,
+      "entradas": [
+       {
+        "id": "cgelo-tp1",
+        "nome": "Pele Fria",
+        "pericia": "",
+        "descricao": "Não sente o frio comum e dorme bem em climas gelados; a mesa pode dar vantagem em testes de resistir ao frio.",
+        "campos": [],
+        "permite": [],
+        "usa": [
+         "cgelo-raca"
+        ]
+       },
+       {
+        "id": "cgelo-tp2",
+        "nome": "Calma Glacial",
+        "pericia": "",
+        "descricao": "Sangue-frio: a mesa pode dar vantagem em testes de Autocontrole, medo e pressão.",
+        "campos": [],
+        "permite": [],
+        "usa": [
+         "cgelo-raca"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "tracos-negativos",
+      "nome": "Traços Negativos",
+      "restrita": false,
+      "entradas": [
+       {
+        "id": "cgelo-tn1",
+        "nome": "Sofre no Calor",
+        "pericia": "",
+        "descricao": "Calor forte (deserto, forja, verão) o deixa lento e cansado: a mesa pode impor desvantagem em testes feitos nele. Fontes de gelo também derretem depressa.",
+        "campos": [],
+        "permite": [],
+        "usa": [
+         "cgelo-raca"
+        ]
+       },
+       {
+        "id": "cgelo-tn2",
+        "nome": "Coração Gelado",
+        "pericia": "",
+        "descricao": "Frio por fora e por dentro: a mesa pode impor desvantagem em testes para convencer ou consolar os outros.",
+        "campos": [],
+        "permite": [],
+        "usa": [
+         "cgelo-raca"
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "ataques",
+    "nome": "Registro de Equipamentos",
+    "tipo": "ataques",
+    "categorias": [
+     {
+      "id": "itens",
+      "nome": "Itens",
+      "restrita": false,
+      "entradas": [
+       {
+        "id": "cgelo-i1",
+        "nome": "Odre de Neve",
+        "pericia": "",
+        "descricao": "Fonte de gelo. Neve socada num odre: 8 usos, 1 por controle do gelo do Controlador. Comum onde faz frio; derrete no calor.",
+        "campos": [],
+        "permite": [],
+        "preco": 5,
+        "usosMax": 8,
+        "peso": 1
+       },
+       {
+        "id": "cgelo-i2",
+        "nome": "Bloco de Gelo",
+        "pericia": "",
+        "descricao": "Fonte de gelo. Um bloco maciço: 6 usos (1 por controle do gelo). Pesa na mochila e derrete com o calor.",
+        "campos": [],
+        "permite": [],
+        "preco": 8,
+        "usosMax": 6,
+        "peso": 2
+       },
+       {
+        "id": "cgelo-i3",
+        "nome": "Frasco de Geada",
+        "pericia": "",
+        "descricao": "Fonte de gelo. Geada guardada num frasco bem fechado: 12 usos (1 por controle do gelo). Raro e caro.",
+        "campos": [],
+        "permite": [],
+        "preco": 30,
+        "usosMax": 12,
+        "peso": 0
+       },
+       {
+        "id": "cgelo-i4",
+        "nome": "Cristal de Gelo Eterno",
+        "pericia": "",
+        "descricao": "Fonte de gelo. Um cristal que nunca derrete: 20 usos (1 por controle do gelo). Muito raro.",
+        "campos": [],
+        "permite": [],
+        "preco": 80,
+        "usosMax": 20,
+        "peso": 0
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "perigos",
+    "nome": "Perigos",
+    "tipo": "perigos",
+    "categorias": [
+     {
+      "id": "inimigos",
+      "nome": "Inimigos",
+      "restrita": false,
+      "entradas": [
+       {
+        "id": "cgelo-golem",
+        "nome": "Golem de Gelo",
+        "pericia": "",
+        "descricao": "Um corpo de gelo maciço, moldado pelo Controlador. Pesado e lento, mas aguenta muito mais que uma chama.",
+        "campos": [],
+        "permite": [],
+        "criatura": {
+         "ouro": 0,
+         "loot": [],
+         "lootModo": "cada",
+         "vida": 8,
+         "armadura": 1,
+         "imagem": "",
+         "iniciativa": 1,
+         "ataques": [
+          {
+           "id": "cgelo-ata1",
+           "tipo": "ataque",
+           "descricao": "",
+           "chance": 60,
+           "dado": "d1",
+           "nome": "Punho de Gelo",
+           "campos": [
+            {
+             "id": "cgelo-c001",
+             "rotulo": "Dano",
+             "valor": "1d6"
+            },
+            {
+             "id": "cgelo-c002",
+             "rotulo": "Tipo",
+             "valor": "Gelo"
+            },
+            {
+             "id": "cgelo-c003",
+             "rotulo": "Alcance",
+             "valor": "Curto"
+            }
+           ]
+          }
+         ]
+        }
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "etapas": [],
+  "magiasOk": true,
+  "mecOk": true,
+  "sangOk": true
+ }
+}
