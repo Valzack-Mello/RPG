@@ -1576,8 +1576,12 @@
         return h('span', { class: 'mapa-quadro ed-mini-q ' + [...quadro.classList].filter((x) => /^(est-|mp-(ico|rel|perg)$)/.test(x)).join(' ') }, s);
       };
       const peca = (id, t) => h('button', { type: 'button', class: 'ed-peca' + (editor.ferr === id ? ' ativo' : ''), title: 'Pintar terreno: ' + t.nome, 'aria-pressed': editor.ferr === id ? 'true' : 'false',
-        onClick: () => { editor.ferr = id; svg.classList.toggle('ed-pintando', id !== 'nav'); atualizarBarraEd(); } }, miniatura(id), h('span', {}, t.nome));
-      const lista = (ids) => [h('div', { class: 'ed-pecas' }, ...Object.entries(tt).filter(([id]) => ids(id)).map(([id, t]) => peca(id, t)))];
+        onClick: () => { editor.ferr = id; editor.recentes = [id, ...editor.recentes.filter((x) => x !== id)].slice(0, 6); svg.classList.toggle('ed-pintando', id !== 'nav'); atualizarBarraEd(); } }, miniatura(id), h('span', {}, t.nome));
+      const lista = (ids) => {
+        const rec = editor.recentes.filter((id) => tt[id] && ids(id));
+        return [...(rec.length ? [h('div', { class: 'ed-recentes' }, h('small', {}, 'Recentes'), ...rec.map((id) => peca(id, tt[id])))] : []),
+          h('div', { class: 'ed-pecas' }, ...Object.entries(tt).filter(([id]) => ids(id)).map(([id, t]) => peca(id, t)))];
+      };
       const ABAS = [['terreno', '🌲 Terrenos'], ['lugares', '🏘 Lugares'], ['cidade', '🏙 Cidade'], ['perigo', '☠ Perigo'], ['arte', '🖼 Arte']];
       const conteudo = {
         terreno: () => lista((id) => !IDS_ESPECIAIS.includes(id) && !IDS_LUGARES.includes(id) && !IDS_CIDADE.includes(id)),
@@ -1610,6 +1614,9 @@
             chip('nav', '🖐 Navegar', 'Arrastar o mapa e abrir locais'),
             chip('rev', '👁 Revelar', 'Tira a névoa do hexágono'),
             chip('oc', '🌫 Esconder', 'Devolve a névoa ao hexágono')),
+          h('label', { class: 'ed-pincel', title: 'Atalhos: N navegar · R revelar · E esconder · P pincel · L linha · Q retângulo · B balde · [ ] tamanho do pincel · Ctrl+Z / Ctrl+Y' }, 'Forma ',
+            h('select', { class: 'sel', 'aria-label': 'Forma de pintar', onChange: (e) => { editor.forma = e.target.value; editor.formaIni = null; limparPrevia(); } },
+              ...[['pincel', '🖌 Pincel'], ['linha', '／ Linha'], ['retangulo', '▭ Retângulo'], ['balde', '🪣 Balde']].map(([v, t]) => h('option', { value: v, selected: editor.forma === v }, t)))),
           h('label', { class: 'ed-pincel', title: 'Tamanho do pincel (vale para terreno, névoa e perigo)' }, 'Pincel ',
             h('select', { class: 'sel', onChange: (e) => (editor.raio = parseInt(e.target.value, 10) || 0) }, ...[[0, '1 hexágono'], [1, '7 hexágonos'], [2, '19 hexágonos'], [3, '37 hexágonos']].map(([v, t]) => h('option', { value: String(v), selected: editor.raio === v }, t)))),
           h('label', { class: 'ed-pincel' }, h('input', { type: 'checkbox', checked: editor.verPerigo, onChange: (e) => { editor.verPerigo = e.target.checked; trocarPerigo(); } }), ' ver perigo'),
@@ -1644,7 +1651,7 @@
     function alternarEditor() {
       if (!editor) {
         if (painelAp) fecharAp();
-        editor = { ferr: 'nav', vista: { ...vb }, pintando: false, mudou: false, prontos: new Set(), quadro: 0, raio: 0, verPerigo: false, hist: [], refaz: [], traco: {}, ambiente: false, selHex: null };
+        editor = { ferr: 'nav', vista: { ...vb }, pintando: false, mudou: false, prontos: new Set(), quadro: 0, raio: 0, verPerigo: false, hist: [], refaz: [], traco: {}, ambiente: false, selHex: null, forma: 'pincel', formaIni: null, formaFim: null, recentes: [] };
         quadro.classList.add('modo-editor');
         btnEditor.classList.add('ativo');
         barraEd = h('div', { class: 'mapa-edbar', role: 'toolbar', 'aria-label': 'Modo editor do mapa' });
@@ -1711,9 +1718,9 @@
       editor.hist.push(a);
       restaurarEd(a.depois);
     }
-    function pintarHex(chave) {
+    function pintarHex(chave, listaFixa) {
       if (!editor || editor.ferr === 'nav') return;
-      const lista = editor.raio ? hexRaio(chave, editor.raio) : [chave]; // pincel: 1, 7 ou 19 hexágonos
+      const lista = listaFixa || (editor.raio ? hexRaio(chave, editor.raio) : [chave]); // pincel: 1, 7 ou 19 hexágonos
       for (const k of lista) {
         if (!(k in editor.traco)) editor.traco[k] = instantaneo(k);
         if (!pintarUm(k, editor.ferr)) continue;
@@ -1727,18 +1734,86 @@
         if (velho) velho.replaceWith(novo); else grade.append(novo);
       }
     }
+    // ----- formas (IA2 1.156): linha, retângulo e balde -----
+    const noMapa = (k) => !!k && (!mp.livre || !!mp.hexes[k]);
+    const hexNo = (x, y) => { // hexágono da grade mais perto de um ponto
+      const r0 = Math.round((y - R) / (R * 1.5));
+      let melhor = null, dm = Infinity;
+      for (let r = r0 - 1; r <= r0 + 1; r++) {
+        if (r < 0 || r >= LINHAS) continue;
+        const c0 = Math.round((x - W / 2 - R - (r % 2 ? W / 2 : 0)) / W);
+        for (let c = c0 - 1; c <= c0 + 1; c++) {
+          if (c < 0 || c >= COLS) continue;
+          const p = centro(c, r); const d = (p.x - x) ** 2 + (p.y - y) ** 2;
+          if (d < dm) { dm = d; melhor = c + ',' + r; }
+        }
+      }
+      return melhor;
+    };
+    const par = (k) => k.split(',').map(Number);
+    const hexesLinha = (a, b) => {
+      const p = centro(...par(a)), q = centro(...par(b));
+      const n = Math.max(1, Math.ceil(Math.hypot(q.x - p.x, q.y - p.y) / (R * 0.5)));
+      const out = new Set();
+      for (let i = 0; i <= n; i++) { const k = hexNo(p.x + ((q.x - p.x) * i) / n, p.y + ((q.y - p.y) * i) / n); if (noMapa(k)) out.add(k); }
+      return [...out];
+    };
+    const hexesRetangulo = (a, b) => {
+      const p = centro(...par(a)), q = centro(...par(b));
+      const x0 = Math.min(p.x, q.x) - W / 4, x1 = Math.max(p.x, q.x) + W / 4, y0 = Math.min(p.y, q.y) - R / 2, y1 = Math.max(p.y, q.y) + R / 2;
+      const out = [];
+      for (let r = 0; r < LINHAS; r++) for (let c = 0; c < COLS; c++) { const z = centro(c, r); const k = c + ',' + r; if (z.x >= x0 && z.x <= x1 && z.y >= y0 && z.y <= y1 && noMapa(k)) out.push(k); }
+      return out;
+    };
+    const valorEd = (k, f) => (f === 'rev' || f === 'oc' ? !!mp.reveladas[k] : f === 'pgauto' || /^pg[0-5]$/.test(f) ? mp.perigo[k] : mp.terreno[k] || 'planicie');
+    const hexesBalde = (k0, f) => { // a região ligada de hexágonos com o mesmo valor do clicado
+      const v0 = valorEd(k0, f), vis = new Set([k0]), fila = [k0];
+      while (fila.length && vis.size < 4000) {
+        const k = fila.pop();
+        for (const [a, b] of vizinhos(...par(k))) { const kk = a + ',' + b; if (!vis.has(kk) && noMapa(kk) && valorEd(kk, f) === v0) { vis.add(kk); fila.push(kk); } }
+      }
+      return [...vis];
+    };
+    const formaOk = () => {
+      const f = editor.ferr;
+      if (terrenos()[f] || f === 'rev' || f === 'oc' || f === 'pgauto' || /^pg[0-5]$/.test(f)) return true;
+      RPG.toast('Linha, retângulo e balde funcionam com terrenos, névoa e perigo.');
+      return false;
+    };
+    const listaForma = (a, b) => (editor.forma === 'linha' ? hexesLinha(a, b) : hexesRetangulo(a, b));
+    let previaForma = [];
+    function limparPrevia() { previaForma.forEach((n) => n.classList.remove('ed-previa')); previaForma = []; }
+    function mostrarPrevia(lista) {
+      limparPrevia();
+      for (const k of lista) { const n = grade.querySelector(`.hex[data-chave="${k}"]`); if (n) { n.classList.add('ed-previa'); previaForma.push(n); } }
+    }
+    function aplicarForma(lista) { // entra no histórico como uma única pincelada
+      if (!lista.length) return;
+      editor.pintando = true; editor.traco = {};
+      pintarHex(null, lista);
+      fimPintura();
+    }
+    function fimForma(confirma) {
+      if (!editor || !editor.formaIni) return;
+      const lista = listaForma(editor.formaIni, editor.formaFim || editor.formaIni);
+      editor.formaIni = null; editor.formaFim = null; limparPrevia();
+      if (confirma) aplicarForma(lista);
+    }
     const hexSob = (e) => { const g = e.target.closest && e.target.closest('.hex'); return g ? g.getAttribute('data-chave') : null; };
     svg.addEventListener('pointerdown', (e) => {
       if (e.button !== 0 || !editor || editor.ferr === 'nav' || editor.espaco) return;
       if (/^arte/.test(editor.ferr)) return ilus.aoPressionar(editor, e);
       const k = hexSob(e);
       if (!k) return;
+      if (editor.forma === 'balde') { if (formaOk()) aplicarForma(hexesBalde(k, editor.ferr)); return; }
+      if (editor.forma === 'linha' || editor.forma === 'retangulo') { if (!formaOk()) return; editor.formaIni = k; editor.formaFim = k; mostrarPrevia(listaForma(k, k)); return; }
       editor.pintando = true;
       editor.traco = {};
       pintarHex(k);
     });
     svg.addEventListener('pointermove', (e) => {
       if (editor && editor.arteDrag) return ilus.aoMover(editor, e);
+      if (editor && editor.formaIni) { const kf = hexSob(e); if (kf && kf !== editor.formaFim) { editor.formaFim = kf; mostrarPrevia(listaForma(editor.formaIni, kf)); } return; }
       if (!editor || !editor.pintando) return;
       const k = hexSob(e);
       if (k) pintarHex(k);
@@ -1749,9 +1824,9 @@
       if (Object.keys(antes).length) { editor.hist.push({ antes, depois }); if (editor.hist.length > 60) editor.hist.shift(); editor.refaz = []; atualizarBarraEd(); }
       editor.traco = {}; o.mudou(); calcObjetivos(); desenharNomes(); ilus.agendar(); if (marcasG.isConnected) setTimeout(desenharClusters, 0); } } };
     const fimArte = () => ilus.aoSoltar(editor);
-    svg.addEventListener('pointerup', () => { fimPintura(); fimArte(); });
-    svg.addEventListener('pointercancel', () => { fimPintura(); fimArte(); });
-    svg.addEventListener('pointerleave', () => { fimPintura(); fimArte(); });
+    svg.addEventListener('pointerup', () => { fimForma(true); fimPintura(); fimArte(); });
+    svg.addEventListener('pointercancel', () => { fimForma(false); fimPintura(); fimArte(); });
+    svg.addEventListener('pointerleave', () => { fimForma(false); fimPintura(); fimArte(); });
 
     // no editor: Espaço + arrastar move o mapa; Ctrl+Z / Ctrl+Y desfazem e refazem a arte
     const emCampo = (e) => /^(INPUT|TEXTAREA|SELECT)$/.test((e.target && e.target.tagName) || '');
@@ -1762,6 +1837,14 @@
         const t = e.key.toLowerCase();
         if (t === 'z' && !e.shiftKey) { e.preventDefault(); ilus.desfazer(editor); }
         else if (t === 'y' || (t === 'z' && e.shiftKey)) { e.preventDefault(); ilus.refazerAcao(editor); }
+      } else if (!e.ctrlKey && !e.metaKey && !e.altKey) {
+        const t = e.key.toLowerCase();
+        let ok = true;
+        if (t === 'n') editor.ferr = 'nav'; else if (t === 'r') editor.ferr = 'rev'; else if (t === 'e') editor.ferr = 'oc';
+        else if (t === 'p') editor.forma = 'pincel'; else if (t === 'l') editor.forma = 'linha'; else if (t === 'q') editor.forma = 'retangulo'; else if (t === 'b') editor.forma = 'balde';
+        else if (e.key === '[') editor.raio = Math.max(0, editor.raio - 1); else if (e.key === ']') editor.raio = Math.min(3, editor.raio + 1);
+        else if (e.key === 'Escape') { editor.formaIni = null; limparPrevia(); ok = false; } else ok = false;
+        if (ok) { editor.formaIni = null; limparPrevia(); svg.classList.toggle('ed-pintando', editor.ferr !== 'nav'); atualizarBarraEd(); }
       } else if (e.ctrlKey || e.metaKey) {
         const t = e.key.toLowerCase();
         if (t === 'z' && !e.shiftKey) { e.preventDefault(); desfazerEd(); }

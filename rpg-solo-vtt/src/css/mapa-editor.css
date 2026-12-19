@@ -24,3 +24,10 @@
 .ed-hexsel { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; width: 100%; margin-top: 6px; padding: 6px 10px; border-radius: 8px; border: 1px solid #e0a43a88; background: #e0a43a14; }
 .ed-hexsel label { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; }
 .modo-editor .hex.sel-ed .hex-forma { stroke: #ffe28a; stroke-width: 3; }
+
+/* formas (linha, retângulo, balde) e terrenos recentes (1.156) */
+.modo-editor .hex.ed-previa .hex-forma { stroke: #ffe28a; stroke-width: 3; fill: #ffe28a55; }
+.ed-recentes { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; width: 100%; margin-bottom: 4px; }
+.ed-recentes small { opacity: 0.75; }
+.ed-recentes .ed-peca { flex-direction: row; gap: 4px; padding: 2px 8px 2px 2px; }
+.ed-recentes .ed-peca .ed-mini-q svg { width: 28px; height: 26px; }

@@ -1,5 +1,9 @@
 # RPG Solo VTT — versão 1.154.1
 
+## Novidades da versão 1.156.0
+
+- **Modo editor do mapa, etapa 3:** formas **Linha**, **Retângulo** e **Balde** (com prévia em amarelo, cada uma desfaz de uma vez só), **terrenos recentes**, e **atalhos de teclado**: N navegar, R revelar, E esconder, P pincel, L linha, Q retângulo, B balde, [ e ] tamanho do pincel, Ctrl+Z / Ctrl+Y.
+
 ## Novidades da versão 1.155.0
 
 - **Modo editor do mapa (IA2):** ambiente desligado no editor (com "ver com ambiente"), **Enquadrar conteúdo** e **Ver tudo**, **Desfazer e Refazer** (Ctrl+Z / Ctrl+Y) para terreno, névoa e perigo, paleta de terrenos com **miniaturas** e painel do **hexágono selecionado** (terreno, perigo, revelado).

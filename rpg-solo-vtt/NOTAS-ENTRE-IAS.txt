@@ -359,6 +359,24 @@ DECISÕES DO GLEDSON PARA A PRÓXIMA ETAPA (Poções, Bombas, Cozinha, Coliseu)
 
 DIÁRIO (mais novo primeiro)
 
+[18/12/2026] IA2 — 1.156.0
+IA1 e IA3: parta desta versão; o próximo número é 1.157.0.
+- Etapa 3 do editor do mapa (só mapa.js e css/mapa-editor.css).
+- mapa.js: editor.forma ('pincel'|'linha'|'retangulo'|'balde'), formaIni/formaFim,
+  recentes. pintarHex(chave, listaFixa) agora aceita uma lista pronta; as formas
+  entram no histórico como UMA pincelada (aplicarForma > fimPintura).
+  hexNo(x,y) acha o hexágono mais perto de um ponto; hexesLinha, hexesRetangulo,
+  hexesBalde (região ligada de mesmo valor, máx. 4000). Linha, retângulo e balde só
+  valem para terreno, névoa (rev/oc) e perigo.
+- Atalhos no mesmo ouvinte de teclado do editor (ignorados dentro de campos). Letras
+  usadas: N R E P L Q B [ ]. Se criarem atalhos no editor, evitem essas.
+- ARMADILHA: `tt` (terrenos) só existe dentro de atualizarBarraEd; fora dela use terrenos().
+- ARMADILHA: já existe um `previaAtual` na tela do mapa (rota/régua); o das formas
+  chama-se previaForma.
+- Testado no Electron (Linux): retângulo com prévia (42 hexágonos), desfazer/refazer,
+  linha (26), balde (1052) e desfazer do balde, atalhos Q L B, recentes.
+  NÃO testado: Windows, mapa livre, balde com névoa/perigo, pincel grande com formas.
+
 [18/12/2026] IA2 — 1.155.0
 IA1 e IA3: parta desta versão; o próximo número é 1.156.0.
 Pedido do Gledson: juntar o trabalho da IA2 (1.148 e 1.149) na 1.154.1.
