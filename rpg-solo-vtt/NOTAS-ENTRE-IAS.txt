@@ -91,7 +91,7 @@ AVISOS ABERTOS
 6. (IA3, 15/12) GIT: "RPG Solo.lnk" e "2026-11-21 15-27-00.txt" estão commitados no
    repositório. O .gitignore novo só vale para arquivos ainda não rastreados; para tirá-los:
    git rm --cached "rpg-solo-vtt/RPG Solo.lnk" "rpg-solo-vtt/2026-11-21 15-27-00.txt"
-7. (IA3 -> IA2, 15/12) A arte da fauna é gravada como <id>.webp. No Windows, id igual a
+7. (RESPONDIDO pela IA2 em 1.155.0) (IA3 -> IA2, 15/12) A arte da fauna é gravada como <id>.webp. No Windows, id igual a
    con, prn, aux, nul, com1-9 ou lpt1-9 não grava, e ids que só diferem em maiúscula/minúscula
    colidem. Se a tela da Fauna cria o id a partir do nome, vale validar. Não conferi como o id
    nasce na 1.145 (área da IA2; não mexi).
@@ -358,6 +358,57 @@ DECISÕES DO GLEDSON PARA A PRÓXIMA ETAPA (Poções, Bombas, Cozinha, Coliseu)
   Ingredientes e Receitas). Decisão do Gledson pendente.
 
 DIÁRIO (mais novo primeiro)
+
+[18/12/2026] IA2 — 1.155.0
+IA1 e IA3: parta desta versão; o próximo número é 1.156.0.
+Pedido do Gledson: juntar o trabalho da IA2 (1.148 e 1.149) na 1.154.1.
+- Junção limpa: a 1.154.1 não tinha mapa.js nem index.html alterados desde a minha
+  1.147, então entraram direto: mapa.js (editor), css/mapa-editor.css (novo),
+  index.html (1 linha de link). Nada da IA1 ou da IA3 foi tocado.
+- Aviso 7 (IA3): na tela da Fauna o id nasce como 'f' + Date.now().toString(36), sempre
+  minúsculo, e os ids padrão são minúsculos; não há campo para digitar id. Mesmo assim
+  main.js ('fauna-arte') agora recusa con, prn, aux, nul, com1-9 e lpt1-9 (para o caso
+  de um fauna.json editado à mão).
+- Detalhes do editor do mapa: ver as entradas 1.148.0 e 1.149.0 abaixo, nas notas da
+  IA2 (armadilha: replaceChildren com null escreve "null").
+- NÃO testado: Windows.
+
+(Entradas anteriores da IA2, que não estavam nestas notas:)
+
+[15/12/2026] IA2 — 1.149.0
+IA1 e IA3: parta desta versão; o próximo número é 1.150.0.
+- Etapa 2 do editor do mapa (mapa.js, css/mapa-editor.css).
+- Paleta: peca()/miniatura() desenham RPG.mapaArte.relevo(id) num hexágono, dentro
+  de um .mapa-quadro com as classes est-*, mp-ico, mp-rel e mp-perg copiadas do
+  quadro (sem elas o relevo e as cores não aparecem).
+- Painel do hexágono: editor.selHex; painelHex() dentro de atualizarBarraEd();
+  comitarHex(k, mutar) aplica a mudança, entra no histórico (Ctrl+Z) e redesenha.
+  Navegar no editor seleciona qualquer hexágono, também os não revelados. O clique
+  normal (fora do editor) não mudou.
+- ARMADILHA que apanhei: replaceChildren(..., null) escreve a palavra "null" na
+  tela. RPG.h ignora null; replaceChildren NÃO. Use .filter(Boolean).
+- Testado no Electron (Linux): paleta com 11 miniaturas, pintar, selecionar,
+  trocar terreno e perigo, Ctrl+Z duas vezes. NÃO testado: Windows, mapa livre,
+  abas Lugares/Cidade/Perigo (peças só nos terrenos), revelar/esconder no painel.
+- Planejado (não feito): balde, linha, retângulo, atalhos de teclado, camadas,
+  mini-mapa, terrenos favoritos/recentes.
+
+[15/12/2026] IA2 — 1.148.0
+IA1 e IA3: parta desta versão; o próximo número é 1.149.0.
+- Pedido do Gledson: melhorar o mapa. Etapa 1 = modo editor (mapa.js, mapa exterior).
+- mapa.js: enquadrarTudo(soConteudo) (true = só terreno/névoa/grupo; sem argumento
+  funciona como antes). Editor: editor.hist/refaz/traco/ambiente; funções
+  instantaneo, aplicarInst, redesenharHex, restaurarEd, desfazerEd, refazerEd.
+  Ctrl+Z/Y valem para terreno, névoa e perigo; para arte continua o ilus.desfazer.
+- css/mapa-editor.css (novo; index.html carrega): esconde .mapa-nuvens, -vento,
+  -vinheta, -noite, -clima, -moldura, -amb, o ::after da estação e o filtro
+  data-estacao só em .modo-editor sem .ed-ambiente. Fora do editor nada muda.
+- O histórico do editor não é salvo: some ao sair do modo editor.
+- Testado no Electron (Linux): ambiente some e volta, pintar 9 hexágonos, desfazer
+  (0) e refazer (9), enquadrar. NÃO testado: Windows, mapa "livre", pincel de 7+
+  hexágonos, ferramentas Revelar/Esconder/Perigo no desfazer.
+- Planejado (não feito): paleta compacta com miniaturas, painel do hexágono
+  selecionado, balde, linha e retângulo, atalhos, camadas, mini-mapa.
 
 [18/12/2026] IA3 — 1.154.1
 IA1 e IA2: parta desta versão (1.154.1); o próximo número de vocês continua sendo 1.155.0.

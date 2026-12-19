@@ -315,7 +315,8 @@ app.whenReady().then(() => {
   ipcMain.handle('fauna-arte', (_e, id, url) => {
     try {
       const b64 = /^data:image\/webp;base64,(.+)$/.exec(url);
-      if (!idOk(id) || !b64) return false;
+      // Windows não grava arquivo com nome reservado (con, prn, aux, nul, com1-9, lpt1-9)
+      if (!idOk(id) || /^(con|prn|aux|nul|com[1-9]|lpt[1-9])$/i.test(id) || !b64) return false;
       const dir = path.join(__dirname, 'src', 'img', 'fauna');
       fs.mkdirSync(dir, { recursive: true });
       fs.writeFileSync(path.join(dir, id + '.webp'), Buffer.from(b64[1], 'base64'));

@@ -1506,14 +1506,15 @@
       desenharMarcas();
       ilus.agendar();
     }
-    const enquadrarTudo = () => {
+    // soConteudo (IA2 1.148): enquadra só o que já foi pintado, revelado ou onde está o grupo
+    const enquadrarTudo = (soConteudo) => {
       let x0 = 0, y0 = 0, x1 = largura, y1 = altura;
-      if (mp.livre) {
-        const ps = Object.keys(mp.hexes).map((k) => k.split(',').map(Number)).map(([c, r]) => centro(c, r));
-        if (ps.length) {
-          x0 = Math.min(...ps.map((p) => p.x)) - W; x1 = Math.max(...ps.map((p) => p.x)) + W;
-          y0 = Math.min(...ps.map((p) => p.y)) - R * 1.5; y1 = Math.max(...ps.map((p) => p.y)) + R * 1.5;
-        }
+      const chaves = mp.livre ? Object.keys(mp.hexes) : soConteudo === true ? [...new Set([...Object.keys(mp.terreno || {}), ...Object.keys(mp.reveladas || {}), ...(mp.grupo ? [mp.grupo] : [])])] : [];
+      const ps = chaves.map((k) => k.split(',').map(Number)).filter((p) => p.length === 2 && !p.some(Number.isNaN)).map(([c, r]) => centro(c, r));
+      if (ps.length) {
+        const folga = mp.livre ? 1 : 3; // sem grade livre, deixa uns hexágonos de respiro para continuar pintando
+        x0 = Math.min(...ps.map((p) => p.x)) - W * folga; x1 = Math.max(...ps.map((p) => p.x)) + W * folga;
+        y0 = Math.min(...ps.map((p) => p.y)) - R * 1.5 * folga; y1 = Math.max(...ps.map((p) => p.y)) + R * 1.5 * folga;
       }
       const prop = (svg.clientHeight && svg.clientWidth) ? svg.clientHeight / svg.clientWidth : 0.62;
       let w = x1 - x0, hh = y1 - y0;
@@ -1561,7 +1562,22 @@
       const chipPg = (n) => h('button', { type: 'button', class: 'menu-ctx-chip ed-pg pg-chip-' + n + (editor.ferr === 'pg' + n ? ' ativo' : ''), title: 'Pintar perigo: ' + NV[n], onClick: () => { editor.ferr = 'pg' + n; editor.verPerigo = true; svg.classList.add('ed-pintando'); trocarPerigo(); } }, (editor.ferr === 'pg' + n ? '✓ ' : '') + n + ' ' + NV[n]);
       const pgAtivo = /^pg/.test(editor.ferr);
       if (!editor.aba) editor.aba = pgAtivo ? 'perigo' : /^arte/.test(editor.ferr) ? 'arte' : 'terreno';
-      const lista = (ids) => Object.entries(tt).filter(([id]) => ids(id)).map(([id, t]) => chip(id, t.nome, 'Pintar terreno: ' + t.nome));
+      // miniatura = o próprio relevo do mapa dentro de um hexágono, nas cores do estilo escolhido (IA2 1.149)
+      const miniatura = (id) => {
+        const NS = 'http://www.w3.org/2000/svg';
+        const s = document.createElementNS(NS, 'svg');
+        s.setAttribute('viewBox', '-22 -20 44 40'); s.setAttribute('width', '46'); s.setAttribute('height', '42'); s.setAttribute('aria-hidden', 'true');
+        const g = document.createElementNS(NS, 'g'); g.setAttribute('class', 'hex revelada t-' + id);
+        const p = document.createElementNS(NS, 'polygon'); p.setAttribute('class', 'hex-forma'); p.setAttribute('points', '21,0 10.5,18.2 -10.5,18.2 -21,0 -10.5,-18.2 10.5,-18.2');
+        g.append(p);
+        const rv = RPG.mapaArte && RPG.mapaArte.relevo(id, 0, 0);
+        if (rv) { const ic = document.createElementNS(NS, 'g'); ic.setAttribute('class', 'hex-ico hex-ico-r'); ic.append(rv); g.append(ic); }
+        s.append(g);
+        return h('span', { class: 'mapa-quadro ed-mini-q ' + [...quadro.classList].filter((x) => /^(est-|mp-(ico|rel|perg)$)/.test(x)).join(' ') }, s);
+      };
+      const peca = (id, t) => h('button', { type: 'button', class: 'ed-peca' + (editor.ferr === id ? ' ativo' : ''), title: 'Pintar terreno: ' + t.nome, 'aria-pressed': editor.ferr === id ? 'true' : 'false',
+        onClick: () => { editor.ferr = id; svg.classList.toggle('ed-pintando', id !== 'nav'); atualizarBarraEd(); } }, miniatura(id), h('span', {}, t.nome));
+      const lista = (ids) => [h('div', { class: 'ed-pecas' }, ...Object.entries(tt).filter(([id]) => ids(id)).map(([id, t]) => peca(id, t)))];
       const ABAS = [['terreno', '🌲 Terrenos'], ['lugares', '🏘 Lugares'], ['cidade', '🏙 Cidade'], ['perigo', '☠ Perigo'], ['arte', '🖼 Arte']];
       const conteudo = {
         terreno: () => lista((id) => !IDS_ESPECIAIS.includes(id) && !IDS_LUGARES.includes(id) && !IDS_CIDADE.includes(id)),
@@ -1570,6 +1586,22 @@
         arte: () => ilus.abaEditor(editor, atualizarBarraEd, chip),
         perigo: () => [...[0, 1, 2, 3, 4, 5].map(chipPg),
           h('button', { type: 'button', class: 'menu-ctx-chip' + (editor.ferr === 'pgauto' ? ' ativo' : ''), title: 'Apaga a marca e volta ao automático (vila = seguro, resto = normal)', onClick: () => { editor.ferr = 'pgauto'; editor.verPerigo = true; svg.classList.add('ed-pintando'); trocarPerigo(); } }, (editor.ferr === 'pgauto' ? '✓ ' : '') + '🧽 Automático')],
+      };
+      const painelHex = () => {
+        const k = editor.selHex;
+        if (!k) return null;
+        const tid = mp.terreno[k] || 'planicie';
+        const selT = h('select', { class: 'sel', 'aria-label': 'Terreno do hexágono', onChange: (e) => comitarHex(k, () => { if (e.target.value === 'planicie') delete mp.terreno[k]; else mp.terreno[k] = e.target.value; }) },
+          ...Object.entries(tt).map(([id, t]) => h('option', { value: id, selected: id === tid }, t.nome)));
+        const selP = h('select', { class: 'sel', 'aria-label': 'Perigo do hexágono', onChange: (e) => comitarHex(k, () => { if (e.target.value === 'auto') delete mp.perigo[k]; else mp.perigo[k] = parseInt(e.target.value, 10); }) },
+          h('option', { value: 'auto', selected: mp.perigo[k] == null }, 'Automático'), ...[0, 1, 2, 3, 4, 5].map((n) => h('option', { value: String(n), selected: mp.perigo[k] === n }, NV[n])));
+        const rev = h('input', { type: 'checkbox', checked: !!mp.reveladas[k], disabled: mp.grupo === k, onChange: (e) => comitarHex(k, () => { if (e.target.checked) mp.reveladas[k] = 1; else { delete mp.reveladas[k]; delete mp.visitadas[k]; } }) });
+        return h('div', { class: 'ed-hexsel' },
+          h('b', {}, `📍 Hexágono ${k}`),
+          h('label', {}, 'Terreno ', selT), h('label', {}, 'Perigo ', selP),
+          h('label', { title: mp.grupo === k ? 'O grupo está aqui' : 'Mostra ou esconde este hexágono para os jogadores' }, rev, mp.grupo === k ? ' revelado (grupo aqui)' : ' revelado'),
+          mp.visitadas[k] ? h('span', { class: 'tag-chip' }, 'Visitado') : null,
+          h('button', { type: 'button', class: 'btn-mini', 'aria-label': 'Fechar painel do hexágono', onClick: () => { editor.selHex = null; atualizarBarraEd(); } }, '✕'));
       };
       barraEd.replaceChildren(
         h('div', { class: 'ed-linha' },
@@ -1581,15 +1613,38 @@
           h('label', { class: 'ed-pincel', title: 'Tamanho do pincel (vale para terreno, névoa e perigo)' }, 'Pincel ',
             h('select', { class: 'sel', onChange: (e) => (editor.raio = parseInt(e.target.value, 10) || 0) }, ...[[0, '1 hexágono'], [1, '7 hexágonos'], [2, '19 hexágonos'], [3, '37 hexágonos']].map(([v, t]) => h('option', { value: String(v), selected: editor.raio === v }, t)))),
           h('label', { class: 'ed-pincel' }, h('input', { type: 'checkbox', checked: editor.verPerigo, onChange: (e) => { editor.verPerigo = e.target.checked; trocarPerigo(); } }), ' ver perigo'),
+          h('label', { class: 'ed-pincel', title: 'No editor o clima, a noite, as nuvens e os vaga-lumes ficam desligados para você ver as cores dos terrenos' }, h('input', { type: 'checkbox', checked: editor.ambiente, onChange: (e) => { editor.ambiente = e.target.checked; quadro.classList.toggle('ed-ambiente', editor.ambiente); } }), ' ver com ambiente'),
+          h('div', { class: 'ed-grupo' },
+            h('button', { type: 'button', class: 'btn pequeno', disabled: !editor.hist.length && !/^arte/.test(editor.ferr), title: 'Desfazer (Ctrl+Z)', onClick: () => desfazerEd() }, '↶ Desfazer'),
+            h('button', { type: 'button', class: 'btn pequeno', disabled: !editor.refaz.length && !/^arte/.test(editor.ferr), title: 'Refazer (Ctrl+Y)', onClick: () => refazerEd() }, '↷ Refazer'),
+            h('button', { type: 'button', class: 'btn pequeno', title: 'Aproxima da área já pintada ou revelada', onClick: () => enquadrarTudo(true) }, '⤢ Enquadrar conteúdo'),
+            h('button', { type: 'button', class: 'btn pequeno', title: 'Mostra a grade inteira', onClick: () => enquadrarTudo(false) }, '🗺 Ver tudo')),
           h('button', { type: 'button', class: 'btn pequeno primario ed-sair', onClick: () => alternarEditor() }, '✔ Sair do modo editor')),
         h('div', { class: 'ed-abas', role: 'tablist' }, ...ABAS.map(([id, rot]) => h('button', { type: 'button', role: 'tab', class: 'ed-aba' + (editor.aba === id ? ' ativo' : ''), onClick: () => { editor.aba = id; atualizarBarraEd(); } }, rot)),
           h('small', { class: 'ed-dica' }, 'Escolha uma ferramenta e clique ou arraste sobre o mapa')),
-        h('div', { class: 'ed-grupo ed-chips' }, ...conteudo[editor.aba]()));
+        h('div', { class: 'ed-grupo ed-chips' }, ...conteudo[editor.aba]()),
+        ...[painelHex()].filter(Boolean));
+      grade.querySelectorAll('.hex.sel-ed').forEach((n) => n.classList.remove('sel-ed'));
+      if (editor.selHex) { const hx = grade.querySelector(`.hex[data-chave="${editor.selHex}"]`); if (hx) hx.classList.add('sel-ed'); }
+    }
+    // aplica uma mudança num hexágono com histórico (desfazer/refazer) e redesenho
+    function comitarHex(k, mutar) {
+      const antes = instantaneo(k);
+      mutar();
+      const depois = instantaneo(k);
+      if (JSON.stringify(antes) === JSON.stringify(depois)) return;
+      editor.hist.push({ antes: { [k]: antes }, depois: { [k]: depois } });
+      if (editor.hist.length > 60) editor.hist.shift();
+      editor.refaz = [];
+      redesenharHex(k);
+      o.mudou(); calcObjetivos(); desenharNomes(); ilus.agendar();
+      if (marcasG.isConnected) setTimeout(desenharClusters, 0);
+      atualizarBarraEd();
     }
     function alternarEditor() {
       if (!editor) {
         if (painelAp) fecharAp();
-        editor = { ferr: 'nav', vista: { ...vb }, pintando: false, mudou: false, prontos: new Set(), quadro: 0, raio: 0, verPerigo: false };
+        editor = { ferr: 'nav', vista: { ...vb }, pintando: false, mudou: false, prontos: new Set(), quadro: 0, raio: 0, verPerigo: false, hist: [], refaz: [], traco: {}, ambiente: false, selHex: null };
         quadro.classList.add('modo-editor');
         btnEditor.classList.add('ativo');
         barraEd = h('div', { class: 'mapa-edbar', role: 'toolbar', 'aria-label': 'Modo editor do mapa' });
@@ -1597,12 +1652,12 @@
         if (corpoMapa) corpoMapa.before(barraEd); else quadro.before(barraEd);
         atualizarBarraEd();
         redesenharTudo();
-        enquadrarTudo();
+        enquadrarTudo(true);
         agendarArte();
       } else {
         const vista = editor.vista;
         editor = null;
-        quadro.classList.remove('modo-editor');
+        quadro.classList.remove('modo-editor', 'ed-ambiente');
         svg.classList.remove('ed-pintando');
         btnEditor.classList.remove('ativo');
         if (barraEd) barraEd.remove();
@@ -1624,10 +1679,43 @@
       }
       return true;
     }
+    // histórico do editor (IA2 1.148): cada pincelada guarda o estado antes e depois de cada hexágono
+    const instantaneo = (k) => ({ t: mp.terreno[k], r: mp.reveladas[k], v: mp.visitadas[k], p: mp.perigo[k] });
+    const aplicarInst = (k, s) => { for (const [campo, obj] of [['t', mp.terreno], ['r', mp.reveladas], ['v', mp.visitadas], ['p', mp.perigo]]) { if (s[campo] === undefined) delete obj[k]; else obj[k] = s[campo]; } };
+    function redesenharHex(k) {
+      const [c, r] = k.split(',').map(Number);
+      const velho = grade.querySelector(`[data-chave="${k}"]`);
+      if (!velho && mp.livre) return;
+      const novo = desenharHex(c, r);
+      if (velho) velho.replaceWith(novo); else grade.append(novo);
+    }
+    function restaurarEd(par) {
+      for (const [k, s] of Object.entries(par)) { aplicarInst(k, s); redesenharHex(k); }
+      o.mudou(); calcObjetivos(); desenharNomes(); ilus.agendar();
+      if (marcasG.isConnected) setTimeout(desenharClusters, 0);
+      atualizarBarraEd();
+    }
+    function desfazerEd() {
+      if (!editor) return;
+      if (/^arte/.test(editor.ferr)) return ilus.desfazer(editor);
+      const a = editor.hist.pop();
+      if (!a) return RPG.toast('Nada para desfazer.');
+      editor.refaz.push(a);
+      restaurarEd(a.antes);
+    }
+    function refazerEd() {
+      if (!editor) return;
+      if (/^arte/.test(editor.ferr)) return ilus.refazerAcao(editor);
+      const a = editor.refaz.pop();
+      if (!a) return RPG.toast('Nada para refazer.');
+      editor.hist.push(a);
+      restaurarEd(a.depois);
+    }
     function pintarHex(chave) {
       if (!editor || editor.ferr === 'nav') return;
       const lista = editor.raio ? hexRaio(chave, editor.raio) : [chave]; // pincel: 1, 7 ou 19 hexágonos
       for (const k of lista) {
+        if (!(k in editor.traco)) editor.traco[k] = instantaneo(k);
         if (!pintarUm(k, editor.ferr)) continue;
         editor.mudou = true;
         editor.prontos.add(k);
@@ -1646,6 +1734,7 @@
       const k = hexSob(e);
       if (!k) return;
       editor.pintando = true;
+      editor.traco = {};
       pintarHex(k);
     });
     svg.addEventListener('pointermove', (e) => {
@@ -1654,7 +1743,11 @@
       const k = hexSob(e);
       if (k) pintarHex(k);
     });
-    const fimPintura = () => { if (editor && editor.pintando) { editor.pintando = false; if (editor.mudou) { editor.mudou = false; o.mudou(); calcObjetivos(); desenharNomes(); ilus.agendar(); if (marcasG.isConnected) setTimeout(desenharClusters, 0); } } };
+    const fimPintura = () => { if (editor && editor.pintando) { editor.pintando = false; if (editor.mudou) { editor.mudou = false;
+      const antes = {}, depois = {};
+      for (const [k, s] of Object.entries(editor.traco)) { const d = instantaneo(k); if (JSON.stringify(s) !== JSON.stringify(d)) { antes[k] = s; depois[k] = d; } }
+      if (Object.keys(antes).length) { editor.hist.push({ antes, depois }); if (editor.hist.length > 60) editor.hist.shift(); editor.refaz = []; atualizarBarraEd(); }
+      editor.traco = {}; o.mudou(); calcObjetivos(); desenharNomes(); ilus.agendar(); if (marcasG.isConnected) setTimeout(desenharClusters, 0); } } };
     const fimArte = () => ilus.aoSoltar(editor);
     svg.addEventListener('pointerup', () => { fimPintura(); fimArte(); });
     svg.addEventListener('pointercancel', () => { fimPintura(); fimArte(); });
@@ -1669,6 +1762,10 @@
         const t = e.key.toLowerCase();
         if (t === 'z' && !e.shiftKey) { e.preventDefault(); ilus.desfazer(editor); }
         else if (t === 'y' || (t === 'z' && e.shiftKey)) { e.preventDefault(); ilus.refazerAcao(editor); }
+      } else if (e.ctrlKey || e.metaKey) {
+        const t = e.key.toLowerCase();
+        if (t === 'z' && !e.shiftKey) { e.preventDefault(); desfazerEd(); }
+        else if (t === 'y' || (t === 'z' && e.shiftKey)) { e.preventDefault(); refazerEd(); }
       }
     });
     ouvirDoc('keyup', (e) => { if (e.code === 'Space' && editor) { editor.espaco = false; svg.classList.remove('ed-espaco'); } });
@@ -2249,6 +2346,14 @@
     svg.addEventListener('click', (e) => {
       if (moveu || regua.ativa || plano.ativo) return;
       if (editor && editor.ferr !== 'nav') return;
+      if (editor) { // no editor, Navegar seleciona qualquer hexágono (também os escondidos)
+        const ge = e.target.closest && e.target.closest('.hex');
+        if (!ge || e.target.closest('.hex-fantasma')) return;
+        const ke = ge.getAttribute('data-chave');
+        editor.selHex = editor.selHex === ke ? null : ke;
+        atualizarBarraEd();
+        return;
+      }
       const g = e.target.closest && e.target.closest('.hex');
       if (!g || e.target.closest('.hex-fantasma')) return;
       const k = g.getAttribute('data-chave');

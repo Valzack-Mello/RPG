@@ -1,5 +1,11 @@
 # RPG Solo VTT — versão 1.154.1
 
+## Novidades da versão 1.155.0
+
+- **Modo editor do mapa (IA2):** ambiente desligado no editor (com "ver com ambiente"), **Enquadrar conteúdo** e **Ver tudo**, **Desfazer e Refazer** (Ctrl+Z / Ctrl+Y) para terreno, névoa e perigo, paleta de terrenos com **miniaturas** e painel do **hexágono selecionado** (terreno, perigo, revelado).
+- Junta com tudo da IA1 e da IA3 até a 1.154.1.
+- Arte da fauna: nomes reservados do Windows (con, prn, aux, nul, com1-9, lpt1-9) não são gravados.
+
 ## Novidades da versão 1.154.1
 
 Esta versão **junta tudo da IA3 (1.145.1 e 1.145.2) na 1.154.0**: nada da masmorra, do coliseu, da carpintaria, da chuva do mapa nem do acampamento foi alterado. O que entra aqui:
