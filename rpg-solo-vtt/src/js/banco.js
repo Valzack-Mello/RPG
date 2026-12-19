@@ -78,7 +78,7 @@
     let f = D.ativa();
     for (const g of RPG.getCamp().grupo || []) for (const l of acertar(g, ponto)) if (g === f) aviso.push(l);
     aviso.push(...processarSegundaVias());
-    let modo = 'conta';
+    let aba = 'conta';
     const corpo = h('div', { class: 'banco' });
     let valor = 0;
     const ouroDoBolso = () => inteiro(f.ouro);
@@ -118,68 +118,102 @@
       aviso.length = 0; salvar(); desenhar();
     }
 
-    function desenharCheques() {
+    function painelCheques() {
       const c = conta(f);
       const grupo = RPG.getCamp().grupo || [];
       const inp = h('input', { type: 'number', min: 1, step: 1, value: valor || '', placeholder: 'Valor', class: 'bk-valor', 'aria-label': 'Valor do papel', onInput: (e) => (valor = inteiro(e.target.value)) });
       const outras = bancos().filter((b) => b.id !== ponto.id);
       const dest = h('select', { class: 'sel', 'aria-label': 'Agência de destino' }, ...(outras.length ? outras : [{ id: '', nome: '(só existe este banco)' }]).map((b) => h('option', { value: b.id }, b.nome)));
-      const emitirAcao = (tipo) => () => { const d = outras.find((b) => b.id === dest.value); const erro = emitir(f, tipo, valor, tipo === 'carta' ? d : null); if (erro) return RPG.toast(erro); aviso.length = 0; salvar(); desenharCheques(); };
+      const emitirAcao = (tipo) => () => { const d = outras.find((b) => b.id === dest.value); const erro = emitir(f, tipo, valor, tipo === 'carta' ? d : null); if (erro) return RPG.toast(erro); aviso.length = 0; salvar(); desenhar(); };
       const papeisAgora = papeis();
       const minhas = cx().filter((ch) => ch.tipo === 'carta' && ch.emissor === f.id);
-      const pinta = (...x) => corpo.replaceChildren(...x.filter(Boolean));
-      pinta(
-        ...aviso.map((t) => h('p', { class: 'banco-aviso' }, t)),
-        h('div', { class: 'banco-saldos' }, h('div', {}, h('small', {}, `👛 Bolso de ${f.nome}`), h('b', {}, `${inteiro(f.ouro)} ${nl()}`)), h('div', { class: 'seguro' }, h('small', {}, '🏦 Saldo'), h('b', {}, `${c.saldo} ${nl()}`))),
-        h('div', { class: 'or-linha' }, h('button', { type: 'button', class: 'btn pequeno', onClick: () => { modo = 'conta'; aviso.length = 0; desenhar(); } }, '‹ Voltar à conta')),
+      const pinta = (...x) => x.filter(Boolean);
+      return pinta(
         h('p', { class: 'dica' }, 'O valor sai da sua conta na hora (não existe cheque sem fundos). Vale 30 dias; vencido, o banco desconta 10%.'),
         h('h4', { class: 'sub-titulo' }, 'Emitir'),
         h('div', { class: 'or-linha' }, inp, h('button', { type: 'button', class: 'btn pequeno', onClick: emitirAcao('portador'), title: 'Qualquer um com o papel desconta; pode ser roubado' }, '📜 Cheque ao portador (taxa 2%)')),
         h('div', { class: 'or-linha' }, h('span', {}, 'Carta para'), dest, h('button', { type: 'button', class: 'btn pequeno', disabled: !outras.length, onClick: emitirAcao('carta'), title: 'Só você desconta, só na agência escolhida' }, '✉️ Carta de crédito (taxa 1%)')),
         h('h4', { class: 'sub-titulo' }, 'Papéis no grupo'),
         ...(papeisAgora.length ? papeisAgora.map((p) => {
-          if (!p.ch) return h('div', { class: 'of-mat' }, h('span', { class: 'of-mat-n' }, `📜 ${p.it.nome} (anulado ou já descontado)`), h('button', { type: 'button', class: 'btn-mini', onClick: () => { tirarPapel(codigoDe(p.it)); desenharCheques(); } }, 'Jogar fora'));
+          if (!p.ch) return h('div', { class: 'of-mat' }, h('span', { class: 'of-mat-n' }, `📜 ${p.it.nome} (anulado ou já descontado)`), h('button', { type: 'button', class: 'btn-mini', onClick: () => { tirarPapel(codigoDe(p.it)); desenhar(); } }, 'Jogar fora'));
           const venc = hoje() > p.ch.validade, resta = p.ch.validade - hoje();
-          const acao = (modoD, rot) => h('button', { type: 'button', class: 'btn pequeno', onClick: () => { const e = descontar(f, p.ch, modoD, ponto); if (e) return RPG.toast(e); aviso.length = 0; salvar(); desenharCheques(); } }, rot);
+          const acao = (modoD, rot) => h('button', { type: 'button', class: 'btn pequeno', onClick: () => { const e = descontar(f, p.ch, modoD, ponto); if (e) return RPG.toast(e); aviso.length = 0; salvar(); desenhar(); } }, rot);
           return h('div', { class: 'of-mat' }, h('span', { class: 'of-mat-n' }, `${p.ch.tipo === 'carta' ? '✉️' : '📜'} ${p.ch.valor} · ${p.ch.tipo === 'carta' ? 'carta para ' + p.ch.destinoNome : 'ao portador'} · de ${p.ch.emissorNome} · ${venc ? 'VENCIDO' : resta + ' dia' + (resta === 1 ? '' : 's')} · com ${p.f.nome}`), acao('depositar', `Depositar (${f.nome})`), acao('sacar', 'Receber em dinheiro'));
         }) : [h('p', { class: 'vazio' }, 'Nenhum cheque ou carta no inventário do grupo.')]),
         minhas.length ? h('h4', { class: 'sub-titulo' }, 'Perdeu uma carta?') : null,
-        ...minhas.map((ch) => h('div', { class: 'of-mat' }, h('span', { class: 'of-mat-n' }, `✉️ ${ch.valor} para ${ch.destinoNome}${ch.via ? ' · 2ª via em ' + Math.max(0, ch.via - hoje()) + ' dia(s)' : ''}`), ch.via ? null : h('button', { type: 'button', class: 'btn pequeno', title: 'Em 7 dias o banco anula a carta e devolve o valor menos 5%', onClick: () => { pedirSegundaVia(ch); salvar(); desenharCheques(); } }, 'Pedir 2ª via (5%, 7 dias)'))));
+        ...minhas.map((ch) => h('div', { class: 'of-mat' }, h('span', { class: 'of-mat-n' }, `✉️ ${ch.valor} para ${ch.destinoNome}${ch.via ? ' · 2ª via em ' + Math.max(0, ch.via - hoje()) + ' dia(s)' : ''}`), ch.via ? null : h('button', { type: 'button', class: 'btn pequeno', title: 'Em 7 dias o banco anula a carta e devolve o valor menos 5%', onClick: () => { pedirSegundaVia(ch); salvar(); desenhar(); } }, 'Pedir 2ª via (5%, 7 dias)'))));
     }
-    function desenhar() {
-      if (modo === 'cheques') return desenharCheques();
-      const c = conta(f);
-      const grupo = RPG.getCamp().grupo || [];
-      const outros = grupo.filter((g) => g !== f);
+    // ---------- tela nova (1.157): cabeçalho, saldos, abas ----------
+    const svg = (x) => { const e = h('span', { class: 'bk-ic', 'aria-hidden': 'true' }); e.innerHTML = x; return e; };
+    const IC = {
+      bolso: '<svg viewBox="0 0 48 48"><path d="M16 12c2-5 14-5 16 0l-3 6H19z" fill="#8a5a2b"/><path d="M14 20c-5 6-8 12-5 18 2 4 8 6 15 6s13-2 15-6c3-6 0-12-5-18z" fill="#b87b3a"/><circle cx="24" cy="32" r="7" fill="#f3c64a" stroke="#8a6a1f" stroke-width="2"/><path d="M24 28v8M21 30h5a2 2 0 010 4h-5" stroke="#8a6a1f" stroke-width="1.6" fill="none"/></svg>',
+      cofre: '<svg viewBox="0 0 48 48"><rect x="6" y="8" width="36" height="32" rx="4" fill="#4a4f5c" stroke="#9aa3b5" stroke-width="2"/><rect x="11" y="13" width="26" height="22" rx="2" fill="#363a46" stroke="#6b7388"/><circle cx="24" cy="24" r="7" fill="#c9a43a" stroke="#f3dc8a" stroke-width="2"/><path d="M24 18v12M18 24h12M20 20l8 8M28 20l-8 8" stroke="#6b5416" stroke-width="1.5"/><rect x="10" y="40" width="5" height="4" fill="#6b7388"/><rect x="33" y="40" width="5" height="4" fill="#6b7388"/></svg>',
+      divida: '<svg viewBox="0 0 48 48"><path d="M12 6h18l8 8v28H12z" fill="#d9c9a0" stroke="#8a7648" stroke-width="2"/><path d="M30 6v8h8" fill="#bba878" stroke="#8a7648" stroke-width="2"/><path d="M17 22h14M17 28h14M17 34h9" stroke="#8a2a1a" stroke-width="2.2"/></svg>',
+      moedas: '<svg viewBox="0 0 48 48"><ellipse cx="24" cy="36" rx="14" ry="5" fill="#b8892a"/><path d="M10 30v6c0 3 6 5 14 5s14-2 14-5v-6" fill="#d9a441"/><ellipse cx="24" cy="30" rx="14" ry="5" fill="#f3c64a" stroke="#8a6a1f"/><ellipse cx="24" cy="22" rx="14" ry="5" fill="#f3c64a" stroke="#8a6a1f"/><path d="M10 22v8" stroke="#8a6a1f"/><path d="M38 22v8" stroke="#8a6a1f"/></svg>',
+    };
+    const abas = [['conta', '💰 Conta'], ['emprestimo', '📄 Empréstimo'], ['cheques', '📜 Cheques'], ['cofre', '📦 Cofre'], ['extrato', '🧾 Extrato']];
+    let extFiltro = 'todos';
+    const cartao = (cls, ic, rot, val, sub) => h('div', { class: 'bk-cartao ' + cls }, svg(IC[ic]), h('div', { class: 'bk-cartao-txt' }, h('small', {}, rot), h('b', {}, val), sub ? h('em', {}, sub) : null));
+    function painelConta(c, outros) {
       const inp = h('input', { type: 'number', min: 1, step: 1, value: valor || '', placeholder: 'Quantia', class: 'bk-valor', 'aria-label': 'Quantia', onInput: (e) => (valor = inteiro(e.target.value)) });
       const dest = h('select', { class: 'sel', 'aria-label': 'Transferir para' }, ...outros.map((g) => h('option', { value: g.id }, g.nome)));
+      const q = (rot, fn, cls) => h('button', { type: 'button', class: 'btn pequeno ' + (cls || ''), onClick: fn }, rot);
+      return [
+        h('div', { class: 'bk-bloco' }, h('h4', { class: 'bk-t' }, 'Depositar e sacar'),
+          h('div', { class: 'bk-linha' }, inp, q('⬇ Depositar', () => mover('dep', valor), 'bk-dep'), q('⬆ Sacar', () => mover('saq', valor), 'bk-saq')),
+          h('div', { class: 'bk-linha bk-rapido' }, q('Depositar tudo (' + ouroDoBolso() + ')', () => mover('dep', ouroDoBolso())), q('Sacar tudo (' + c.saldo + ')', () => mover('saq', c.saldo))),
+          h('p', { class: 'dica' }, `Rende ${juros(ponto)}% por semana. O que está no banco não se perde em batalha e ninguém rouba.`)),
+        outros.length ? h('div', { class: 'bk-bloco' }, h('h4', { class: 'bk-t' }, 'Transferir para o grupo'), h('div', { class: 'bk-linha' }, dest, q('➜ Transferir', () => transferir(grupo().find((g) => g.id === dest.value), valor))), h('p', { class: 'dica' }, 'Usa a quantia digitada acima. Sai do saldo e entra no saldo do outro.')) : null];
+    }
+    function painelEmprestimo(c) {
+      const inp = h('input', { type: 'number', min: 1, step: 1, value: valor || '', placeholder: 'Quantia', class: 'bk-valor', 'aria-label': 'Quantia do empréstimo', onInput: (e) => (valor = inteiro(e.target.value)) });
+      const q = (rot, fn) => h('button', { type: 'button', class: 'btn pequeno', onClick: fn }, rot);
+      const max = limite(ponto), prazo = c.divida > 0 ? Math.max(0, PRAZO_DIVIDA - (hoje() - c.diaDivida)) : 0;
+      if (c.divida > 0) {
+        const pct = lim(((PRAZO_DIVIDA - prazo) / PRAZO_DIVIDA) * 100, 0, 100);
+        return [h('div', { class: 'bk-bloco bk-div' }, h('h4', { class: 'bk-t' }, 'Dívida em aberto'),
+          h('p', { class: 'bk-grande' }, `${c.divida} ${nl()}`),
+          h('div', { class: 'bk-prazo', role: 'img', 'aria-label': prazo ? `Vence em ${prazo} dias` : 'Vencida' }, h('i', { style: `width:${pct}%` })),
+          h('small', { class: 'dica' }, prazo ? `Vence em ${prazo} dia${prazo > 1 ? 's' : ''}. Cresce ${Math.round(DIVIDA_SEMANAL * 100)}% por semana. Se passar do prazo, o banco se paga com o seu saldo.` : 'Vencida: o banco cobra do seu saldo.'),
+          h('div', { class: 'bk-linha' }, inp, q('Pagar a quantia', () => mover('pag', valor)), q('Quitar tudo', () => mover('pag', c.divida))))];
+      }
+      return [h('div', { class: 'bk-bloco' }, h('h4', { class: 'bk-t' }, 'Pedir empréstimo'),
+        max > 0 ? h('p', { class: 'dica' }, `Até ${max} ${nl()}, prazo de ${PRAZO_DIVIDA} dias, a dívida cresce ${Math.round(DIVIDA_SEMANAL * 100)}% por semana.`) : h('p', { class: 'dica' }, 'Este banco não faz empréstimos.'),
+        max > 0 ? h('div', { class: 'bk-linha' }, inp, q('Pedir a quantia', () => mover('emp', valor)), q(`Pedir ${max}`, () => mover('emp', max))) : null)];
+    }
+    function painelCofre() {
+      return [h('div', { class: 'bk-bloco' }, h('h4', { class: 'bk-t' }, 'Cofre de itens'), h('p', { class: 'dica' }, 'Guarde itens e armas em segurança. Vale em todas as agências.'),
+        h('button', { type: 'button', class: 'btn pequeno', onClick: () => { const fundo = corpo.closest('.modal-fundo'); if (fundo) fundo.remove(); salvar(); RPG.casa.bau({ id: '__banco', nome: 'Cofre do Banco', semOuro: true }, { mudou: salvar }, () => abrir(ponto, volta)); } }, '📦 Abrir o cofre'))];
+    }
+    function painelExtrato() {
+      const todos = db().extrato.slice().reverse().filter((e) => extFiltro === 'todos' || e.txt.startsWith(f.nome + ':'));
+      const tipo = (t) => (/[−-]\d/.test(t) && !/\+\d/.test(t) ? 'saida' : /\+\d/.test(t) ? 'entrada' : 'neutro');
+      const chip = (k, rot) => h('button', { type: 'button', class: 'bk-chip' + (extFiltro === k ? ' on' : ''), onClick: () => { extFiltro = k; desenhar(); } }, rot);
+      return [h('div', { class: 'bk-bloco' }, h('div', { class: 'bk-linha' }, h('h4', { class: 'bk-t' }, 'Extrato'), chip('todos', 'Todo o grupo'), chip('meu', 'Só ' + f.nome)),
+        ...(todos.length ? todos.map((e) => { const t = tipo(e.txt); return h('div', { class: 'bk-ext ' + t }, h('span', { class: 'bk-seta' }, t === 'entrada' ? '↗' : t === 'saida' ? '↘' : '•'), h('span', { class: 'bk-ext-txt' }, e.txt), h('small', { class: 'dica' }, `dia ${e.dia}`)); }) : [h('p', { class: 'vazio' }, 'Sem movimentos ainda.')]))];
+    }
+    const grupo = () => RPG.getCamp().grupo || [];
+    function desenhar() {
+      const c = conta(f);
+      const outros = grupo().filter((g) => g !== f);
+      const previsto = Math.floor(c.saldo * juros(ponto) / 100);
       const prazo = c.divida > 0 ? Math.max(0, PRAZO_DIVIDA - (hoje() - c.diaDivida)) : 0;
-      const max = limite(ponto);
-      const quick = (rot, fn) => h('button', { type: 'button', class: 'btn pequeno', onClick: fn }, rot);
-      const extratoDoGrupo = db().extrato.slice(-6).reverse();
-      const pinta = (...x) => corpo.replaceChildren(...x.filter(Boolean));
-      pinta(
+      let painel;
+      if (aba === 'cheques') painel = painelCheques();
+      else if (aba === 'emprestimo') painel = painelEmprestimo(c);
+      else if (aba === 'cofre') painel = painelCofre();
+      else if (aba === 'extrato') painel = painelExtrato();
+      else painel = painelConta(c, outros);
+      corpo.replaceChildren(...[
         ...aviso.map((t) => h('p', { class: 'banco-aviso' }, t)),
-        grupo.length > 1 ? h('label', { class: 'banco-quem' }, 'Conta de ', h('select', { class: 'sel', onChange: (e) => { f = grupo.find((g) => g.id === e.target.value) || f; desenhar(); } }, ...grupo.map((g) => h('option', { value: g.id, selected: g === f }, g.nome)))) : h('p', { class: 'dica' }, `Conta de ${f.nome}`),
-        h('div', { class: 'banco-saldos' },
-          h('div', {}, h('small', {}, '👛 No bolso (pode ser perdido ou roubado)'), h('b', {}, `${ouroDoBolso()} ${nl()}`)),
-          h('div', { class: 'seguro' }, h('small', {}, '🏦 No banco (seguro)'), h('b', {}, `${c.saldo} ${nl()}`)),
-          c.divida > 0 ? h('div', { class: 'devendo' }, h('small', {}, `Dívida · ${prazo ? 'vence em ' + prazo + ' dia' + (prazo > 1 ? 's' : '') : 'vencida'}`), h('b', {}, `${c.divida} ${nl()}`)) : null),
-        h('p', { class: 'dica' }, `Rende ${juros(ponto)}% por semana. O que está no banco não se perde em batalha e ninguém rouba.`),
-        h('div', { class: 'or-linha' }, inp,
-          quick('Depositar', () => mover('dep', valor)), quick('Sacar', () => mover('saq', valor)),
-          quick('Depositar tudo', () => mover('dep', ouroDoBolso())), quick('Sacar tudo', () => mover('saq', c.saldo))),
-        outros.length ? h('div', { class: 'or-linha' }, h('span', {}, 'Transferir para'), dest, quick('Transferir', () => transferir(grupo.find((g) => g.id === dest.value), valor))) : null,
-        h('h4', { class: 'sub-titulo' }, '📄 Empréstimo'),
-        c.divida > 0
-          ? h('div', { class: 'or-linha' }, h('span', { class: 'dica' }, `Cresce ${Math.round(DIVIDA_SEMANAL * 100)}% por semana. Se passar do prazo, o banco se paga com o seu saldo.`), quick('Pagar a quantia', () => mover('pag', valor)), quick('Quitar tudo', () => mover('pag', c.divida)))
-          : max > 0 ? h('div', { class: 'or-linha' }, h('span', { class: 'dica' }, `Até ${max} ${nl()}, prazo de ${PRAZO_DIVIDA} dias.`), quick('Pedir a quantia', () => mover('emp', valor)), quick(`Pedir ${max}`, () => mover('emp', max))) : h('p', { class: 'dica' }, 'Este banco não faz empréstimos.'),
-        h('h4', { class: 'sub-titulo' }, '📜 Cheques e cartas de crédito'),
-        h('div', { class: 'or-linha' }, h('span', { class: 'dica' }, 'Leve dinheiro em papel e desconte em outra agência.'), quick('Abrir', () => { modo = 'cheques'; aviso.length = 0; desenhar(); })),
-        h('h4', { class: 'sub-titulo' }, '📦 Cofre de itens'),
-        h('div', { class: 'or-linha' }, h('span', { class: 'dica' }, 'Guarde itens e armas em segurança. Vale em todas as agências.'), quick('Abrir o cofre', () => { const fundo = corpo.closest('.modal-fundo'); if (fundo) fundo.remove(); salvar(); RPG.casa.bau({ id: '__banco', nome: 'Cofre do Banco', semOuro: true }, { mudou: salvar }, () => abrir(ponto, volta)); })),
-        h('h4', { class: 'sub-titulo' }, '📄 Extrato'),
-        ...(extratoDoGrupo.length ? extratoDoGrupo.map((e) => h('div', { class: 'banco-ext' }, h('small', { class: 'dica' }, `dia ${e.dia}`), ' ' + e.txt)) : [h('p', { class: 'vazio' }, 'Sem movimentos ainda.')]));
+        h('div', { class: 'bk-cab' }, svg(IC.moedas), h('div', {}, h('strong', {}, ponto.nome || 'Banco'), h('small', {}, `Juros de ${juros(ponto)}% por semana · um banco só, vale em todas as agências`)),
+          grupo().length > 1 ? h('label', { class: 'banco-quem' }, 'Conta de ', h('select', { class: 'sel', onChange: (e) => { f = grupo().find((g) => g.id === e.target.value) || f; desenhar(); } }, ...grupo().map((g) => h('option', { value: g.id, selected: g === f }, g.nome)))) : h('span', { class: 'banco-quem' }, f.nome)),
+        h('div', { class: 'bk-saldos' },
+          cartao('bolso', 'bolso', 'No bolso (pode ser perdido ou roubado)', `${ouroDoBolso()} ${nl()}`),
+          cartao('seguro', 'cofre', 'No banco (seguro)', `${c.saldo} ${nl()}`, c.saldo > 0 ? `+${previsto} previstos por semana` : ''),
+          c.divida > 0 ? cartao('devendo', 'divida', `Dívida · ${prazo ? 'vence em ' + prazo + ' dia' + (prazo > 1 ? 's' : '') : 'vencida'}`, `${c.divida} ${nl()}`) : null),
+        h('div', { class: 'bk-abas', role: 'tablist' }, ...abas.map(([k, rot]) => h('button', { type: 'button', role: 'tab', class: 'bk-aba' + (aba === k ? ' on' : ''), 'aria-selected': aba === k ? 'true' : 'false', onClick: () => { aba = k; aviso.length = 0; desenhar(); } }, rot))),
+        h('div', { class: 'bk-painel' }, ...painel)].filter(Boolean));
     }
     desenhar();
     RPG.modal({ titulo: '🏦 ' + (ponto.nome || 'Banco'), corpo, botoes: [{ texto: '‹ Voltar', tipo: 'primario', onClick: () => volta() }], classe: 'banco-modal', aoFechar: salvar });

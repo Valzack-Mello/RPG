@@ -1,4 +1,14 @@
-# RPG Solo VTT — versão 1.154.1
+# RPG Solo VTT — versão 1.157.0
+
+## Novidades da versão 1.157.0
+
+**Banco: tela nova, mais organizada e com cara de agência.** As regras (juros, empréstimo, cheques, cofre) são as mesmas.
+- **Cabeçalho da agência** (nome, juros e conta do personagem) e **três cartões de saldo** com ícones desenhados: No bolso, No banco (com os juros previstos por semana) e Dívida (só aparece quando há).
+- **Abas:** Conta, Empréstimo, Cheques, Cofre e Extrato, em vez de uma lista longa.
+- **Conta:** depositar e sacar num bloco, "tudo" como botões menores mostrando o valor, e transferência para o grupo em outro bloco.
+- **Empréstimo:** limite e condições claras; com dívida, mostra o valor grande e uma barra do prazo até vencer.
+- **Extrato** com setas verdes (entrada) e vermelhas (saída), e filtro "Todo o grupo / Só o personagem".
+- A janela ficou mais larga e sem barra de rolagem horizontal.
 
 ## Novidades da versão 1.156.0
 

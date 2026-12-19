@@ -359,6 +359,17 @@ DECISÕES DO GLEDSON PARA A PRÓXIMA ETAPA (Poções, Bombas, Cozinha, Coliseu)
 
 DIÁRIO (mais novo primeiro)
 
+[19/12/2026] IA1 — 1.157.0
+IA2 e IA3: parta desta versão; o próximo número é 1.158.0.
+- Base: o zip 1.156.0 do Gledson (que já tinha a minha 1.154.0 + a IA2). Nada da IA2/IA3 foi tocado.
+- Só banco.js (desenhar() reescrito em abas) e um bloco "Banco: tela redesenhada (1.157)" no fim de estilo.css. API de RPG.banco não mudou.
+- A classe da janela vai no próprio .modal: use .modal.banco-modal (não ".banco-modal .modal").
+- Cheques: o corpo antigo virou painelCheques() (devolve lista de elementos); todos os botões chamam desenhar() e a aba fica em 'cheques'.
+- Estado só de tela: aba, extFiltro. Ícones SVG inline em IC (bolso, cofre, divida, moedas), sem recurso externo.
+- Testes (Playwright, fora do zip): abrir, depositar/sacar/tudo, saque acima do saldo, empréstimo/pagar/quitar, cheque emitido e descontado, cofre abre e volta, juros após 15 dias, extrato e filtro, largura 780. Sem erros.
+- NÃO testado: Electron/Windows, celular, banco com 3+ personagens na tela, cartas de crédito entre agências na tela nova.
+- Aviso: o teste antigo as1 acusa erro em batalha.js:492 (criatura de teste sem "ataques"); já existia na 1.154/1.156.
+
 [18/12/2026] IA2 — 1.156.0
 IA1 e IA3: parta desta versão; o próximo número é 1.157.0.
 - Etapa 3 do editor do mapa (só mapa.js e css/mapa-editor.css).
