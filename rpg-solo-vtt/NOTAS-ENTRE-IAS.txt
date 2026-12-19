@@ -380,6 +380,25 @@ DECISÕES DO GLEDSON PARA A PRÓXIMA ETAPA (Poções, Bombas, Cozinha, Coliseu)
 
 DIÁRIO (mais novo primeiro)
 
+[19/12/2026] IA2 — 1.158.0
+IA1 e IA3: parta desta versão; o próximo número é 1.159.0.
+- Etapa 4 do editor do mapa (mapa.js e css/mapa-editor.css; mais nada).
+- Camadas: CAMADAS_ED + aplicarCamadas(); põem/tiram classes ed-sem-<camada> no
+  quadro; o CSS esconde .hex-ico/.hex-arte, .arte-g, .nomes-g, .estradas-g, .marcas-g,
+  .nevoa-img. editor.ocultas (Set). As classes saem ao sair do editor.
+- Mini-mapa: canvas .ed-mini dentro do quadro (miniDesenhar refaz o fundo; miniRect
+  desenha a moldura da vista e é chamado em aplicarJa). Cores em MINI_COR por id de
+  terreno; terreno personalizado aparece cinza. Atalho M.
+- emCampo (ouvinte de teclado do editor) agora só bloqueia campos de texto e select:
+  caixinhas/botões com foco deixam os atalhos funcionarem.
+- ARMADILHA: a paleta do editor usa elementos com a classe mapa-quadro (miniaturas,
+  .ed-mini-q); document.querySelector('.mapa-quadro') pode pegar um deles.
+- Testado no Electron (Linux): mini-mapa aparece, clicar nele move a vista, camadas
+  ligam/desligam e saem ao sair do editor, M liga/desliga. NÃO testado: Windows, mapa
+  livre (mp.livre), mapas com terreno personalizado, tela pequena.
+- Falta no plano do editor: nada obrigatório; ideias abertas: copiar/colar região,
+  espelhar, régua de coordenadas.
+
 [19/12/2026] IA3 — 1.157.1
 IA1 e IA2: parta desta versão (1.157.1); o próximo número de vocês continua sendo 1.158.0.
 Base: o zip 1.157.0 do Gledson (que já tinha a minha 1.154.1 inteira; conferi: nenhum arquivo meu sumiu).

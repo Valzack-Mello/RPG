@@ -211,6 +211,7 @@
     calcObjetivos();
     const largura = COLS * W + W + 2 * R;
     const altura = LINHAS * R * 1.5 + R * 2;
+    let miniEl = null, miniBase = null; // mini-mapa do editor (IA2 1.158)
     const vb = { x: 0, y: 0, w: Math.min(largura, 1400), h: 0 };
     vb.h = vb.w * 0.62;
     vb.x = (largura - vb.w) / 2;
@@ -414,6 +415,7 @@
       const z = vb.w > w0 * 1.3 ? 'longe' : vb.w < w0 * 0.55 ? 'perto' : 'medio';
       if (z !== zoomAtual) { zoomAtual = z; svg.dataset.zoom = z; }
       if (editor) agendarArte();
+      if (editor && miniEl) miniRect();
       ilus.redesenharViva();
     };
     let quadroVB = 0;
@@ -1614,13 +1616,17 @@
             chip('nav', '🖐 Navegar', 'Arrastar o mapa e abrir locais'),
             chip('rev', '👁 Revelar', 'Tira a névoa do hexágono'),
             chip('oc', '🌫 Esconder', 'Devolve a névoa ao hexágono')),
-          h('label', { class: 'ed-pincel', title: 'Atalhos: N navegar · R revelar · E esconder · P pincel · L linha · Q retângulo · B balde · [ ] tamanho do pincel · Ctrl+Z / Ctrl+Y' }, 'Forma ',
+          h('label', { class: 'ed-pincel', title: 'Atalhos: N navegar · R revelar · E esconder · P pincel · L linha · Q retângulo · B balde · M mini-mapa · [ ] tamanho do pincel · Ctrl+Z / Ctrl+Y' }, 'Forma ',
             h('select', { class: 'sel', 'aria-label': 'Forma de pintar', onChange: (e) => { editor.forma = e.target.value; editor.formaIni = null; limparPrevia(); } },
               ...[['pincel', '🖌 Pincel'], ['linha', '／ Linha'], ['retangulo', '▭ Retângulo'], ['balde', '🪣 Balde']].map(([v, t]) => h('option', { value: v, selected: editor.forma === v }, t)))),
           h('label', { class: 'ed-pincel', title: 'Tamanho do pincel (vale para terreno, névoa e perigo)' }, 'Pincel ',
             h('select', { class: 'sel', onChange: (e) => (editor.raio = parseInt(e.target.value, 10) || 0) }, ...[[0, '1 hexágono'], [1, '7 hexágonos'], [2, '19 hexágonos'], [3, '37 hexágonos']].map(([v, t]) => h('option', { value: String(v), selected: editor.raio === v }, t)))),
           h('label', { class: 'ed-pincel' }, h('input', { type: 'checkbox', checked: editor.verPerigo, onChange: (e) => { editor.verPerigo = e.target.checked; trocarPerigo(); } }), ' ver perigo'),
           h('label', { class: 'ed-pincel', title: 'No editor o clima, a noite, as nuvens e os vaga-lumes ficam desligados para você ver as cores dos terrenos' }, h('input', { type: 'checkbox', checked: editor.ambiente, onChange: (e) => { editor.ambiente = e.target.checked; quadro.classList.toggle('ed-ambiente', editor.ambiente); } }), ' ver com ambiente'),
+          h('details', { class: 'ed-camadas', open: editor.camadasAbertas, onToggle: (e) => (editor.camadasAbertas = e.target.open) },
+            h('summary', {}, '🗂 Camadas'),
+            h('div', { class: 'ed-camadas-lista' }, ...CAMADAS_ED.map(([k, rot]) => h('label', {}, h('input', { type: 'checkbox', checked: !editor.ocultas.has(k), onChange: (e) => { if (e.target.checked) editor.ocultas.delete(k); else editor.ocultas.add(k); aplicarCamadas(); } }), ' ' + rot)))),
+          h('label', { class: 'ed-pincel', title: 'Mostra o mapa inteiro em miniatura; clique ou arraste nele para ir a outro lugar (atalho M)' }, h('input', { type: 'checkbox', checked: editor.mini, onChange: (e) => { editor.mini = e.target.checked; atualizarBarraEd(); } }), ' mini-mapa'),
           h('div', { class: 'ed-grupo' },
             h('button', { type: 'button', class: 'btn pequeno', disabled: !editor.hist.length && !/^arte/.test(editor.ferr), title: 'Desfazer (Ctrl+Z)', onClick: () => desfazerEd() }, '↶ Desfazer'),
             h('button', { type: 'button', class: 'btn pequeno', disabled: !editor.refaz.length && !/^arte/.test(editor.ferr), title: 'Refazer (Ctrl+Y)', onClick: () => refazerEd() }, '↷ Refazer'),
@@ -1633,6 +1639,51 @@
         ...[painelHex()].filter(Boolean));
       grade.querySelectorAll('.hex.sel-ed').forEach((n) => n.classList.remove('sel-ed'));
       if (editor.selHex) { const hx = grade.querySelector(`.hex[data-chave="${editor.selHex}"]`); if (hx) hx.classList.add('sel-ed'); }
+      aplicarCamadas();
+      if (editor.mini) miniDesenhar(); else miniRemover();
+    }
+    // ----- camadas e mini-mapa do editor (IA2 1.158) -----
+    const CAMADAS_ED = [['relevo', 'Relevo dos terrenos'], ['artes', 'Artes desenhadas'], ['nomes', 'Nomes'], ['estradas', 'Estradas'], ['marcas', 'Marcadores'], ['nevoa', 'Névoa']];
+    function aplicarCamadas() { for (const [k] of CAMADAS_ED) quadro.classList.toggle('ed-sem-' + k, !!editor && editor.ocultas.has(k)); }
+    const MINI_COR = { planicie: '#a8b86a', floresta: '#3f7a45', rio: '#4f8fc4', montanha: '#8d8478', deserto: '#d9c07a', pantano: '#6c7a52', lago: '#3d7fb8', colina: '#7fa24f', praia: '#e6d29c', neve: '#e8f0f4', vulcao: '#b5482c' };
+    const MINI_L = 230;
+    function miniRemover() { if (miniEl) { miniEl.remove(); miniEl = null; miniBase = null; } }
+    function miniDesenhar() { // refaz o fundo (terrenos, locais, grupo) e depois a moldura da vista
+      if (!editor) return;
+      if (!miniEl) {
+        miniEl = h('canvas', { class: 'ed-mini', width: MINI_L, height: Math.round((MINI_L * altura) / largura), 'aria-label': 'Mini-mapa: clique para ir a outro lugar', title: 'Clique ou arraste para mover a vista' });
+        const ir = (e) => { const b = miniEl.getBoundingClientRect(); vb.x = ((e.clientX - b.left) / b.width) * largura - vb.w / 2; vb.y = ((e.clientY - b.top) / b.height) * altura - vb.h / 2; aplicar(); };
+        miniEl.addEventListener('pointerdown', (e) => { e.stopPropagation(); miniEl.setPointerCapture(e.pointerId); miniEl._arrasta = true; ir(e); });
+        miniEl.addEventListener('pointermove', (e) => { if (miniEl._arrasta) ir(e); });
+        miniEl.addEventListener('pointerup', () => { if (miniEl) miniEl._arrasta = false; });
+        quadro.append(miniEl);
+      }
+      const k = miniEl.width / largura, lado = W * k * 1.08;
+      const fundo = document.createElement('canvas'); fundo.width = miniEl.width; fundo.height = miniEl.height;
+      const cx = fundo.getContext('2d');
+      cx.fillStyle = '#14171c'; cx.fillRect(0, 0, fundo.width, fundo.height);
+      for (let r = 0; r < LINHAS; r++) for (let c = 0; c < COLS; c++) {
+        const ch = c + ',' + r;
+        if (!noMapa(ch)) continue;
+        const p = centro(c, r);
+        cx.globalAlpha = mp.reveladas[ch] ? 1 : 0.4;
+        cx.fillStyle = MINI_COR[mp.terreno[ch] || 'planicie'] || '#8a8a8a';
+        cx.fillRect(p.x * k - lado / 2, p.y * k - lado / 2, lado, lado);
+      }
+      cx.globalAlpha = 1;
+      cx.fillStyle = '#ffffff';
+      for (const ch of Object.keys(locais)) { const [c, r] = par(ch); const p = centro(c, r); cx.fillRect(p.x * k - 1.5, p.y * k - 1.5, 3, 3); }
+      if (mp.grupo) { const [c, r] = par(mp.grupo); const p = centro(c, r); cx.fillStyle = '#ffd24a'; cx.beginPath(); cx.arc(p.x * k, p.y * k, 3.5, 0, 7); cx.fill(); }
+      miniBase = fundo;
+      miniRect();
+    }
+    function miniRect() {
+      if (!miniEl || !miniBase) return;
+      const cx = miniEl.getContext('2d'), k = miniEl.width / largura;
+      cx.clearRect(0, 0, miniEl.width, miniEl.height);
+      cx.drawImage(miniBase, 0, 0);
+      cx.strokeStyle = '#ffe28a'; cx.lineWidth = 2;
+      cx.strokeRect(vb.x * k, vb.y * k, vb.w * k, vb.h * k);
     }
     // aplica uma mudança num hexágono com histórico (desfazer/refazer) e redesenho
     function comitarHex(k, mutar) {
@@ -1651,7 +1702,7 @@
     function alternarEditor() {
       if (!editor) {
         if (painelAp) fecharAp();
-        editor = { ferr: 'nav', vista: { ...vb }, pintando: false, mudou: false, prontos: new Set(), quadro: 0, raio: 0, verPerigo: false, hist: [], refaz: [], traco: {}, ambiente: false, selHex: null, forma: 'pincel', formaIni: null, formaFim: null, recentes: [] };
+        editor = { ferr: 'nav', vista: { ...vb }, pintando: false, mudou: false, prontos: new Set(), quadro: 0, raio: 0, verPerigo: false, hist: [], refaz: [], traco: {}, ambiente: false, selHex: null, forma: 'pincel', formaIni: null, formaFim: null, recentes: [], mini: true, ocultas: new Set(), camadasAbertas: false };
         quadro.classList.add('modo-editor');
         btnEditor.classList.add('ativo');
         barraEd = h('div', { class: 'mapa-edbar', role: 'toolbar', 'aria-label': 'Modo editor do mapa' });
@@ -1664,7 +1715,8 @@
       } else {
         const vista = editor.vista;
         editor = null;
-        quadro.classList.remove('modo-editor', 'ed-ambiente');
+        quadro.classList.remove('modo-editor', 'ed-ambiente', ...CAMADAS_ED.map(([k]) => 'ed-sem-' + k));
+        miniRemover();
         svg.classList.remove('ed-pintando');
         btnEditor.classList.remove('ativo');
         if (barraEd) barraEd.remove();
@@ -1829,7 +1881,7 @@
     svg.addEventListener('pointerleave', () => { fimForma(false); fimPintura(); fimArte(); });
 
     // no editor: Espaço + arrastar move o mapa; Ctrl+Z / Ctrl+Y desfazem e refazem a arte
-    const emCampo = (e) => /^(INPUT|TEXTAREA|SELECT)$/.test((e.target && e.target.tagName) || '');
+    const emCampo = (e) => /^(TEXTAREA|SELECT)$/.test((e.target && e.target.tagName) || '') || (!!e.target && e.target.tagName === 'INPUT' && !/^(checkbox|radio|button)$/.test(e.target.type)); // caixinhas de marcar não bloqueiam os atalhos
     ouvirDoc('keydown', (e) => {
       if (!editor || !quadro.isConnected || emCampo(e) || (e.code === 'Space' && e.target.tagName === 'BUTTON')) return;
       if (e.code === 'Space') { editor.espaco = true; svg.classList.add('ed-espaco'); e.preventDefault(); return; }
@@ -1842,7 +1894,7 @@
         let ok = true;
         if (t === 'n') editor.ferr = 'nav'; else if (t === 'r') editor.ferr = 'rev'; else if (t === 'e') editor.ferr = 'oc';
         else if (t === 'p') editor.forma = 'pincel'; else if (t === 'l') editor.forma = 'linha'; else if (t === 'q') editor.forma = 'retangulo'; else if (t === 'b') editor.forma = 'balde';
-        else if (e.key === '[') editor.raio = Math.max(0, editor.raio - 1); else if (e.key === ']') editor.raio = Math.min(3, editor.raio + 1);
+        else if (t === 'm') editor.mini = !editor.mini; else if (e.key === '[') editor.raio = Math.max(0, editor.raio - 1); else if (e.key === ']') editor.raio = Math.min(3, editor.raio + 1);
         else if (e.key === 'Escape') { editor.formaIni = null; limparPrevia(); ok = false; } else ok = false;
         if (ok) { editor.formaIni = null; limparPrevia(); svg.classList.toggle('ed-pintando', editor.ferr !== 'nav'); atualizarBarraEd(); }
       } else if (e.ctrlKey || e.metaKey) {

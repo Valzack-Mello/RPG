@@ -31,3 +31,18 @@
 .ed-recentes small { opacity: 0.75; }
 .ed-recentes .ed-peca { flex-direction: row; gap: 4px; padding: 2px 8px 2px 2px; }
 .ed-recentes .ed-peca .ed-mini-q svg { width: 28px; height: 26px; }
+
+/* camadas e mini-mapa (1.158) */
+.mapa-quadro.ed-sem-relevo .hex-ico, .mapa-quadro.ed-sem-relevo .hex-arte { display: none !important; }
+.mapa-quadro.ed-sem-artes .arte-g { display: none; }
+.mapa-quadro.ed-sem-nomes .nomes-g { display: none; }
+.mapa-quadro.ed-sem-estradas .estradas-g { display: none; }
+.mapa-quadro.ed-sem-marcas .marcas-g { display: none; }
+.mapa-quadro.ed-sem-nevoa .nevoa-img { display: none; }
+.ed-camadas { position: relative; font-size: 12px; }
+.ed-camadas summary { cursor: pointer; padding: 3px 10px; border: 1px solid #f3e7cf33; border-radius: 8px; list-style: none; }
+.ed-camadas[open] summary { border-color: #e0a43a; }
+.ed-camadas-lista { position: absolute; top: calc(100% + 4px); left: 0; z-index: 30; min-width: 190px; padding: 6px 8px; background: #1a1612; border: 1px solid #e0a43a88; border-radius: 8px; box-shadow: 0 8px 20px #000a; }
+.ed-camadas-lista label { display: block; padding: 2px 0; white-space: nowrap; }
+.mapa-edbar .ed-linha { flex-wrap: wrap; row-gap: 6px; }
+.ed-mini { position: absolute; left: 12px; bottom: 12px; z-index: 5; border: 2px solid #e0a43a; border-radius: 6px; box-shadow: 0 4px 14px #000a; cursor: crosshair; opacity: 0.95; touch-action: none; }

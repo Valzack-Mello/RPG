@@ -1,5 +1,10 @@
 # RPG Solo VTT — versão 1.157.1
 
+## Novidades da versão 1.158.0
+
+- **Modo editor do mapa, etapa 4:** **Camadas** (mostrar ou esconder relevo dos terrenos, artes desenhadas, nomes, estradas, marcadores e névoa) e **mini-mapa** do mapa inteiro, com a vista marcada em amarelo: clique ou arraste nele para ir a outro lugar (atalho M). As camadas e o mini-mapa só existem dentro do editor.
+- Atalhos do editor não são mais bloqueados por caixinhas de marcar com foco.
+
 ## Novidades da versão 1.157.1
 
 - **Nova raça: Controlador do Gelo** (arquivo `extras/wiki-controlador-do-gelo.json`; importe em Wikis > ⋯ > Importar Wiki; pode importar junto com a do Fogo). Mesmas regras do Controlador do Fogo: controla o gelo mas **não o cria**; precisa de uma **fonte de gelo** no inventário (Odre de Neve, Bloco de Gelo, Frasco de Geada ou Cristal de Gelo Eterno), cada controle gasta **1 uso** dela e também **Domínio** (8 caixas, só volta ao descansar). Sem fonte de gelo com usos, nada funciona. A diferença é o jeito de lutar: o fogo é dano e área; o **gelo é controle e defesa** (deixa os inimigos lentos, atordoados ou paralisados, protege com armadura e escudo, invoca um Golem de Gelo). Resiste a Gelo (−2), é fraco a Fogo (+2), tem Vida 5 e Iniciativa −1 (mais lento que o fogo). Leva 3 habilidades de base e escolhe 2 de 6 magias; no combate cabem 4 ações.
