@@ -1,4 +1,10 @@
-# RPG Solo VTT — versão 1.163.0
+# RPG Solo VTT — versão 1.164.0
+
+## Novidades da versão 1.164.0
+
+- **Loja dos bastidores (Coliseu):** vende a **poção de arena** por 25 de ouro (máximo de 3 na mochila). Ela cura 50% da Vida máxima de todos e só se usa **entre as lutas de um torneio**, pelo botão "Usar poção" que aparece na aba Arena enquanto o torneio está em andamento (a Enfermaria fecha durante o torneio).
+- **Treinador:** com 10 de fama, 80 de ouro contratam um treinador por 7 dias: +1 de dano em toda luta de arena (soma com o treino e o ferreiro). O aviso aparece no registro da Batalha.
+- Nada mais mudou: os preços e limites estão no código (`PRECO_POCAO`, `PRECO_TREINADOR` em `coliseu.js`) caso queira ajustar.
 
 ## Novidades da versão 1.163.0
 

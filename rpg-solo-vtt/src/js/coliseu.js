@@ -36,7 +36,7 @@
     const T = ['torneio', 'promocao', 'honra', 'campeao', 'melee', 'duelo', 'grande'];
     const t = x.torneio && typeof x.torneio === 'object' && RANKS.some((r) => r.k === x.torneio.rank) ? { tipo: T.includes(x.torneio.tipo) ? x.torneio.tipo : 'torneio', ref: String(x.torneio.ref || ''), ganho: inteiro(x.torneio.ganho), pontoId: String(x.torneio.pontoId || ''), pontoNome: String(x.torneio.pontoNome || '').slice(0, 60), rank: x.torneio.rank, luta: Math.max(1, Math.min(5, inteiro(x.torneio.luta) || 1)), qtds: Array.isArray(x.torneio.qtds) ? x.torneio.qtds.slice(0, 5).map((q) => Math.max(1, Math.min(3, inteiro(q) || 1))) : null, hist: Array.isArray(x.torneio.hist) ? x.torneio.hist.slice(0, 5).map((l) => (Array.isArray(l) ? l.slice(0, 3).map((o) => ({ nome: String((o && o.nome) || '').slice(0, 60), ref: String((o && o.ref) || '') })) : [])) : [], taxa: inteiro(x.torneio.taxa), premio: inteiro(x.torneio.premio), mod: MODS[x.torneio.mod] ? x.torneio.mod : 'nenhum' } : null;
     const pr = x.promovido || {}, dia = (o, k) => inteiro((o || {})[k]);
-    return { fama: Math.min(9999, inteiro(x.fama)), vitorias: Math.min(99999, inteiro(x.vitorias)), promovido: { prata: pr.prata === true, ouro: pr.ouro === true, campeao: pr.campeao === true }, treino: Math.min(2, inteiro(x.treino)), patroc: { ultimo: dia(x.patroc, 'ultimo') }, honra: { prox: dia(x.honra, 'prox') }, campeaoMes: { prox: dia(x.campeaoMes, 'prox'), chk: dia(x.campeaoMes, 'chk') }, torneio: t, grande: { prox: dia(x.grande, 'prox') }, torcida: { v: Math.min(100, inteiro((x.torcida || {}).v) || 30), dia: dia(x.torcida, 'dia') }, hist: Array.isArray(x.hist) ? x.hist.slice(0, 60).map((l) => ({ dia: inteiro(l && l.dia), tipo: String((l && l.tipo) || '').slice(0, 12), rank: String((l && l.rank) || '').slice(0, 10), res: ['vitoria', 'derrota', 'desistiu'].includes(l && l.res) ? l.res : 'vitoria', premio: inteiro(l && l.premio), fama: Number(l && l.fama) || 0, adv: String((l && l.adv) || '').slice(0, 120) })) : [], rec: { seq: inteiro((x.rec || {}).seq), melhor: inteiro((x.rec || {}).melhor), derrotas: inteiro((x.rec || {}).derrotas), premio: inteiro((x.rec || {}).premio) }, taverna: dia(x, 'taverna') };
+    return { fama: Math.min(9999, inteiro(x.fama)), vitorias: Math.min(99999, inteiro(x.vitorias)), promovido: { prata: pr.prata === true, ouro: pr.ouro === true, campeao: pr.campeao === true }, treino: Math.min(2, inteiro(x.treino)), patroc: { ultimo: dia(x.patroc, 'ultimo') }, honra: { prox: dia(x.honra, 'prox') }, campeaoMes: { prox: dia(x.campeaoMes, 'prox'), chk: dia(x.campeaoMes, 'chk') }, torneio: t, grande: { prox: dia(x.grande, 'prox') }, torcida: { v: Math.min(100, inteiro((x.torcida || {}).v) || 30), dia: dia(x.torcida, 'dia') }, hist: Array.isArray(x.hist) ? x.hist.slice(0, 60).map((l) => ({ dia: inteiro(l && l.dia), tipo: String((l && l.tipo) || '').slice(0, 12), rank: String((l && l.rank) || '').slice(0, 10), res: ['vitoria', 'derrota', 'desistiu'].includes(l && l.res) ? l.res : 'vitoria', premio: inteiro(l && l.premio), fama: Number(l && l.fama) || 0, adv: String((l && l.adv) || '').slice(0, 120) })) : [], rec: { seq: inteiro((x.rec || {}).seq), melhor: inteiro((x.rec || {}).melhor), derrotas: inteiro((x.rec || {}).derrotas), premio: inteiro((x.rec || {}).premio) }, taverna: dia(x, 'taverna'), loja: { pocao: Math.min(3, inteiro((x.loja || {}).pocao)) }, treinador: { ate: dia(x.treinador, 'ate') } };
   }
   function db() { const c = camp(); if (!c.coliseu || typeof c.coliseu.fama !== 'number') c.coliseu = normalizar(c.coliseu); return c.coliseu; }
   const fama = () => db().fama;
@@ -104,7 +104,7 @@
     bt.emCombate = false; bt.rodada = 0; bt.caidos = {};
     bt.arena = { pontoId: ponto.id, rank: t.rank, luta: t.luta, mod: t.mod, pendente: '' };
     const D = db();
-    bt.log.push({ k: 'info', t: `🏟️ ${ponto.nome || 'Coliseu'}: ${TOTAL(t) > 1 ? `luta ${t.luta} de ${TOTAL(t)} (${RANKS.find((r) => r.k === t.rank).nome})` : NOME_TIPO[t.tipo]}. 🎲 Evento da arena (d6): ${ev.roll}${ev.bonus ? ' +1 da torcida' : ''}. ${MODS[t.mod][1]} ${MODS[t.mod][0]}.${D.treino ? ` 🏋️ Treino: +${D.treino} de dano.` : ''}` });
+    bt.log.push({ k: 'info', t: `🏟️ ${ponto.nome || 'Coliseu'}: ${TOTAL(t) > 1 ? `luta ${t.luta} de ${TOTAL(t)} (${RANKS.find((r) => r.k === t.rank).nome})` : NOME_TIPO[t.tipo]}. 🎲 Evento da arena (d6): ${ev.roll}${ev.bonus ? ' +1 da torcida' : ''}. ${MODS[t.mod][1]} ${MODS[t.mod][0]}.${D.treino ? ` 🏋️ Treino: +${D.treino} de dano.` : ''}${treinadorAtivo() ? ' 🎓 Treinador: +1 de dano.' : ''}` });
     bt.log.push({ k: 'info', t: '🎙️ ' + narra('inicio', t) });
     RPG.toast(`🏟️ ${TOTAL(t) > 1 ? `Luta ${t.luta} de ${TOTAL(t)}` : NOME_TIPO[t.tipo]}. ${MODS[t.mod][0]}.`);
     if (RPG.app && RPG.app.mudou) RPG.app.mudou();
@@ -255,7 +255,8 @@
       } }, { texto: `Continuar (luta ${t.luta + 1})`, tipo: 'primario', onClick: () => { t.luta++; iniciarLuta(ponto, t); } }] });
   }
 
-  const bonusDano = (bt) => (bt && bt.arena ? (bt.arena.mod === 'plateia' ? 1 : 0) + (db().treino || 0) : 0);
+  const treinadorAtivo = () => db().treinador.ate >= hoje();
+  const bonusDano = (bt) => (bt && bt.arena ? (bt.arena.mod === 'plateia' ? 1 : 0) + (db().treino || 0) + (treinadorAtivo() ? 1 : 0) : 0);
 
   // evento raro: o Campeão do mês aparece (fama 30+, 25% por dia de visita, a cada 30 dias)
   function campeaoDoMes(ponto, depois) {
@@ -401,6 +402,38 @@
     RPG.diario.darOuro(f, -custo, 'taverna do coliseu'); D.taverna = hoje(); mudaTorcida(10); RPG.relogio.avancar(camp(), 60);
     RPG.diario.registrar(`🍻 ${f.nome} pagou uma rodada na taverna da arena (${custo} ${nl()}): a torcida vibra (+10).`);
     RPG.toast('🍻 A torcida adorou a rodada! +10 de torcida.'); fechar(); if (volta) volta();
+  }
+
+  // ---------- 1.164: loja e treinador ----------
+  const PRECO_POCAO = 25, PRECO_TREINADOR = 80;
+  function compraPocao(volta) {
+    const c = camp(), D = db();
+    if (D.loja.pocao >= 3) return RPG.toast('A mochila só leva 3 poções de arena.');
+    const quem = [RPG.diario.ativa(), ...(c.grupo || [])].filter(Boolean).find((f) => inteiro(f.ouro) >= PRECO_POCAO);
+    if (!quem) return RPG.toast(`A poção custa ${PRECO_POCAO} ${nl()}.`);
+    RPG.diario.darOuro(quem, -PRECO_POCAO, 'loja do coliseu'); D.loja.pocao++;
+    RPG.diario.registrar(`🧪 ${quem.nome} comprou uma poção de arena (${PRECO_POCAO} ${nl()}). Estoque: ${D.loja.pocao}.`);
+    RPG.toast(`🧪 Poção comprada (${D.loja.pocao}/3).`); fechar(); if (volta) volta();
+  }
+  // poção: só entre lutas de uma luta de arena em andamento (a enfermaria fecha durante o torneio)
+  function usaPocao(volta) {
+    const c = camp(), D = db(), bt = c.batalha || {};
+    if (!D.torneio) return RPG.toast('A poção de arena só se usa entre lutas de um torneio.');
+    if (bt.emCombate) return RPG.toast('Espere a luta acabar ou use antes de começar o combate.');
+    if (D.loja.pocao < 1) return RPG.toast('Sem poções. Compre na loja dos bastidores.');
+    D.loja.pocao--; for (const f of c.grupo || []) curar(f, 0.5);
+    RPG.diario.registrar(`🧪 O grupo bebeu uma poção de arena (+50% da Vida máxima). Restam ${D.loja.pocao}.`);
+    RPG.toast('🧪 Poção usada: +50% da Vida máxima para todos.'); fechar(); if (volta) volta();
+  }
+  function contrataTreinador(volta) {
+    const c = camp(), D = db();
+    if (fama() < 10) return RPG.toast(`Treinadores só atendem com 10 de fama (você tem ${fama()}).`);
+    if (treinadorAtivo()) return RPG.toast(`O treinador já está contratado até o dia ${D.treinador.ate}.`);
+    const quem = [RPG.diario.ativa(), ...(c.grupo || [])].filter(Boolean).find((f) => inteiro(f.ouro) >= PRECO_TREINADOR);
+    if (!quem) return RPG.toast(`O treinador cobra ${PRECO_TREINADOR} ${nl()} por 7 dias.`);
+    RPG.diario.darOuro(quem, -PRECO_TREINADOR, 'treinador do coliseu'); D.treinador.ate = hoje() + 6;
+    RPG.diario.registrar(`🎓 ${quem.nome} contratou um treinador por 7 dias (${PRECO_TREINADOR} ${nl()}): +1 de dano em toda luta de arena até o dia ${D.treinador.ate}.`);
+    RPG.toast(`🎓 Treinador contratado até o dia ${D.treinador.ate}.`); fechar(); if (volta) volta();
   }
 
   // ---------- 1.149: APOSTAS ----------
@@ -590,6 +623,7 @@
       add(corpo, h('div', { class: 'cl-andamento' },
         h('p', { class: 'cl-andamento-t' }, `${NOME_TIPO[t.tipo][0].toUpperCase() + NOME_TIPO[t.tipo].slice(1)} em andamento`),
         total > 1 ? chave(t) : null,
+        D.loja.pocao > 0 ? h('button', { type: 'button', class: 'btn pequeno', onClick: () => { tira(); usaPocao(aqui); } }, `🧪 Usar poção (${D.loja.pocao})`) : null,
         h('button', { type: 'button', class: 'btn', onClick: () => { tira(); if (RPG.irPara) RPG.irPara('batalha'); } }, '⚔️ Ir à arena')));
     } else if (abaCl === 'arena') {
       const grade = h('div', { class: 'cl-ranks' });
@@ -631,10 +665,12 @@
         placa('🩹', 'Enfermaria', D.torneio ? 'Fechada durante o torneio.' : '3 ' + nl() + ' por ponto de Vida que falta; cura o grupo todo e leva 1 h.', h('button', { type: 'button', class: 'btn pequeno', disabled: !!D.torneio, onClick: () => { tira(); enfermaria(aqui); } }, 'Curar o grupo')),
         placa('🔨', 'Ferreiro', `40 ${nl()}: afia as armas, +1 de dano na próxima luta (soma com o treino, máximo +2).`, h('button', { type: 'button', class: 'btn pequeno', disabled: D.treino >= 2, onClick: () => { tira(); ferreiro(aqui); } }, D.treino >= 2 ? 'No máximo' : 'Afiar')),
         placa('🍻', 'Taverna', `10 ${nl()} por dia: uma rodada para a plateia, +10 de torcida.`, h('button', { type: 'button', class: 'btn pequeno', disabled: D.taverna === hoje(), onClick: () => { tira(); taverna(aqui); } }, D.taverna === hoje() ? 'Já pagou hoje' : 'Pagar rodada')),
+        placa('🧪', 'Loja', `Poção de arena: ${PRECO_POCAO} ${nl()} (máx. 3, você tem ${D.loja.pocao}). Cura 50% da Vida máxima de todos, só entre as lutas de um torneio.`, h('button', { type: 'button', class: 'btn pequeno', disabled: D.loja.pocao >= 3, onClick: () => { tira(); compraPocao(aqui); } }, D.loja.pocao >= 3 ? 'Mochila cheia' : 'Comprar poção')),
+        placa('🎓', 'Treinador', treinadorAtivo() ? `Contratado até o dia ${D.treinador.ate}: +1 de dano em toda luta de arena.` : fama() < 10 ? 'Com 10 de fama você pode contratar um treinador.' : `${PRECO_TREINADOR} ${nl()} por 7 dias: +1 de dano em toda luta de arena (soma com treino e ferreiro).`, h('button', { type: 'button', class: 'btn pequeno', disabled: treinadorAtivo() || fama() < 10, onClick: () => { tira(); contrataTreinador(aqui); } }, treinadorAtivo() ? 'Contratado' : 'Contratar')),
         placa('💸', 'Patrocínio', fama() >= 30 ? `Um cheque de ${patro} ${nl()} por semana (até 4 semanas acumuladas).` : 'Com 30 de fama você ganha um patrocinador.')));
     }
     RPG.modal({ titulo: '🏟️ Coliseu', corpo, botoes: [{ texto: '‹ Voltar', tipo: 'primario', onClick: volta }], classe: 'coliseu-modal coliseu-grande' });
   }
 
-  RPG.coliseu = { apostas, duelo, chances, lutador, pagamento, resolverAposta, novoPar, abrir, inscrever, desafiarRival, lutaDeHonra, lutaDoCampeao, modalidade, enfermaria, ferreiro, taverna, torcidaV, programa, treinar, patrocinar, campeaoDoMes, resolver, bonusDano, normalizar, db, fama, RANKS, MODS, cfgDe, aberto };
+  RPG.coliseu = { apostas, duelo, chances, lutador, pagamento, resolverAposta, novoPar, abrir, inscrever, desafiarRival, lutaDeHonra, lutaDoCampeao, modalidade, enfermaria, ferreiro, taverna, torcidaV, compraPocao, usaPocao, contrataTreinador, programa, treinar, patrocinar, campeaoDoMes, resolver, bonusDano, normalizar, db, fama, RANKS, MODS, cfgDe, aberto };
 })();

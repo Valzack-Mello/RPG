@@ -405,6 +405,11 @@ DECISÕES DO GLEDSON PARA A PRÓXIMA ETAPA (Poções, Bombas, Cozinha, Coliseu)
 
 DIÁRIO (mais novo primeiro)
 
+1.164.0 (IA1) — Coliseu: Loja (poção de arena) e Treinador. Só js/coliseu.js (CSS não mudou).
+  - normalizar(): loja{pocao 0-3}, treinador{ate}. bonusDano() soma +1 se treinadorAtivo(). Novas exportadas: compraPocao, usaPocao, contrataTreinador.
+  - Preços escolhidos por mim (o usuário disse só "sim"): poção 25, treinador 80/7 dias. Fácil de mudar.
+  - Plano de acabamento/loja do Coliseu está concluído. O próximo número é 1.165.0.
+
 1.163.0 (IA1) — Coliseu: acabamento visual. js/coliseu.js (tocha(), poeira(), estátua nova) e css/estilo.css (fim do arquivo).
   - Texturas por data-URI SVG (feTurbulence) em .cl-grande.sem-img e nos cartões; animações só dentro de prefers-reduced-motion: no-preference; poeira = 12 <i> com transform/opacity.
   - Banner agora tem padding lateral (70px; 34px no celular) por causa das tochas.
