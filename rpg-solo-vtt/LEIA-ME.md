@@ -1,5 +1,9 @@
 # RPG Solo VTT — versão 1.165.1
 
+## Novidades da versão 1.166.0
+
+- **Mapa normal (IA2):** o **card do hexágono** ganhou uma faixa com o relevo do terreno, e o **clima** foi para um **painel de hora e clima** no canto do mapa (clima, período do dia, dia e hora). Junta com tudo da IA1 e da IA3 até a 1.165.1.
+
 ## Novidades da versão 1.165.1
 
 - **Nova raça: Controlador da Água** (arquivo `extras/wiki-controlador-da-agua.json`; importe em Wikis > ⋯ > Importar Wiki; pode importar junto com Fogo, Gelo e Areia). Mesmas regras dos outros Controladores: controla a água mas **não a cria**; precisa de uma **fonte de água** no inventário (Cantil de Orvalho, Odre de Água Limpa, Barril de Chuva ou Pérola da Maré), cada controle gasta **1 uso** dela e também **Domínio** (8 caixas, só volta ao descansar). Sem fonte de água com usos, nada funciona. O jeito de lutar é de **suporte e cura**: cura a si e ao grupo, limpa veneno e outras condições ruins, protege os aliados com bolhas de água, chama um Elemental de Água e afoga o inimigo (perde Vida por rodada sem a Armadura proteger); causa pouco dano direto. Resiste a Água (−2), é fraco a Elétrico (+2), tem Vida 4 e Iniciativa 0. Leva 3 habilidades de base e escolhe 2 de 6 magias; no combate cabem 4 ações.

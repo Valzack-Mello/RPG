@@ -2155,9 +2155,18 @@
       if (!quadro.isConnected) return document.removeEventListener('pointerdown', fora, true);
       if (painelAp && !painelAp.contains(e.target) && !(e.target.closest && e.target.closest('.mapa-ap-bt'))) fecharAp();
     }, true);
+    const horaPainel = h('span', { class: 'tempo-hora' });
+    const painelTempo = h('div', { class: 'mapa-tempo', role: 'group', 'aria-label': 'Hora e clima' }, horaPainel);
     const selClima = h('select', { class: 'mapa-clima-sel', 'aria-label': 'Clima do mapa', title: 'Clima sobre o mapa', onChange: (e) => ((mp.clima = e.target.value), o.mudou(), aplicarClima()) },
       ...CLIMAS.map(([v, t]) => h('option', { value: v, selected: (mp.clima || '') === v }, t)));
 
+    painelTempo.prepend(selClima); // o seletor de clima mora agora dentro do mapa
+    quadro.append(painelTempo);
+    function atualizarPainelTempo() {
+      const rel = camp.relogio, pe = RPG.relogio.periodo(rel.min);
+      horaPainel.textContent = `${pe.icone || '🕐'} ${pe.nome} · Dia ${rel.dia} · ${String(Math.floor(rel.min / 60)).padStart(2, '0')}:${String(rel.min % 60).padStart(2, '0')}`;
+    }
+    atualizarPainelTempo();
     // ----- 🧭 Viagem: mantimentos, encontros e travessias -----
     let hudOk = false;
     const chipProv = h('span', { class: 'mapa-prov', title: 'Mantimentos do grupo (🧭 Viagem para mudar)' });
@@ -2441,7 +2450,7 @@
     RPG.mapaProv = () => quadro.isConnected && (atualizarProv(), atualizarHud());
     {
       const velho = RPG.mapaHora;
-      RPG.mapaHora = () => { if (!quadro.isConnected) return false; velho && velho(); atualizarHud(); return true; };
+      RPG.mapaHora = () => { if (!quadro.isConnected) return false; velho && velho(); atualizarHud(); atualizarPainelTempo(); return true; };
     }
     hudOk = true;
     atualizarHud();
@@ -2451,6 +2460,21 @@
     const infoEl = h('section', { class: 'mapa-info', hidden: true, 'aria-label': 'Informações do hexágono' });
     quadro.append(infoEl); // 1.117: janela flutuante sobre o mapa
     const TIPOS_D = [['flora', '🌿 Flora'], ['fauna', '🐾 Fauna'], ['recurso', '⛏ Recursos'], ['outro', '✦ Outros']];
+    // faixa com o relevo do terreno no topo do card do hexágono (IA2 1.160)
+    function bannerTerreno(tid) {
+      const NS = 'http://www.w3.org/2000/svg';
+      const s = document.createElementNS(NS, 'svg');
+      s.setAttribute('viewBox', '-56 -30 112 60'); s.setAttribute('class', 'info-banner'); s.setAttribute('aria-hidden', 'true'); s.setAttribute('preserveAspectRatio', 'xMidYMid slice');
+      [[-31.5, 9], [0, -9], [31.5, 9], [-63, -9], [63, -9]].forEach(([x, y], i) => {
+        const g = document.createElementNS(NS, 'g'); g.setAttribute('class', 'hex revelada t-' + tid); g.setAttribute('transform', `translate(${x},${y})`);
+        const p = document.createElementNS(NS, 'polygon'); p.setAttribute('class', 'hex-forma'); p.setAttribute('points', '21,0 10.5,18.2 -10.5,18.2 -21,0 -10.5,-18.2 10.5,-18.2');
+        g.append(p);
+        const rv = RPG.mapaArte && RPG.mapaArte.relevo(tid, i, 0);
+        if (rv) { const ic = document.createElementNS(NS, 'g'); ic.setAttribute('class', 'hex-ico hex-ico-r'); ic.append(rv); g.append(ic); }
+        s.append(g);
+      });
+      return s;
+    }
     function desenharInfo() {
       const chave = selInfo;
       // 1.115 — ao clicar num hexágono, o painel do grupo mostra quanto a viagem até ele custaria
@@ -2479,6 +2503,7 @@
           ...l.map((d) => h('div', { class: 'info-item' }, h('span', {}, h('strong', {}, d.nome), d.nota ? h('small', {}, ' — ' + d.nota) : null, h('small', { class: 'info-dia' }, d.dia ? ` · dia ${d.dia}` : '')), h('button', { type: 'button', class: 'btn-mini perigo', title: 'Esquecer esta descoberta', onClick: () => { mp.descobertas[chave].splice(mp.descobertas[chave].indexOf(d), 1); o.mudou(); desenharInfo(); } }, '✕'))));
       }).filter(Boolean);
       infoEl.replaceChildren(
+        bannerTerreno(tid),
         h('div', { class: 'info-cab' }, h('b', {}, `📍 ${T ? T.nome : tid}`), h('small', { class: 'dica' }, chave), h('button', { type: 'button', class: 'btn-mini', 'aria-label': 'Fechar', onClick: () => ((selInfo = null), desenharInfo()) }, '✕')),
         h('div', { class: 'info-chips' }, h('span', { class: 'tag-chip' }, '☠ ' + RPG.viagem.NIVEIS[nivel]), mp.grupo === chave ? h('span', { class: 'tag-chip' }, '⚑ Grupo aqui') : null, mp.visitadas[chave] ? h('span', { class: 'tag-chip' }, 'Visitado') : null, locais[chave] ? h('span', { class: 'tag-chip' }, '🏘 ' + ((RPG.wiki.achaEntrada(locais[chave]) || {}).nome || 'Local')) : null),
         ...marcas.map((x) => h('div', { class: 'info-item' }, h('span', {}, `${x.icone} ${x.texto || '(marcador)'}`), x.evento ? h('button', { type: 'button', class: 'btn pequeno', onClick: () => RPG.eventos.interagir(x, ctxEv(chave)) }, '▶ Interagir') : null)),
@@ -2522,7 +2547,7 @@
       h(
         'div',
         { class: 'mapa' },
-        h('header', { class: 'mapa-cab' }, h('h2', { class: 'wiki-titulo-fixo' }, 'Mapa'), h('span', { class: 'dica' }, 'Botão direito: local, grupo e terreno · arraste para mover · roda para o zoom'), h('span', { class: 'mapa-zoom' }, selClima, h('button', { type: 'button', class: 'btn pequeno', onClick: irAoGrupo }, '⚑ Ir ao grupo'), botao('−', 1.25), botao('+', 1 / 1.25))),
+        h('header', { class: 'mapa-cab' }, h('h2', { class: 'wiki-titulo-fixo' }, 'Mapa'), h('span', { class: 'dica' }, 'Botão direito: local, grupo e terreno · arraste para mover · roda para o zoom'), h('span', { class: 'mapa-zoom' }, h('button', { type: 'button', class: 'btn pequeno', onClick: irAoGrupo }, '⚑ Ir ao grupo'), botao('−', 1.25), botao('+', 1 / 1.25))),
         ferr,
         faixaCtx,
         legenda(),

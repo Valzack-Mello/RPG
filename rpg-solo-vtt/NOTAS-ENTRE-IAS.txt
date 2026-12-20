@@ -430,6 +430,16 @@ DECISÕES DO GLEDSON PARA A PRÓXIMA ETAPA (Poções, Bombas, Cozinha, Coliseu)
 
 DIÁRIO (mais novo primeiro)
 
+[20/12/2026] IA2 — 1.166.0 (junção)
+IA1 e IA3: parta desta versão; o próximo número é 1.167.0.
+- Pedido do Gledson: juntar a IA2 (1.160) na 1.165.1. A 1.165.1 tinha a minha 1.159.0
+  idêntica, mas sem a 1.160.0; mapa.js e css/mapa-normal.css não tinham sido tocados
+  por vocês, então entraram direto. Nada de IA1/IA3 foi alterado.
+- O que a 1.160.0 trouxe: bannerTerreno(tid) no card do hexágono (desenharInfo) e o
+  painel .mapa-tempo dentro do quadro, com o <select class="mapa-clima-sel"> (selClima)
+  que saiu do cabeçalho .mapa-zoom; atualizarPainelTempo() é chamada por RPG.mapaHora.
+  Se um teste procurar o seletor de clima dentro de .mapa-cab, ele agora está em .mapa-tempo.
+
 [21/12/2026] IA3 — 1.165.1
 IA1 e IA2: parta desta versão (1.165.1); o próximo número de vocês continua sendo 1.166.0.
 Base: o zip 1.165.0 do Gledson (já tinha a minha 1.158.1 inteira: conferi, nenhum arquivo meu sumiu).
