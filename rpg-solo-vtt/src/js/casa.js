@@ -66,9 +66,25 @@
     });
   }
 
-  // tela da casa: imagem do local ao fundo e as estações como cartões por cima
+  // ---------- 1.165: tela grande da casa ----------
+  const WORK = ['alquimia', 'forja', 'carpintaria', 'estudo'];
+  // conforto 1 a 5: +1 por cama, fogão, baú e sala de visitas que a casa tem, +1 a cada 3 níveis somados das bancadas; mínimo 1
+  function confortoDe(ponto) {
+    const t = estacoesDe(ponto), pts = ['cama', 'fogao', 'bau', 'visitas'].filter((k) => t.includes(k)).length;
+    const niv = WORK.filter((k) => t.includes(k)).reduce((n, k) => n + nivelDe(ponto, k), 0), extra = Math.floor(niv / 3);
+    return { n: Math.max(1, Math.min(5, pts + extra)), pts, niv, extra };
+  }
+  // conforto 1 a 4: 8 h de sono (como sempre); conforto 5: 7 h (descansa igual, só gasta menos tempo)
+  const HORAS_SONO = (n) => (n >= 5 ? 7 : 8);
+  const periodoDe = () => { const hr = Math.floor((((camp().relogio && camp().relogio.min) || 480) % 1440) / 60); return hr < 5 ? 'noite' : hr < 8 ? 'amanhecer' : hr < 17 ? 'dia' : hr < 20 ? 'entardecer' : 'noite'; };
+  const horaTxt = () => { const m = ((camp().relogio && camp().relogio.min) || 480) % 1440; return `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`; };
+  const vidaGrupo = (f) => { const b = (f.blocos || []).find((x) => x.auto === 'vida'); return b ? `${b.marcados}/${b.total}` : '—'; };
+  const JANELA = '<svg viewBox="0 0 120 100" width="120" height="100" aria-hidden="true"><rect x="4" y="4" width="112" height="92" rx="4" fill="#3b2a1a"/><rect class="cj-ceu" x="10" y="10" width="46" height="80"/><rect class="cj-ceu" x="64" y="10" width="46" height="80"/><circle class="cj-astro" cx="33" cy="34" r="9"/><path d="M10 78h46v12H10zM64 78h46v12H64z" fill="#2c4a2c" opacity=".75"/></svg>';
+  const LAREIRA = '<svg viewBox="0 0 120 100" width="120" height="100" aria-hidden="true"><rect x="6" y="14" width="108" height="82" rx="3" fill="#5a5148"/><rect x="2" y="8" width="116" height="10" rx="2" fill="#7a6f62"/><rect x="26" y="40" width="68" height="56" rx="4" fill="#1c140e"/><path class="cj-fogo" d="M60 52c8 10 16 14 16 26a16 16 0 0 1-32 0c0-8 4-12 7-17 1 5 4 7 6 7-1-10 0-14 3-16z" fill="#f5a623"/><path class="cj-fogo2" d="M60 66c4 6 8 8 8 14a8 8 0 0 1-16 0c0-4 3-6 4-9 1 3 2 4 4 4-1-4-1-6 0-9z" fill="#fff2a8"/></svg>';
+  const svgDiv = (cls, svg) => { const d = h('div', { class: cls, 'aria-hidden': 'true' }); d.innerHTML = svg; return d; };
+
   function abrirCasa(ponto, ctx, volta) {
-    const d = dados(ponto.id), tem = estacoesDe(ponto);
+    const d = dados(ponto.id), tem = estacoesDe(ponto), conf = confortoDe(ponto), horas = HORAS_SONO(conf.n);
     const aqui = () => abrirCasa(ponto, ctx, volta);
     const sair = (corpo, fn) => { const m = corpo.closest('.modal-fundo'); if (m) m.remove(); fn(); };
     const acao = {
@@ -81,49 +97,63 @@
       estudo: () => RPG.estudo.abrir({ salvar: ctx.mudou, nivel: nivelDe(ponto, 'estudo'), local: { nome: ponto.nome || 'Casa' }, aoFechar: aqui }),
       fogao: () => RPG.cozinha.abrir({ salvar: ctx.mudou, local: { nome: ponto.nome || 'Casa', bonus: 0.06 }, aoFechar: aqui }),
     };
-    const corpo = h('div', { class: 'casa-cena' + (ponto.imagem ? '' : ' sem-img'), style: ponto.imagem ? `background-image:url("${String(ponto.imagem).replace(/"/g, '%22')}")` : '' });
+    const per = periodoDe();
+    const corpo = h('div', { class: `casa-cena casa-grande per-${per}` + (ponto.imagem ? '' : ' sem-img'), style: ponto.imagem ? `background-image:url("${String(ponto.imagem).replace(/"/g, '%22')}")` : '' });
     const falta = (d.ate || 0) - hoje();
     const alugada = Number(ponto.casaAluguel) > 0 && !ponto.casaGrupo && !d.comprada;
-    corpo.append(h('div', { class: 'casa-faixa' },
-      h('strong', {}, ponto.nome || 'Casa'),
-      alugada ? h('span', { class: 'casa-prazo' + (falta <= 2 ? ' alerta' : '') }, `Aluguel pago até o dia ${d.ate} (${falta === 0 ? 'vence hoje' : falta + ' dia' + (falta === 1 ? '' : 's')})`) : null,
-      alugada ? h('button', { type: 'button', class: 'btn pequeno', onClick: () => sair(corpo, () => alugar(ponto, ctx, aqui)) }, 'Renovar') : null),
-      h('div', { class: 'casa-estacoes' }, ESTACOES.map((s) => {
-        const ok = tem.includes(s.k);
-        return h('button', { type: 'button', class: 'casa-est' + (ok ? '' : ' falta'), disabled: !ok, title: ok ? s.dica : 'Esta casa não tem ' + s.nome.toLowerCase(), onClick: () => {
+    const grupo = camp().grupo || [];
+    const estrelas = '★'.repeat(conf.n) + '☆'.repeat(5 - conf.n);
+    corpo.append(
+      h('div', { class: 'casa-topo' },
+        h('div', { class: 'casa-topo-t' }, h('span', { class: 'casa-sub' }, alugada ? 'Casa alugada' : 'Casa do grupo'), h('h2', { class: 'casa-nome' }, ponto.nome || 'Casa')),
+        h('div', { class: 'casa-topo-d' },
+          h('span', { class: 'casa-chip', title: 'Dia e hora no jogo' }, `📅 Dia ${hoje()} · ${horaTxt()}`),
+          h('span', { class: 'casa-chip conforto', title: `Conforto: ${conf.pts} móveis básicos${conf.extra ? ' + ' + conf.extra + ' das bancadas (3 níveis somados = +1)' : ''}. Dormir leva ${horas} h.` }, `🛋️ Conforto ${estrelas}`),
+          alugada ? h('span', { class: 'casa-prazo casa-chip' + (falta <= 2 ? ' alerta' : '') }, `🔑 Pago até o dia ${d.ate} (${falta <= 0 ? 'vence hoje' : falta + ' dia' + (falta === 1 ? '' : 's')})`) : null,
+          alugada ? h('button', { type: 'button', class: 'btn pequeno', onClick: () => sair(corpo, () => alugar(ponto, ctx, aqui)) }, 'Renovar') : null)),
+      h('div', { class: 'casa-grupo' }, ...grupo.slice(0, 4).map((f) => h('span', { class: 'casa-membro' }, h('strong', {}, f.nome), h('small', {}, `❤️ ${vidaGrupo(f)}`)))),
+      h('div', { class: 'casa-parede', 'aria-hidden': 'true' }, svgDiv('casa-janela', JANELA), h('div', { class: 'casa-parede-meio' }), svgDiv('casa-lareira', LAREIRA)),
+      h('div', { class: 'casa-comodo' }, ESTACOES.map((s) => {
+        const ok = tem.includes(s.k), niv = s.nivel ? nivelDe(ponto, s.k) : 0;
+        const dica = s.k === 'cama' ? `Dormir ${horas} h e descansar o grupo` : s.dica;
+        return h('button', { type: 'button', 'data-k': s.k, class: 'casa-est casa-movel' + (ok ? '' : ' falta'), disabled: !ok, title: ok ? dica : 'Esta casa não tem ' + s.nome.toLowerCase(), onClick: () => {
           if (s.breve) return RPG.toast(`${s.nome}: ainda sem função, chega numa próxima versão.`);
           sair(corpo, acao[s.k]);
-        } }, h('span', { class: 'ic' }, ok ? s.ic : '🔒'), h('span', { class: 'nm' }, s.nome), h('small', {}, ok ? (s.breve ? 'em breve' : s.dica + (s.nivel ? ' · nível ' + nivelDe(ponto, s.k) : '')) : 'não tem'));
+        } }, h('span', { class: 'ic' }, ok ? s.ic : '🔒'), h('span', { class: 'nm' }, s.nome), h('small', {}, ok ? dica : 'não tem'),
+          ok && s.nivel ? h('span', { class: 'casa-niv', 'aria-label': `Nível ${niv} de 3` }, '●'.repeat(niv) + '○'.repeat(3 - niv)) : null,
+          ok && s.k === 'bau' ? h('span', { class: 'casa-niv' }, `${d.bau.length} ${d.bau.length === 1 ? 'item' : 'itens'}${d.ouro ? ' · ' + d.ouro + ' ' + moedaNl() : ''}`) : null);
       })));
-    RPG.modal({ titulo: '🏠 ' + (ponto.nome || 'Casa'), corpo, botoes: [{ texto: '‹ Voltar', tipo: 'primario', onClick: volta }], classe: 'casa-modal' });
+    RPG.modal({ titulo: '🏠 ' + (ponto.nome || 'Casa'), corpo, botoes: [{ texto: '‹ Voltar', tipo: 'primario', onClick: volta }], classe: 'casa-modal casa-grande-modal' });
   }
 
   function dormir(ponto, ctx, volta) {
     const C = camp(), grupo = C.grupo;
-    RPG.relogio.avancar(C, 480, { semDescanso: true });
+    const horas = HORAS_SONO(confortoDe(ponto).n), conf = confortoDe(ponto).n;
+    RPG.relogio.avancar(C, horas * 60, { semDescanso: true });
     grupo.forEach((f) => RPG.blocos.descansar(f));
     RPG.medidores.descansar(C, 8, { comida: false, agua: false }, grupo);
     if (C.mapa) RPG.viagem.cfg(C.mapa).fadiga = 0;
-    RPG.diario.registrar(`🛏️ O grupo dormiu em ${ponto.nome || 'casa'} (8h).`);
-    RPG.toast('O grupo dormiu e descansou.');
+    RPG.diario.registrar(`🛏️ O grupo dormiu em ${ponto.nome || 'casa'} (${horas}h, conforto ${conf}).`);
+    RPG.toast(horas < 8 ? `O grupo dormiu e descansou em ${horas}h (conforto ${conf}).` : 'O grupo dormiu e descansou.');
     ctx.mudou();
     if (RPG.eventos) RPG.eventos.disparar('acampar', RPG.eventos.ctxBase({ local: ponto.nome }));
     volta();
   }
 
+  let abaBau = 'itens', buscaBau = '';
   function bau(ponto, ctx, volta) {
     const B = RPG.blocos, D = RPG.diario, d = dados(ponto.id);
-    const corpo = h('div', { class: 'casa-bau' });
+    const corpo = h('div', { class: 'casa-bau casa-bau-v2' });
     const f = () => D.ativa();
-    const guardar = (bloco, it) => {
+    const guardar = (bloco, it, semRender) => {
       const ff = f(), arma = bloco === B.blocoArmas(ff);
       B.desfazerBonus(ff, it.id); bloco.itens.splice(bloco.itens.indexOf(it), 1); B.recalcularVida(ff);
-      d.bau.push({ arma, it: { ...clone(it), equipado: false } }); salva(); ctx.mudou(); desenhar();
+      d.bau.push({ arma, it: { ...clone(it), equipado: false } }); if (!semRender) { salva(); ctx.mudou(); desenhar(); }
     };
-    const pegar = (i) => {
-      const ff = f(), x = d.bau[i], bloco = x.arma ? B.blocoArmas(ff) : B.blocoItens(ff);
+    const pegar = (x) => {
+      const ff = f(), bloco = x.arma ? B.blocoArmas(ff) : B.blocoItens(ff);
       if (!bloco) return RPG.toast('Este personagem não tem onde carregar isso.');
-      d.bau.splice(i, 1); bloco.itens.push(x.it);
+      d.bau.splice(d.bau.indexOf(x), 1); bloco.itens.push(x.it);
       if (x.it.bonus) B.registrarBonus(ff, { tipo: 'item', origem: x.it.bonusOrigem || x.it.nome }, x.it.id, x.it.bonus);
       B.recalcularVida(ff); salva(); ctx.mudou(); desenhar();
     };
@@ -133,19 +163,31 @@
       if (n < 0 && d.ouro < -n) return RPG.toast('Não há tanto no baú.');
       D.darOuro(ff, -n, n > 0 ? 'guardou no baú' : 'tirou do baú'); d.ouro += n; salva(); ctx.mudou(); desenhar();
     };
+    const casa = (nome) => String(nome || 'Item').toLowerCase().includes(buscaBau.trim().toLowerCase());
     function desenhar() {
-      const ff = f();
-      const itens = [B.blocoArmas(ff), B.blocoItens(ff)].filter(Boolean).flatMap((bl) => (bl.itens || []).map((it) => ({ bl, it })));
-      corpo.replaceChildren(...[
-        h('p', { class: 'dica' }, ponto.semOuro ? `Mochila de ${ff.nome}.` : `Mochila de ${ff.nome}. Ouro: ${ff.ouro || 0} · no baú: ${d.ouro}`),
-        ponto.semOuro ? null : h('div', { class: 'cs-lote' }, [10, 100].map((n) => h('button', { type: 'button', class: 'btn pequeno', onClick: () => ouro(n) }, `Guardar ${n}`)), [10, 100].map((n) => h('button', { type: 'button', class: 'btn pequeno', onClick: () => ouro(-n) }, `Tirar ${n}`))),
-        h('h4', { class: 'sub-titulo' }, `📦 No baú (${d.bau.length})`),
-        ...(d.bau.length ? d.bau.map((x, i) => h('div', { class: 'casa-linha' }, h('span', {}, x.it.nome || 'Item'), h('button', { type: 'button', class: 'btn pequeno', onClick: () => pegar(i) }, 'Pegar'))) : [h('p', { class: 'dica' }, 'Vazio.')]),
-        h('h4', { class: 'sub-titulo' }, '🎒 Na mochila'),
-        ...(itens.length ? itens.map(({ bl, it }) => h('div', { class: 'casa-linha' }, h('span', {}, it.nome || 'Item'), h('button', { type: 'button', class: 'btn pequeno', onClick: () => guardar(bl, it) }, 'Guardar'))) : [h('p', { class: 'dica' }, 'Mochila vazia.')])].filter(Boolean));
+      const ff = f(), ehArma = abaBau === 'armas';
+      const blocoAtual = ehArma ? B.blocoArmas(ff) : B.blocoItens(ff);
+      const mochila = ((blocoAtual && blocoAtual.itens) || []).filter((it) => casa(it.nome));
+      const noBau = d.bau.filter((x) => (abaBau === 'itens' ? !x.arma : abaBau === 'armas' ? x.arma : false) && casa(x.it.nome));
+      const nArmas = d.bau.filter((x) => x.arma).length, nItens = d.bau.length - nArmas;
+      const abas = [['itens', `🎒 Itens (${nItens})`], ['armas', `⚔️ Armas (${nArmas})`], ...(ponto.semOuro ? [] : [['ouro', `🪙 Ouro (${d.ouro})`]])];
+      if (!abas.some((a) => a[0] === abaBau)) abaBau = 'itens';
+      const lista = (cabeca, linhas, vazio) => h('div', { class: 'casa-col' }, h('h4', { class: 'sub-titulo' }, cabeca), ...(linhas.length ? linhas : [h('p', { class: 'dica' }, vazio)]));
+      corpo.replaceChildren(
+        h('div', { class: 'casa-bau-abas', role: 'tablist' }, ...abas.map(([k, rot]) => h('button', { type: 'button', role: 'tab', class: 'cl-aba' + (abaBau === k ? ' on' : ''), 'aria-selected': abaBau === k ? 'true' : 'false', onClick: () => { abaBau = k; desenhar(); } }, rot))),
+        h('p', { class: 'dica' }, `Mochila de ${ff.nome}${ponto.semOuro ? '' : ` · ouro: ${ff.ouro || 0} · no baú: ${d.ouro}`} · ${d.bau.length} ${d.bau.length === 1 ? 'objeto guardado' : 'objetos guardados'} no baú`),
+        abaBau === 'ouro'
+          ? h('div', { class: 'casa-ouro' }, h('p', {}, `Você tem ${ff.ouro || 0} e o baú guarda ${d.ouro}.`), h('div', { class: 'cs-lote' }, ...[10, 100, 1000].map((n) => h('button', { type: 'button', class: 'btn pequeno', onClick: () => ouro(n) }, `Guardar ${n}`)), h('button', { type: 'button', class: 'btn pequeno', disabled: !(ff.ouro > 0), onClick: () => ouro(ff.ouro || 0) }, 'Guardar tudo')), h('div', { class: 'cs-lote' }, ...[10, 100, 1000].map((n) => h('button', { type: 'button', class: 'btn pequeno', onClick: () => ouro(-n) }, `Tirar ${n}`)), h('button', { type: 'button', class: 'btn pequeno', disabled: !(d.ouro > 0), onClick: () => ouro(-d.ouro) }, 'Tirar tudo')))
+          : h('div', {},
+            h('input', { type: 'search', class: 'casa-busca', placeholder: 'Buscar pelo nome...', value: buscaBau, 'aria-label': 'Buscar no baú e na mochila', onInput: (e) => { buscaBau = e.target.value; const pos = e.target.selectionStart; desenhar(); const n = corpo.querySelector('.casa-busca'); if (n) { n.focus(); n.setSelectionRange(pos, pos); } } }),
+            h('div', { class: 'casa-duas' },
+              lista(`📦 No baú (${noBau.length})`, noBau.map((x) => h('div', { class: 'casa-linha' }, h('span', {}, x.it.nome || 'Item'), h('button', { type: 'button', class: 'btn pequeno', onClick: () => pegar(x) }, 'Pegar'))), buscaBau ? 'Nada com esse nome.' : 'Vazio.'),
+              h('div', { class: 'casa-col' }, h('h4', { class: 'sub-titulo' }, `🎒 Na mochila (${mochila.length})`),
+                ...(mochila.length ? mochila.map((it) => h('div', { class: 'casa-linha' }, h('span', {}, it.nome || 'Item', it.equipado ? h('small', { class: 'dica' }, ' (equipado)') : null), h('button', { type: 'button', class: 'btn pequeno', onClick: () => guardar(blocoAtual, it) }, 'Guardar'))) : [h('p', { class: 'dica' }, buscaBau ? 'Nada com esse nome.' : 'Mochila vazia.')]),
+                mochila.some((it) => !it.equipado) ? h('button', { type: 'button', class: 'btn pequeno', onClick: () => { mochila.filter((it) => !it.equipado).forEach((it) => guardar(blocoAtual, it, true)); salva(); ctx.mudou(); desenhar(); } }, 'Guardar tudo (menos equipados)') : null))));
     }
     desenhar();
-    RPG.modal({ titulo: '📦 Baú — ' + (ponto.nome || 'Casa'), corpo, botoes: [{ texto: '‹ Voltar', tipo: 'primario', onClick: volta }] });
+    RPG.modal({ titulo: '📦 Baú — ' + (ponto.nome || 'Casa'), corpo, botoes: [{ texto: '‹ Voltar', tipo: 'primario', onClick: volta }], classe: 'casa-modal casa-bau-modal' });
   }
 
   // convida um amigo ou aliado: Aliado sempre vem; Amigo vem com 2d6 ≥ 5. Uma visita por pessoa por dia.
@@ -210,5 +252,5 @@
     if (!minha(ponto) && Number(ponto.casaPreco) > 0) l.push({ txt: `🏠 Comprar esta casa (${ponto.casaPreco} ${moedaNl()})`, fn: () => comprar(ponto, ctx, volta) });
     return l;
   }
-  RPG.casa = { minha, opcoes, arrombar, dados, bau, abrirCasa, alugar, alugando, ESTACOES, PADRAO, nivelDe };
+  RPG.casa = { confortoDe, minha, opcoes, arrombar, dados, bau, abrirCasa, alugar, alugando, ESTACOES, PADRAO, nivelDe };
 })();

@@ -405,6 +405,13 @@ DECISÕES DO GLEDSON PARA A PRÓXIMA ETAPA (Poções, Bombas, Cozinha, Coliseu)
 
 DIÁRIO (mais novo primeiro)
 
+1.165.0 (IA1) — Casa: tela grande. js/casa.js (abrirCasa e bau reescritos; confortoDe, HORAS_SONO, periodoDe) e css/estilo.css (fim do arquivo).
+  - Classes: casa-grande, casa-topo, casa-parede (janela+lareira em SVG), casa-comodo/casa-movel (data-k por estação), casa-bau-v2. Modal: casa-modal casa-grande-modal / casa-bau-modal.
+  - dormir(): horas = HORAS_SONO(conforto); conforto 5 = 7 h. A casa padrão (cama, baú, fogão, visitas) = conforto 4 = 8 h, igual a antes.
+  - RPG.casa agora exporta confortoDe. O teste antigo scratch 'ca1' já falhava na 1.159.0 no passo "fogão abre cozinha" (não é desta versão).
+  - Plano da 1.166.0 (não feito): despensa/refeição, moradores e visitas, melhorias compráveis, decoração, segurança (fechadura).
+  - O próximo número é 1.166.0.
+
 1.164.0 (IA1) — Coliseu: Loja (poção de arena) e Treinador. Só js/coliseu.js (CSS não mudou).
   - normalizar(): loja{pocao 0-3}, treinador{ate}. bonusDano() soma +1 se treinadorAtivo(). Novas exportadas: compraPocao, usaPocao, contrataTreinador.
   - Preços escolhidos por mim (o usuário disse só "sim"): poção 25, treinador 80/7 dias. Fácil de mudar.

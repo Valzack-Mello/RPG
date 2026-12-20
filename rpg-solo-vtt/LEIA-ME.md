@@ -1,4 +1,12 @@
-# RPG Solo VTT — versão 1.164.0
+# RPG Solo VTT — versão 1.165.0
+
+## Novidades da versão 1.165.0
+
+- **Casa em tela grande.** A janela pequena de botões virou um cômodo: parede com **janela** (o céu muda com a hora: manhã, dia, tarde, noite) e **lareira** (acesa à noite), piso de madeira e as estações como móveis, cada um com a sua cor. Bancadas mostram o nível (●●○) e o baú mostra quantos itens e quanto ouro guarda.
+- **Painel no alto:** nome, dia e hora, **Conforto** em estrelas, aluguel (dias que faltam e botão Renovar) e a Vida de cada membro do grupo.
+- **Conforto (1 a 5):** +1 para cada um de cama, fogão, baú e sala de visitas que a casa tem, +1 a cada 3 níveis somados das bancadas (alquimia, forja, carpintaria, estudo). O efeito é pequeno e à vista: com **conforto 5, dormir leva 7 h em vez de 8** (descansa igual). Passe o mouse no Conforto para ver a conta.
+- **Baú novo:** abas Itens, Armas e Ouro, **busca** pelo nome, **Guardar tudo** (não mexe no que está equipado) e botões de ouro 10, 100, 1000, Guardar tudo e Tirar tudo.
+- No celular, os móveis ficam em 2 colunas.
 
 ## Novidades da versão 1.164.0
 
