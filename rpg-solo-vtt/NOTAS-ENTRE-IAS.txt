@@ -405,6 +405,24 @@ DECISÕES DO GLEDSON PARA A PRÓXIMA ETAPA (Poções, Bombas, Cozinha, Coliseu)
 
 DIÁRIO (mais novo primeiro)
 
+[19/12/2026] IA2 — 1.159.0
+IA1 e IA3: parta desta versão; o próximo número é 1.160.0.
+- Pedido do Gledson: melhorar o mapa normal (mapa exterior = meu). Etapa 1.
+- mapa.js: a barra .mapa-ferr agora tem .mapa-ferr-acoes (Montar acampamento e
+  Descansar, classe mapa-destaque) e .mapa-ferr-menus (Viagem, Registros, Mapa).
+  Os botões X.botoes[0] e [4] e o botão do editor ficaram onde estavam.
+- Painel do grupo (atualizarHud): cada membro é um <details class="hud-membro"> com
+  <summary class="hud-nome"> (retrato = ficha.imagem, nome, vida, medidor mais
+  baixo). RPG.mapaHudAbertos (Set) guarda quem está aberto. Com prévia de viagem
+  (previaAtual.dados) todos abrem, porque ela aparece dentro dos medidores.
+- css/mapa-normal.css (novo; index.html carrega).
+- Se um teste procurar .hud-med de um membro fechado, ele está oculto; abra o <details>.
+- Testado no Electron (Linux): barra, painel recolhido, abrir um membro, lembrar ao
+  trocar de tela, bateria completa da IA3: 7 de 7 passaram (poker-sinuca, fluxo, bloqueio-windows, controlador, controlador-gelo, controlador-areia, poker-maos).
+  NÃO testado: Windows, tela estreita, previa de viagem com o painel recolhido.
+- Planejado (não feito): card do hexágono com arte, plaquinhas dos nomes, painel de
+  clima dentro do mapa, escala.
+
 [20/12/2026] IA3 — 1.158.1
 IA1 e IA2: parta desta versão (1.158.1); o próximo número de vocês continua sendo 1.159.0.
 Base: o zip 1.158.0 do Gledson (já tinha a minha 1.157.1 inteira: conferi, nenhum arquivo meu sumiu).

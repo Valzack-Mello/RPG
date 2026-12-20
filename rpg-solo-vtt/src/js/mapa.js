@@ -2355,6 +2355,7 @@
     // ----- painel do grupo (mantimentos, estados e prévia da viagem) -----
     const hudEl = h('section', { class: 'mapa-hud', 'aria-label': 'Estado do grupo' });
     let previaAtual = null; // { titulo, dados } da rota planejada ou da régua
+    const hudAbertos = (RPG.mapaHudAbertos = RPG.mapaHudAbertos || new Set()); // personagens com os medidores abertos no painel do grupo (IA2 1.159); sobrevive a trocar de tela
     const barraHud = (v, max, cor) => h('span', { class: 'hud-barra' }, h('i', { style: `width:${Math.max(0, Math.min(100, (v / max) * 100))}%;background:${cor}` }));
     // 1.115 — barra que alterna (só com CSS) entre o valor de agora e o valor depois da viagem
     const duplo = (tag, a, b) => h(tag, { class: 'hud-duplo' }, h('span', { class: 'hud-alt-a' }, a), h('span', { class: 'hud-alt-b' }, b));
@@ -2387,8 +2388,14 @@
       const membros = (camp.grupo || []).map((f) => {
         const vida = (f.blocos || []).find((x) => x.auto === 'vida');
         const ms = RPG.medidores ? RPG.medidores.lista(f) : [];
-        return h('div', { class: 'hud-membro' },
-          h('div', { class: 'hud-nome' }, h('b', {}, f.nome || 'Personagem'), vida ? h('span', { class: 'hud-vida' }, `❤ ${vida.marcados}/${vida.total}`) : null),
+        const idm = f.id || f.nome || '';
+        const critico = ms.length ? ms.reduce((a, x) => (x.v < a.v ? x : a)) : null; // o medidor mais baixo aparece sempre
+        return h('details', { class: 'hud-membro', open: !!pv || hudAbertos.has(idm), onToggle: (e) => { if (previaAtual && previaAtual.dados) return; if (e.target.open) hudAbertos.add(idm); else hudAbertos.delete(idm); } },
+          h('summary', { class: 'hud-nome' },
+            f.imagem ? h('img', { class: 'hud-retrato', src: f.imagem, alt: '' }) : h('span', { class: 'hud-retrato ini', 'aria-hidden': 'true' }, String(f.nome || '?').charAt(0).toUpperCase()),
+            h('b', {}, f.nome || 'Personagem'),
+            vida ? h('span', { class: 'hud-vida' }, `❤ ${vida.marcados}/${vida.total}`) : null,
+            critico ? h('span', { class: 'hud-crit' + (critico.v <= 4 ? ' baixo' : ''), title: `${critico.mau} ┃ ${critico.bom}: ${critico.v}/10` }, `${critico.v <= 4 ? critico.mau : critico.bom} ${critico.v}`) : null),
           ...ms.map((m) => {
             const ef = RPG.medidores.efeito(f, m);
             const barra = barraHud(m.v, 10, RPG.medidores.cor(m.v));
@@ -2498,11 +2505,14 @@
     });
 
     const ferr = h('div', { class: 'mapa-ferr' },
-      menuViagem,
-      menuRegistros,
-      menuMapa,
-      h('button', { type: 'button', class: 'btn pequeno', title: 'Escolher por quantas horas descansar; pode atrair um encontro', onClick: () => (mp.grupo ? acampar(mp.grupo) : semGrupo()) }, '😴 Descansar'),
-      h('button', { type: 'button', class: 'btn pequeno', title: RPG.acampamento.impedimento() || 'Moral, atividades, doenças e transporte', style: RPG.acampamento.impedimento() ? 'opacity:.5' : null, onClick: () => RPG.acampamento.montar() }, '⛺ Montar acampamento'),
+      // ações principais em destaque, depois os menus (IA2 1.159)
+      h('div', { class: 'mapa-ferr-acoes' },
+        h('button', { type: 'button', class: 'btn pequeno mapa-destaque' + (RPG.acampamento.impedimento() ? ' apagado' : ''), title: RPG.acampamento.impedimento() || 'Acampar aqui: atividades, cozinha, laços e viagem', onClick: () => RPG.acampamento.montar() }, '⛺ Montar acampamento'),
+        h('button', { type: 'button', class: 'btn pequeno mapa-destaque', title: 'Escolher por quantas horas descansar; pode atrair um encontro', onClick: () => (mp.grupo ? acampar(mp.grupo) : semGrupo()) }, '😴 Descansar')),
+      h('div', { class: 'mapa-ferr-menus' },
+        menuViagem,
+        menuRegistros,
+        menuMapa),
       X.botoes[0],
       X.botoes[4],
       h('span', { class: 'mapa-ferr-fim' }, btnEditor));

@@ -1,0 +1,18 @@
+/* Mapa normal (1.159): ações em destaque e painel do grupo compacto */
+.mapa-ferr-acoes { display: flex; gap: 6px; padding: 3px; border-radius: 10px; background: #e0a43a14; border: 1px solid #e0a43a55; }
+.mapa-ferr-menus { display: flex; gap: 6px; flex-wrap: wrap; }
+.mapa-ferr .mapa-destaque { margin: 0; font-weight: 700; border-color: #e0a43a; background: linear-gradient(#e0a43a30, #e0a43a10); }
+.mapa-ferr .mapa-destaque:hover { background: #e0a43a45; }
+.mapa-ferr .mapa-destaque.apagado { opacity: 0.55; border-style: dashed; }
+/* membros do grupo: retrato, vida e o medidor mais baixo; o resto abre ao clicar */
+.hud-membro > summary { display: flex; align-items: center; gap: 8px; cursor: pointer; list-style: none; }
+.hud-membro > summary::-webkit-details-marker { display: none; }
+.hud-membro > summary::after { content: '▾'; margin-left: auto; opacity: 0.6; transition: transform .15s; }
+.hud-membro:not([open]) > summary::after { transform: rotate(-90deg); }
+.hud-membro > summary .hud-vida { margin-left: 2px; }
+.hud-retrato { width: 28px; height: 28px; border-radius: 50%; object-fit: cover; border: 2px solid #e0a43a99; flex: none; }
+.hud-retrato.ini { display: inline-flex; align-items: center; justify-content: center; background: #2a2118; color: #f3e7cf; font-weight: 700; }
+.hud-crit { font-size: 11px; padding: 1px 7px; border-radius: 10px; background: #6bbf5933; color: #bfe8b4; white-space: nowrap; }
+.hud-crit.baixo { background: #e5484d33; color: #ffb4b6; }
+.hud-membro[open] > summary .hud-crit { display: none; }
+.hud-membro > summary:focus-visible { outline: 2px solid #e0a43a; outline-offset: 2px; border-radius: 6px; }
