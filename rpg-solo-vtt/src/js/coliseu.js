@@ -349,6 +349,10 @@
     ['👑', 'Grande Torneio vencido', (D) => D.hist.some((l) => l.tipo === 'grande' && l.res === 'vitoria')], ['🔥', 'Cinco vitórias seguidas', (D) => D.rec.melhor >= 5],
   ];
   const RES = { vitoria: '✅ Vitória', derrota: '❌ Derrota', desistiu: '🏳️ Desistiu' };
+  // 1.163: acabamento visual. Tocha em SVG (a chama pisca por CSS, só se o sistema permitir movimento) e poeira leve
+  const TOCHA = '<svg viewBox="0 0 40 90" width="40" height="90" aria-hidden="true"><defs><linearGradient id="clf" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#d9531e"/><stop offset=".55" stop-color="#f5a623"/><stop offset="1" stop-color="#fff2a8"/></linearGradient></defs><path class="cl-chama" d="M20 4c6 10 12 16 12 26a12 12 0 0 1-24 0c0-6 3-9 5-13 1 4 3 5 4 5-1-8 0-12 3-18z" fill="url(#clf)"/><rect x="12" y="40" width="16" height="8" rx="2" fill="#5b4a3a"/><path d="M14 48h12l-3 38h-6z" fill="#7a5a3a"/><rect x="12" y="44" width="16" height="3" fill="#2d2118"/></svg>';
+  const tocha = (lado) => { const d = h('div', { class: 'cl-tocha ' + lado, 'aria-hidden': 'true' }); d.innerHTML = TOCHA; return d; };
+  const poeira = () => h('div', { class: 'cl-poeira', 'aria-hidden': 'true' }, ...Array.from({ length: 12 }, (_, k) => h('i', { style: `--x:${(k * 83) % 100}%;--d:${7 + (k * 5) % 8}s;--a:${(k * 1.3) % 7}s;--s:${2 + (k % 3)}px` })));
   function estatua(ponto) {
     const grupo = (camp().grupo || []).map((f) => f.nome).join(', ') || 'O grupo';
     return h('div', { class: 'cl-estatua' },
@@ -360,7 +364,7 @@
     const chip = (a, b) => h('span', { class: 'cl-stat' }, h('b', {}, a), h('small', {}, b));
     const svg = estatua(ponto);
     const s_ = svg.querySelector('.cl-estatua-svg');
-    if (s_) s_.innerHTML = '<svg viewBox="0 0 80 110" width="80" height="110"><rect x="10" y="94" width="60" height="12" rx="2" fill="#7a6a4a"/><rect x="18" y="86" width="44" height="10" rx="2" fill="#9a8a68"/><path d="M40 20c-7 0-11 5-11 11 0 5 3 9 7 10v6l-12 6c-4 2-6 6-6 10v23h44V63c0-4-2-8-6-10l-12-6v-6c4-1 7-5 7-10 0-6-4-11-11-11z" fill="#c9b27a"/><path d="M62 38l10-26" stroke="#e8d9a8" stroke-width="3" stroke-linecap="round"/><path d="M33 20c2-9 12-9 14 0" fill="none" stroke="#e8d9a8" stroke-width="3"/></svg>';
+    if (s_) s_.innerHTML = '<svg viewBox="0 0 110 150" width="110" height="150"><defs><linearGradient id="mm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f2ead6"/><stop offset="1" stop-color="#a89c80"/></linearGradient></defs><rect x="8" y="132" width="94" height="14" rx="2" fill="#6f6450"/><rect x="18" y="118" width="74" height="16" rx="2" fill="#8a7e66"/><rect x="28" y="104" width="54" height="16" rx="2" fill="#a89c80"/><circle cx="55" cy="30" r="12" fill="url(#mm)"/><path d="M42 24c2-12 24-12 26 0" fill="none" stroke="#c9a94a" stroke-width="3"/><path d="M40 46c5-4 25-4 30 0l6 30-8 4v24H42V80l-8-4z" fill="url(#mm)"/><path d="M76 52l16-38" stroke="#d9d4c4" stroke-width="4" stroke-linecap="round"/><path d="M87 20l10 5" stroke="#c9a94a" stroke-width="4" stroke-linecap="round"/><path d="M34 52c-8 6-10 18-6 26l10-6z" fill="#8a7e66"/></svg>';
     return h('div', { class: 'cl-hall' },
       h('div', { class: 'cl-recordes' }, chip(D.vitorias, 'vitórias'), chip(r.derrotas, 'derrotas'), chip(r.seq, 'sequência atual'), chip(r.melhor, 'melhor sequência'), chip(r.premio, `maior prêmio (${nl()})`), chip(tot ? Math.round((D.vitorias / tot) * 100) + '%' : '—', 'aproveitamento')),
       h('h3', { class: 'cl-sec' }, 'Troféus'),
@@ -568,7 +572,7 @@
         h('div', { class: 'cl-degrau-corpo' }, h('strong', {}, `${r.ic} ${r.nome}`), h('small', {}, r.fama ? `${r.fama} de fama` : 'começo'), h('i', { class: 'cl-prog' }, h('b', { style: `width:${pc}%` }))));
     }));
     add(corpo,
-      h('div', { class: 'cl-banner' },
+      h('div', { class: 'cl-banner' }, tocha('esq'), tocha('dir'), poeira(),
         h('div', { class: 'cl-banner-t' }, h('span', { class: 'cl-sub' }, 'Arena de combate'), h('h2', { class: 'cl-nome' }, ponto.nome || 'Coliseu')),
         h('div', { class: 'cl-banner-d' }, h('span', { class: 'cl-rank ' + ra.k }, `${ra.ic} ${ra.nome}`),
           h('span', { class: 'cl-stat' }, h('b', {}, D.fama), h('small', {}, 'fama')), h('span', { class: 'cl-stat' }, h('b', {}, D.vitorias), h('small', {}, D.vitorias === 1 ? 'vitória' : 'vitórias')),

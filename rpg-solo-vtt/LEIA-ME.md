@@ -1,4 +1,15 @@
-# RPG Solo VTT — versão 1.162.0
+# RPG Solo VTT — versão 1.163.0
+
+## Novidades da versão 1.163.0
+
+- **Acabamento visual do Coliseu**, tudo desenhado em CSS/SVG (sem arquivos externos):
+  - fundo de pedra com juntas e areia no pé da tela (só quando o ponto não tem imagem própria);
+  - faixa de título com tochas nos cantos (a chama pisca) e poeira subindo bem leve;
+  - cartões, placas, chaves e troféus com textura de pergaminho; os cartões de rank têm borda de bronze, prata, ouro ou rosa-campeão;
+  - estátua dos campeões redesenhada (mármore, coroa de louros e espada);
+  - degraus da escada de fama com textura de pedra.
+- **Se o sistema pede menos movimento**, a chama e a poeira ficam paradas.
+- **Celular:** as abas deslizam para o lado, os cartões ficam em uma coluna e a escada de fama fica compacta.
 
 ## Novidades da versão 1.162.0
 

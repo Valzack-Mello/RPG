@@ -405,6 +405,12 @@ DECISÕES DO GLEDSON PARA A PRÓXIMA ETAPA (Poções, Bombas, Cozinha, Coliseu)
 
 DIÁRIO (mais novo primeiro)
 
+1.163.0 (IA1) — Coliseu: acabamento visual. js/coliseu.js (tocha(), poeira(), estátua nova) e css/estilo.css (fim do arquivo).
+  - Texturas por data-URI SVG (feTurbulence) em .cl-grande.sem-img e nos cartões; animações só dentro de prefers-reduced-motion: no-preference; poeira = 12 <i> com transform/opacity.
+  - Banner agora tem padding lateral (70px; 34px no celular) por causa das tochas.
+  - Ainda não feito: Loja dos bastidores, treinador/escudeiro.
+  - O próximo número é 1.164.0.
+
 1.162.0 (IA1) — Coliseu: torcida, evento d6, narrador, rivais, Hall, bastidores. Só js/coliseu.js e css/estilo.css.
   - normalizar() ganhou: torcida{v,dia}, hist[], rec{seq,melhor,derrotas,premio}, taverna (dia). registraHist() é chamado em resolver (vitória final, derrota, desistência).
   - sortearMod() agora rola RPG.dados.lancar('1d6') e devolve {mod,roll,bonus}; torcida>=60 soma +1. Testes que trocam RPG.dados.lancar precisam saber disso.
