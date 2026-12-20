@@ -405,6 +405,13 @@ DECISÕES DO GLEDSON PARA A PRÓXIMA ETAPA (Poções, Bombas, Cozinha, Coliseu)
 
 DIÁRIO (mais novo primeiro)
 
+1.162.0 (IA1) — Coliseu: torcida, evento d6, narrador, rivais, Hall, bastidores. Só js/coliseu.js e css/estilo.css.
+  - normalizar() ganhou: torcida{v,dia}, hist[], rec{seq,melhor,derrotas,premio}, taverna (dia). registraHist() é chamado em resolver (vitória final, derrota, desistência).
+  - sortearMod() agora rola RPG.dados.lancar('1d6') e devolve {mod,roll,bonus}; torcida>=60 soma +1. Testes que trocam RPG.dados.lancar precisam saber disso.
+  - Novas funções exportadas: enfermaria, ferreiro, taverna, torcidaV. Nova aba 'hall'. Rival: personalidade(id) por hash do id (só texto).
+  - NÃO feito do plano: Loja dos bastidores, treinador/escudeiro, acabamento visual (pedra/pergaminho, tochas), mobile em abas.
+  - O próximo número é 1.163.0.
+
 1.161.0 (IA1) — Coliseu: programação, chave, modalidades. Só js/coliseu.js e css/estilo.css (fim do arquivo).
   - Torneio agora tem t.qtds (lutadores por luta) e t.hist (adversários de cada luta); TOTAL(t) = qtds.length. Salvos antigos sem qtds continuam com 3 lutas (1,1,2).
   - Novos tipos em torneio.tipo: melee, duelo, grande (D.grande.prox = cooldown de 30 dias, normalizado em normalizar()). modalidade(ponto, tipo, volta) passa pela vs().

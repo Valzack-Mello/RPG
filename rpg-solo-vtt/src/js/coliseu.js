@@ -36,7 +36,7 @@
     const T = ['torneio', 'promocao', 'honra', 'campeao', 'melee', 'duelo', 'grande'];
     const t = x.torneio && typeof x.torneio === 'object' && RANKS.some((r) => r.k === x.torneio.rank) ? { tipo: T.includes(x.torneio.tipo) ? x.torneio.tipo : 'torneio', ref: String(x.torneio.ref || ''), ganho: inteiro(x.torneio.ganho), pontoId: String(x.torneio.pontoId || ''), pontoNome: String(x.torneio.pontoNome || '').slice(0, 60), rank: x.torneio.rank, luta: Math.max(1, Math.min(5, inteiro(x.torneio.luta) || 1)), qtds: Array.isArray(x.torneio.qtds) ? x.torneio.qtds.slice(0, 5).map((q) => Math.max(1, Math.min(3, inteiro(q) || 1))) : null, hist: Array.isArray(x.torneio.hist) ? x.torneio.hist.slice(0, 5).map((l) => (Array.isArray(l) ? l.slice(0, 3).map((o) => ({ nome: String((o && o.nome) || '').slice(0, 60), ref: String((o && o.ref) || '') })) : [])) : [], taxa: inteiro(x.torneio.taxa), premio: inteiro(x.torneio.premio), mod: MODS[x.torneio.mod] ? x.torneio.mod : 'nenhum' } : null;
     const pr = x.promovido || {}, dia = (o, k) => inteiro((o || {})[k]);
-    return { fama: Math.min(9999, inteiro(x.fama)), vitorias: Math.min(99999, inteiro(x.vitorias)), promovido: { prata: pr.prata === true, ouro: pr.ouro === true, campeao: pr.campeao === true }, treino: Math.min(2, inteiro(x.treino)), patroc: { ultimo: dia(x.patroc, 'ultimo') }, honra: { prox: dia(x.honra, 'prox') }, campeaoMes: { prox: dia(x.campeaoMes, 'prox'), chk: dia(x.campeaoMes, 'chk') }, torneio: t, grande: { prox: dia(x.grande, 'prox') } };
+    return { fama: Math.min(9999, inteiro(x.fama)), vitorias: Math.min(99999, inteiro(x.vitorias)), promovido: { prata: pr.prata === true, ouro: pr.ouro === true, campeao: pr.campeao === true }, treino: Math.min(2, inteiro(x.treino)), patroc: { ultimo: dia(x.patroc, 'ultimo') }, honra: { prox: dia(x.honra, 'prox') }, campeaoMes: { prox: dia(x.campeaoMes, 'prox'), chk: dia(x.campeaoMes, 'chk') }, torneio: t, grande: { prox: dia(x.grande, 'prox') }, torcida: { v: Math.min(100, inteiro((x.torcida || {}).v) || 30), dia: dia(x.torcida, 'dia') }, hist: Array.isArray(x.hist) ? x.hist.slice(0, 60).map((l) => ({ dia: inteiro(l && l.dia), tipo: String((l && l.tipo) || '').slice(0, 12), rank: String((l && l.rank) || '').slice(0, 10), res: ['vitoria', 'derrota', 'desistiu'].includes(l && l.res) ? l.res : 'vitoria', premio: inteiro(l && l.premio), fama: Number(l && l.fama) || 0, adv: String((l && l.adv) || '').slice(0, 120) })) : [], rec: { seq: inteiro((x.rec || {}).seq), melhor: inteiro((x.rec || {}).melhor), derrotas: inteiro((x.rec || {}).derrotas), premio: inteiro((x.rec || {}).premio) }, taverna: dia(x, 'taverna') };
   }
   function db() { const c = camp(); if (!c.coliseu || typeof c.coliseu.fama !== 'number') c.coliseu = normalizar(c.coliseu); return c.coliseu; }
   const fama = () => db().fama;
@@ -51,17 +51,48 @@
   // rank aberto = fama suficiente e (sem rival configurado, ou rival já vencido)
   const aberto = (ponto, r) => fama() >= r.fama && (r.k === 'bronze' || !cfgDe(ponto, r.k).rival || db().promovido[r.k] === true);
 
+  // 1.162: evento da arena = 1d6 rolado com os dados (a torcida animada dá +1 no dado, no máximo 6)
+  const EVENTOS = ['flechas', 'nenhum', 'nenhum', 'plateia', 'plateia', 'plateia'];
   function sortearMod() {
-    const pool = fama() >= 10 ? ['nenhum', 'flechas', 'plateia', 'plateia'] : ['nenhum', 'flechas'];
-    return pool[Math.floor(Math.random() * pool.length)];
+    const r = RPG.dados.lancar('1d6'), base = r && r.total ? r.total : 1 + Math.floor(Math.random() * 6);
+    const bonus = torcidaV() >= 60 ? 1 : 0, roll = Math.min(6, base + bonus);
+    let mod = EVENTOS[roll - 1];
+    if (mod === 'plateia' && fama() < 10) mod = 'nenhum';
+    return { mod, roll: base, bonus };
   }
   function curar(f, pct) { const v = vidaDe(f); if (v) v.marcados = Math.min(v.total, v.marcados + Math.max(1, Math.ceil(v.total * pct))); }
+
+  // ---------- 1.162: torcida, narrador, rivais, histórico ----------
+  const clamp = (v) => Math.max(0, Math.min(100, Math.round(v)));
+  function torcidaV() { const T = db().torcida, d = hoje() - T.dia; if (T.dia && d > 0) { T.v = clamp(Math.max(Math.min(T.v, 30), T.v - 5 * d)); } T.dia = hoje(); return T.v; }
+  function mudaTorcida(n) { torcidaV(); const T = db().torcida; T.v = clamp(T.v + n); }
+  const sorteia = (l) => l[Math.floor(Math.random() * l.length)];
+  const NARRA = {
+    inicio: ['A areia está quente e a plateia não para de gritar!', 'Os portões rangem e os lutadores entram sob aplausos.', 'Os tambores batem fundo. Que comecem as lutas!', 'Um silêncio rápido... e então o gongo soa!'],
+    vitoria: ['O último golpe ecoa pela arena e a multidão se levanta!', 'Chuva de moedas e gritos: a plateia é toda sua!', 'Ele cai, o grupo fica de pé. Que luta!'],
+    derrota: ['A multidão suspira. Hoje a areia venceu.', 'Os atendentes correm para dentro da arena. Foi uma luta dura.', 'Cai o silêncio. A glória fica para outro dia.'],
+  };
+  const narra = (k) => sorteia(NARRA[k]);
+  const PERSONAL = [
+    ['Orgulhoso', '“Vocês nem merecem pisar na minha areia.”'], ['Honrado', '“Que vença o melhor, e que seja uma luta limpa.”'],
+    ['Brutal', '“Vou quebrar cada osso de vocês.”'], ['Provocador', '“Vão correr como na última vez? Ah, é verdade, não houve última vez.”'],
+    ['Calmo', '“Respirem fundo. Vai acabar rápido.”'], ['Vingativo', '“A arena me deve muito. Vocês vão pagar.”'],
+  ];
+  const personalidade = (id) => { let x = 0; for (const ch of String(id)) x = (x * 31 + ch.charCodeAt(0)) >>> 0; return PERSONAL[x % PERSONAL.length]; };
+  function registraHist(t, res, premio, ganho) {
+    const D = db(), r = D.rec, c = camp(), b = c.batalha || {};
+    const adv = ((t.hist && t.hist[t.hist.length - 1]) || []).map((o) => o.nome).join(', ');
+    D.hist.unshift({ dia: hoje(), tipo: t.tipo, rank: t.rank, res, premio: premio || 0, fama: ganho || 0, adv });
+    if (D.hist.length > 60) D.hist.length = 60;
+    if (res === 'vitoria') { r.seq++; r.melhor = Math.max(r.melhor, r.seq); r.premio = Math.max(r.premio, premio || 0); mudaTorcida(15); }
+    else if (res === 'derrota') { r.seq = 0; r.derrotas++; mudaTorcida(-10); } else { r.seq = 0; mudaTorcida(-5); }
+  }
 
   function iniciarLuta(ponto, t) {
     const c = camp(), cfg = cfgDe(ponto, t.rank), qtd = t.qtds ? t.qtds[t.luta - 1] : t.tipo === 'torneio' ? QTD[t.luta - 1] : 1;
     const bt = c.batalha || (c.batalha = { inimigos: [], selJog: '', selIni: '', emCombate: false, rodada: 0, log: [], desempate: {} });
     bt.inimigos = [];
-    t.mod = sortearMod();
+    const ev = sortearMod(); t.mod = ev.mod;
     for (let q = 0; q < qtd; q++) {
       const ent = RPG.wiki.achaEntrada(t.ref ? t.ref : cfg.criaturas[Math.floor(Math.random() * cfg.criaturas.length)]);
       const mesmos = bt.inimigos.filter((x) => x.ref === ent.id).length;
@@ -73,7 +104,8 @@
     bt.emCombate = false; bt.rodada = 0; bt.caidos = {};
     bt.arena = { pontoId: ponto.id, rank: t.rank, luta: t.luta, mod: t.mod, pendente: '' };
     const D = db();
-    bt.log.push({ k: 'info', t: `🏟️ ${ponto.nome || 'Coliseu'}: ${TOTAL(t) > 1 ? `luta ${t.luta} de ${TOTAL(t)} (${RANKS.find((r) => r.k === t.rank).nome})` : NOME_TIPO[t.tipo]}. ${MODS[t.mod][1]} ${MODS[t.mod][0]}.${D.treino ? ` 🏋️ Treino: +${D.treino} de dano.` : ''}` });
+    bt.log.push({ k: 'info', t: `🏟️ ${ponto.nome || 'Coliseu'}: ${TOTAL(t) > 1 ? `luta ${t.luta} de ${TOTAL(t)} (${RANKS.find((r) => r.k === t.rank).nome})` : NOME_TIPO[t.tipo]}. 🎲 Evento da arena (d6): ${ev.roll}${ev.bonus ? ' +1 da torcida' : ''}. ${MODS[t.mod][1]} ${MODS[t.mod][0]}.${D.treino ? ` 🏋️ Treino: +${D.treino} de dano.` : ''}` });
+    bt.log.push({ k: 'info', t: '🎙️ ' + narra('inicio', t) });
     RPG.toast(`🏟️ ${TOTAL(t) > 1 ? `Luta ${t.luta} de ${TOTAL(t)}` : NOME_TIPO[t.tipo]}. ${MODS[t.mod][0]}.`);
     if (RPG.app && RPG.app.mudou) RPG.app.mudou();
     if (RPG.irPara) RPG.irPara('batalha');
@@ -106,8 +138,9 @@
   }
   function vs(ponto, info, onOk) {
     const grupo = camp().grupo || [], unicos = [...new Set(info.ids)];
+    const pers = info.rival ? personalidade(info.rival) : null;
     const corpo = h('div', { class: 'cl-cena cl-vs-cena sem-img' },
-      h('h2', { class: 'cl-nome' }, info.titulo),
+      h('h2', { class: 'cl-nome' }, info.titulo), pers ? h('p', { class: 'cl-fala-rival' }, h('strong', {}, `${nomeDe(info.rival)} (${pers[0]}): `), pers[1]) : null,
       h('div', { class: 'cl-vs-grade' },
         h('div', { class: 'cl-lutador' }, h('div', { class: 'cl-grupo-ret' }, ...grupo.slice(0, 4).map((f) => retrato(f.imagem || '', 'peq', f.nome))), h('strong', { class: 'cl-lut-nome' }, grupo.map((f) => f.nome).join(', ') || 'O grupo'), h('small', { class: 'dica' }, 'Você luta com os seus dados.')),
         h('div', { class: 'cl-vs' }, 'VS'),
@@ -130,7 +163,7 @@
     if (fama() < r.fama) return RPG.toast(`Precisa de ${r.fama} de fama.`);
     const quem = podeEntrar(cfg.taxa); if (!quem) return;
     const t = { tipo: 'promocao', ref: cfg.rival, ganho: 2, pontoId: ponto.id, pontoNome: ponto.nome || 'Coliseu', rank: k, luta: 1, taxa: cfg.taxa, premio: 0, mod: 'nenhum' };
-    vs(ponto, { titulo: `Rival do rank ${r.nome}`, ids: [cfg.rival], taxa: cfg.taxa, premio: 0, ganho: 2, lutas: 1, volta: volta0 }, () => comecar(ponto, t, quem));
+    vs(ponto, { titulo: `Rival do rank ${r.nome}`, ids: [cfg.rival], rival: cfg.rival, taxa: cfg.taxa, premio: 0, ganho: 2, lutas: 1, volta: volta0 }, () => comecar(ponto, t, quem));
   }
   function lutaDeHonra(ponto, volta0) {
     const H = ponto.coliseuHonra || {}, D = db();
@@ -187,12 +220,12 @@
     const r = RANKS.find((x) => x.k === t.rank), tot = TOTAL(t), quem = () => RPG.diario.ativa() || c.grupo[0];
     if (p === 'derrota') {
       for (const f of c.grupo) { const v = vidaDe(f); if (v && v.marcados < 1) v.marcados = 1; }
-      D.fama = Math.max(0, D.fama - 1); fim(D, bt);
+      D.fama = Math.max(0, D.fama - 1); registraHist(t, 'derrota', 0, -1); fim(D, bt);
       if (t.tipo === 'campeao') D.campeaoMes.prox = hoje() + 30;
       if (t.tipo === 'honra') D.honra.prox = hoje() + 7;
       if (t.tipo === 'grande') D.grande.prox = hoje() + 30;
       RPG.diario.registrar(`🏟️ O grupo desmaiou na ${TOTAL(t) > 1 ? 'luta ' + t.luta + ' do ' + NOME_TIPO[t.tipo] + ' ' + r.nome : NOME_TIPO[t.tipo]}. Perdeu a taxa (${t.taxa} ${nl()}) e 1 de fama.`);
-      return RPG.modal({ titulo: '🏟️ Derrotados', corpo: h('div', {}, h('p', {}, `Todos desmaiaram${TOTAL(t) > 1 ? ` na luta ${t.luta} de ${TOTAL(t)}` : ''}. Os atendentes arrastam o grupo para fora, vivo mas dolorido (1 de Vida).`), h('p', { class: 'dica' }, `Perdeu a taxa de ${t.taxa} ${nl()} e 1 de fama. Fama agora: ${D.fama}.`)), botoes: [{ texto: 'Sair da arena', tipo: 'primario', onClick: fechar }] });
+      return RPG.modal({ titulo: '🏟️ Derrotados', corpo: h('div', {}, h('p', { class: 'dica' }, '🎙️ ' + narra('derrota')), h('p', {}, `Todos desmaiaram${TOTAL(t) > 1 ? ` na luta ${t.luta} de ${TOTAL(t)}` : ''}. Os atendentes arrastam o grupo para fora, vivo mas dolorido (1 de Vida).`), h('p', { class: 'dica' }, `Perdeu a taxa de ${t.taxa} ${nl()} e 1 de fama. Fama agora: ${D.fama}.`)), botoes: [{ texto: 'Sair da arena', tipo: 'primario', onClick: fechar }] });
     }
     if (t.luta >= tot) {
       const premio = t.premio, q = quem();
@@ -204,19 +237,20 @@
       if (t.tipo === 'promocao') { D.promovido[t.rank] = true; extra = `Rank ${r.nome} liberado!`; }
       if (t.tipo === 'honra') { D.honra.prox = hoje() + 7; extra = 'Nova luta de honra só daqui a 7 dias.'; }
       if (t.tipo === 'campeao') { D.campeaoMes.prox = hoje() + 30; D.vitorias++; extra = 'O Campeão do mês foi derrotado!'; }
-      fim(D, bt);
+      registraHist(t, 'vitoria', premio, t.ganho); fim(D, bt);
       RPG.diario.registrar(`🏆 O grupo venceu: ${NOME_TIPO[t.tipo]} ${r.nome} no ${t.pontoNome}. Prêmio ${premio} ${nl()}, +${t.ganho} de fama (agora ${D.fama}). ${extra}`);
-      return RPG.modal({ titulo: '🏆 Vitória!', corpo: h('div', {}, h('p', {}, `A plateia ruge! O grupo venceu: ${NOME_TIPO[t.tipo]} (${r.nome}).`), h('p', {}, `Prêmio: ${premio} ${nl()}${q ? ` (com ${q.nome})` : ''}. Fama: +${t.ganho} (agora ${D.fama}).`), extra ? h('p', { class: 'cz-bonus' }, extra) : null), botoes: [{ texto: 'Sair da arena', tipo: 'primario', onClick: fechar }] });
+      return RPG.modal({ titulo: '🏆 Vitória!', corpo: h('div', {}, h('p', { class: 'dica' }, '🎙️ ' + narra('vitoria')), h('p', {}, `A plateia ruge! O grupo venceu: ${NOME_TIPO[t.tipo]} (${r.nome}).`), h('p', {}, `Prêmio: ${premio} ${nl()}${q ? ` (com ${q.nome})` : ''}. Fama: +${t.ganho} (agora ${D.fama}).`), extra ? h('p', { class: 'cz-bonus' }, extra) : null), botoes: [{ texto: 'Sair da arena', tipo: 'primario', onClick: fechar }] });
     }
     const ponto = RPG.wiki.achaEntrada(t.pontoId) || { id: t.pontoId, nome: t.pontoNome, coliseuRanks: {} };
     for (const f of c.grupo) curar(f, 0.25);
     const parcial = Math.floor(t.premio * PARCIAL_DE(t));
+    mudaTorcida(5);
     RPG.diario.registrar(`🏟️ Luta ${t.luta} do torneio ${r.nome} vencida.`);
     RPG.modal({ titulo: `🏟️ Luta ${t.luta} vencida!`, corpo: h('div', {}, h('p', {}, `O grupo respira e recupera 25% da Vida máxima. Próxima: luta ${t.luta + 1} de ${TOTAL(t)}${t.luta + 1 === TOTAL(t) ? ' (a final)' : ''}, com ${t.qtds ? t.qtds[t.luta] : QTD[t.luta]} lutador${(t.qtds ? t.qtds[t.luta] : QTD[t.luta]) > 1 ? 'es' : ''}.`), h('p', { class: 'dica' }, `Desistir agora leva ${parcial} ${nl()} (${Math.round(PARCIAL_DE(t) * 100)}% do prêmio de ${t.premio}) e custa 1 de fama.`)),
       botoes: [{ texto: `Desistir (${parcial})`, tipo: 'perigo', onClick: () => {
         const q = quem();
         if (q && parcial > 0) RPG.diario.darOuro(q, parcial, 'prêmio parcial do coliseu');
-        D.fama = Math.max(0, D.fama - 1); fim(D, bt);
+        D.fama = Math.max(0, D.fama - 1); registraHist(t, 'desistiu', parcial, -1); fim(D, bt);
         RPG.diario.registrar(`🏟️ O grupo desistiu do torneio ${r.nome} depois da luta ${t.luta}: ${parcial} ${nl()}, −1 de fama.`); fechar();
       } }, { texto: `Continuar (luta ${t.luta + 1})`, tipo: 'primario', onClick: () => { t.luta++; iniciarLuta(ponto, t); } }] });
   }
@@ -306,6 +340,63 @@
         h('div', { class: 'cl-col-c' }, ...(feita || atual ? h_ : Array.from({ length: qtds[k] || 1 }, () => null)).map((o) => h('div', { class: 'cl-adv' }, o ? retrato(imgDe(o.ref), 'peq', o.nome) : h('span', { class: 'cl-interr' }, '?'), h('small', {}, o ? o.nome : 'a sortear')))),
         feita ? h('b', { class: 'cl-sel ok' }, '✔') : atual ? h('b', { class: 'cl-sel' }, '⚔️') : null);
     }).flatMap((c, k) => (k ? [h('i', { class: 'cl-lig' + (k < t.luta ? ' ok' : '') }), c] : [c])));
+  }
+
+  // ---------- 1.162: Hall da fama e bastidores ----------
+  const TROFEUS = [
+    ['🥇', 'Primeira vitória', (D) => D.vitorias >= 1], ['🔟', 'Dez vitórias', (D) => D.vitorias >= 10], ['🥈', 'Rival de Prata derrotado', (D) => D.promovido.prata === true],
+    ['🥇', 'Rival de Ouro derrotado', (D) => D.promovido.ouro === true], ['🏆', 'Rival Campeão derrotado', (D) => D.promovido.campeao === true],
+    ['👑', 'Grande Torneio vencido', (D) => D.hist.some((l) => l.tipo === 'grande' && l.res === 'vitoria')], ['🔥', 'Cinco vitórias seguidas', (D) => D.rec.melhor >= 5],
+  ];
+  const RES = { vitoria: '✅ Vitória', derrota: '❌ Derrota', desistiu: '🏳️ Desistiu' };
+  function estatua(ponto) {
+    const grupo = (camp().grupo || []).map((f) => f.nome).join(', ') || 'O grupo';
+    return h('div', { class: 'cl-estatua' },
+      h('div', { class: 'cl-estatua-svg', 'aria-hidden': 'true' }),
+      h('div', {}, h('strong', {}, 'Estátua dos campeões'), h('small', {}, `${grupo}, campeões do ${ponto.nome || 'Coliseu'}.`)));
+  }
+  function paineHall(ponto) {
+    const D = db(), r = D.rec, tot = D.vitorias + r.derrotas;
+    const chip = (a, b) => h('span', { class: 'cl-stat' }, h('b', {}, a), h('small', {}, b));
+    const svg = estatua(ponto);
+    const s_ = svg.querySelector('.cl-estatua-svg');
+    if (s_) s_.innerHTML = '<svg viewBox="0 0 80 110" width="80" height="110"><rect x="10" y="94" width="60" height="12" rx="2" fill="#7a6a4a"/><rect x="18" y="86" width="44" height="10" rx="2" fill="#9a8a68"/><path d="M40 20c-7 0-11 5-11 11 0 5 3 9 7 10v6l-12 6c-4 2-6 6-6 10v23h44V63c0-4-2-8-6-10l-12-6v-6c4-1 7-5 7-10 0-6-4-11-11-11z" fill="#c9b27a"/><path d="M62 38l10-26" stroke="#e8d9a8" stroke-width="3" stroke-linecap="round"/><path d="M33 20c2-9 12-9 14 0" fill="none" stroke="#e8d9a8" stroke-width="3"/></svg>';
+    return h('div', { class: 'cl-hall' },
+      h('div', { class: 'cl-recordes' }, chip(D.vitorias, 'vitórias'), chip(r.derrotas, 'derrotas'), chip(r.seq, 'sequência atual'), chip(r.melhor, 'melhor sequência'), chip(r.premio, `maior prêmio (${nl()})`), chip(tot ? Math.round((D.vitorias / tot) * 100) + '%' : '—', 'aproveitamento')),
+      h('h3', { class: 'cl-sec' }, 'Troféus'),
+      h('div', { class: 'cl-trofeus' }, ...TROFEUS.map(([ic, nome, f]) => { const ok = f(D); return h('div', { class: 'cl-trofeu' + (ok ? ' ok' : '') }, h('span', { class: 'cl-trofeu-ic', 'aria-hidden': 'true' }, ok ? ic : '🔒'), h('small', {}, nome)); })),
+      h('h3', { class: 'cl-sec' }, 'Estátua'),
+      fama() >= 70 ? svg : h('p', { class: 'dica' }, `Com 70 de fama o grupo ganha uma estátua na praça da arena (você tem ${fama()}).`),
+      h('h3', { class: 'cl-sec' }, 'Últimas lutas'),
+      D.hist.length ? h('div', { class: 'cl-historico' }, ...D.hist.slice(0, 15).map((l) => h('div', { class: 'cl-hist ' + l.res }, h('span', {}, `Dia ${l.dia}`), h('strong', {}, (MODAL[l.tipo] ? MODAL[l.tipo].nome : NOME_TIPO[l.tipo] || l.tipo)), h('span', {}, RES[l.res]), h('small', {}, [l.adv ? 'contra ' + l.adv : '', l.premio ? `${l.premio} ${nl()}` : ''].filter(Boolean).join(' · '))))) : h('p', { class: 'dica' }, 'Nenhuma luta ainda. O histórico começa na primeira luta que o grupo terminar.'));
+  }
+  function enfermaria(volta) {
+    const c = camp(), D = db(); if (D.torneio) return RPG.toast('A enfermaria não atende durante um torneio.');
+    const falta = (c.grupo || []).reduce((n, f) => { const v = vidaDe(f); return n + (v ? Math.max(0, v.total - v.marcados) : 0); }, 0);
+    if (!falta) return RPG.toast('O grupo já está com a Vida cheia.');
+    const custo = falta * 3, quem = [RPG.diario.ativa(), ...(c.grupo || [])].filter(Boolean).find((f) => inteiro(f.ouro) >= custo);
+    if (!quem) return RPG.toast(`A enfermaria cobra ${custo} ${nl()} (3 por ponto de Vida). Ninguém tem tanto no bolso.`);
+    RPG.diario.darOuro(quem, -custo, 'enfermaria do coliseu');
+    for (const f of c.grupo || []) { const v = vidaDe(f); if (v) v.marcados = v.total; }
+    RPG.relogio.avancar(c, 60);
+    RPG.diario.registrar(`🩹 A enfermaria do coliseu curou o grupo (${falta} de Vida por ${custo} ${nl()}, pagos por ${quem.nome}).`);
+    RPG.toast(`🩹 Grupo curado por ${custo} ${nl()}.`); fechar(); if (volta) volta();
+  }
+  function ferreiro(volta) {
+    const D = db(), f = RPG.diario.ativa(), custo = 40;
+    if (D.treino >= 2) return RPG.toast('As armas já estão no máximo (+2 de dano).');
+    if (!f || inteiro(f.ouro) < custo) return RPG.toast(`O ferreiro cobra ${custo} ${nl()}.`);
+    RPG.diario.darOuro(f, -custo, 'ferreiro do coliseu'); D.treino++;
+    RPG.diario.registrar(`🔨 O ferreiro do coliseu afiou as armas do grupo (${custo} ${nl()}): +1 de dano na próxima luta (agora +${D.treino}).`);
+    RPG.toast(`🔨 Armas afiadas: +${D.treino} de dano na próxima luta.`); fechar(); if (volta) volta();
+  }
+  function taverna(volta) {
+    const D = db(), f = RPG.diario.ativa(), custo = 10;
+    if (D.taverna === hoje()) return RPG.toast('Hoje o grupo já pagou uma rodada.');
+    if (!f || inteiro(f.ouro) < custo) return RPG.toast(`A rodada custa ${custo} ${nl()}.`);
+    RPG.diario.darOuro(f, -custo, 'taverna do coliseu'); D.taverna = hoje(); mudaTorcida(10); RPG.relogio.avancar(camp(), 60);
+    RPG.diario.registrar(`🍻 ${f.nome} pagou uma rodada na taverna da arena (${custo} ${nl()}): a torcida vibra (+10).`);
+    RPG.toast('🍻 A torcida adorou a rodada! +10 de torcida.'); fechar(); if (volta) volta();
   }
 
   // ---------- 1.149: APOSTAS ----------
@@ -483,8 +574,9 @@
           h('span', { class: 'cl-stat' }, h('b', {}, D.fama), h('small', {}, 'fama')), h('span', { class: 'cl-stat' }, h('b', {}, D.vitorias), h('small', {}, D.vitorias === 1 ? 'vitória' : 'vitórias')),
           D.treino ? h('span', { class: 'cl-treinado' }, `🏋️ treinado (+${D.treino} de dano)`) : null)),
       h('div', { class: 'cl-fama' }, escada, h('p', { class: 'cl-fala' }, prox ? `Faltam ${prox.fama - D.fama} de fama para o rank ${prox.nome}.` : 'Você chegou ao topo: é o maior campeão desta arena.')),
+      h('div', { class: 'cl-torcida', title: 'Torcida: com 60+ o dado do evento da arena ganha +1' }, h('span', {}, '📣 Torcida'), h('i', { class: 'cl-tc-barra', role: 'img', 'aria-label': `Torcida ${torcidaV()} de 100` }, h('b', { style: `width:${torcidaV()}%` })), h('small', {}, `${torcidaV()}/100${torcidaV() >= 60 ? ' · animada: +1 no dado do evento' : ''}`)),
       pat ? h('p', { class: 'cl-aviso' }, pat) : null);
-    const abas = [['arena', '⚔️ Arena'], ['programa', '📅 Hoje'], ['apostas', '🎲 Apostas'], ['bastidores', '🛠️ Bastidores']];
+    const abas = [['arena', '⚔️ Arena'], ['programa', '📅 Hoje'], ['apostas', '🎲 Apostas'], ['hall', '🏛️ Hall'], ['bastidores', '🛠️ Bastidores']];
     add(corpo, h('div', { class: 'cl-abas', role: 'tablist' }, ...abas.map(([k, rot]) => h('button', { type: 'button', role: 'tab', class: 'cl-aba' + (abaCl === k ? ' on' : ''), 'aria-selected': abaCl === k ? 'true' : 'false', onClick: () => { abaCl = k; tira(); aqui(); } }, rot))));
     const placa = (ic, tit, txt, botao) => h('div', { class: 'cl-placa' }, h('span', { class: 'cl-placa-ic', 'aria-hidden': 'true' }, ic), h('div', { class: 'cl-placa-t' }, h('strong', {}, tit), h('small', {}, txt)), botao || null);
     const H = ponto.coliseuHonra || {}, hon = achaCr(H.criatura), custo = ponto.coliseuTreino != null ? inteiro(ponto.coliseuTreino) : 20;
@@ -522,6 +614,8 @@
       if (hon || camp_) add(corpo, h('div', { class: 'cl-placas' },
         hon ? placa('⚔️', 'Luta de honra', D.honra.prox > hoje() ? `De novo no dia ${D.honra.prox}.` : `Duelo contra ${hon.nome}: +${inteiro(H.fama) || 5} de fama${inteiro(H.premio) ? ` e ${inteiro(H.premio)} ${nl()}` : ''}.`, h('button', { type: 'button', class: 'btn pequeno', disabled: D.honra.prox > hoje(), onClick: () => { tira(); lutaDeHonra(ponto, aqui); } }, 'Lutar')) : null,
         camp_ ? placa('🏆', 'Campeão do mês', fama() < 30 ? 'Aparece de vez em quando, a partir de 30 de fama.' : D.campeaoMes.prox > hoje() ? `Só volta depois do dia ${D.campeaoMes.prox}.` : `${camp_.nome} pode aparecer a qualquer visita.`) : null));
+    } else if (abaCl === 'hall') {
+      add(corpo, paineHall(ponto));
     } else if (abaCl === 'programa') {
       add(corpo, paineProg(ponto));
     } else if (abaCl === 'apostas') {
@@ -530,10 +624,13 @@
     } else {
       add(corpo, h('div', { class: 'cl-placas' },
         placa('🏋️', 'Treino', `${custo} ${nl()} e 2 h. 2d6: 7+ = +1 de dano, 11+ = +2 na próxima luta.`, h('button', { type: 'button', class: 'btn pequeno', disabled: D.treino > 0, onClick: () => { tira(); treinar(ponto, aqui); } }, D.treino ? 'Já treinado' : 'Treinar')),
+        placa('🩹', 'Enfermaria', D.torneio ? 'Fechada durante o torneio.' : '3 ' + nl() + ' por ponto de Vida que falta; cura o grupo todo e leva 1 h.', h('button', { type: 'button', class: 'btn pequeno', disabled: !!D.torneio, onClick: () => { tira(); enfermaria(aqui); } }, 'Curar o grupo')),
+        placa('🔨', 'Ferreiro', `40 ${nl()}: afia as armas, +1 de dano na próxima luta (soma com o treino, máximo +2).`, h('button', { type: 'button', class: 'btn pequeno', disabled: D.treino >= 2, onClick: () => { tira(); ferreiro(aqui); } }, D.treino >= 2 ? 'No máximo' : 'Afiar')),
+        placa('🍻', 'Taverna', `10 ${nl()} por dia: uma rodada para a plateia, +10 de torcida.`, h('button', { type: 'button', class: 'btn pequeno', disabled: D.taverna === hoje(), onClick: () => { tira(); taverna(aqui); } }, D.taverna === hoje() ? 'Já pagou hoje' : 'Pagar rodada')),
         placa('💸', 'Patrocínio', fama() >= 30 ? `Um cheque de ${patro} ${nl()} por semana (até 4 semanas acumuladas).` : 'Com 30 de fama você ganha um patrocinador.')));
     }
     RPG.modal({ titulo: '🏟️ Coliseu', corpo, botoes: [{ texto: '‹ Voltar', tipo: 'primario', onClick: volta }], classe: 'coliseu-modal coliseu-grande' });
   }
 
-  RPG.coliseu = { apostas, duelo, chances, lutador, pagamento, resolverAposta, novoPar, abrir, inscrever, desafiarRival, lutaDeHonra, lutaDoCampeao, modalidade, programa, treinar, patrocinar, campeaoDoMes, resolver, bonusDano, normalizar, db, fama, RANKS, MODS, cfgDe, aberto };
+  RPG.coliseu = { apostas, duelo, chances, lutador, pagamento, resolverAposta, novoPar, abrir, inscrever, desafiarRival, lutaDeHonra, lutaDoCampeao, modalidade, enfermaria, ferreiro, taverna, torcidaV, programa, treinar, patrocinar, campeaoDoMes, resolver, bonusDano, normalizar, db, fama, RANKS, MODS, cfgDe, aberto };
 })();

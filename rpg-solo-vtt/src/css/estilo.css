@@ -5656,3 +5656,20 @@ svg[data-tok="1"] .grupo-mini .grupo-tk { display: inline; }
 .cl-sel{font-size:.95rem}.cl-sel.ok{color:#6fbf73}
 .cl-lig{width:22px;height:3px;background:#5a4a30;flex:0 0 auto}.cl-lig.ok{background:#6fbf73}
 @media (max-width:760px){.cl-prog-item{grid-template-columns:48px 24px 1fr}.cl-prog-ret,.cl-prog-st{display:none}.cl-lig{width:3px;height:14px}.cl-bracket{flex-direction:column}}
+
+/* ===== Coliseu 1.162: torcida, hall da fama, rivais ===== */
+.cl-torcida{display:flex;align-items:center;gap:10px;justify-content:center;margin:6px 0}
+.cl-tc-barra{display:block;width:min(260px,40vw);height:10px;border-radius:6px;background:rgba(0,0,0,.4);overflow:hidden;border:1px solid var(--borda,#5a4a30)}
+.cl-tc-barra b{display:block;height:100%;background:linear-gradient(90deg,#b5603a,#e0b34a)}
+.cl-recordes{display:flex;gap:10px;flex-wrap:wrap}
+.cl-trofeus{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
+.cl-trofeu{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 6px;border:1px dashed var(--borda,#5a4a30);border-radius:8px;opacity:.5;text-align:center}
+.cl-trofeu.ok{opacity:1;border-style:solid;border-color:#d9a441;background:rgba(217,164,65,.08)}
+.cl-trofeu-ic{font-size:1.6rem}
+.cl-estatua{display:flex;align-items:center;gap:14px;padding:10px;border:1px solid #d9a441;border-radius:8px}
+.cl-estatua div{display:flex;flex-direction:column}
+.cl-historico{display:flex;flex-direction:column;gap:4px}
+.cl-hist{display:grid;grid-template-columns:70px 1fr 110px 1.4fr;gap:8px;padding:6px 10px;border-radius:6px;background:rgba(0,0,0,.18);align-items:center}
+.cl-hist.derrota{border-left:3px solid #b5503a}.cl-hist.vitoria{border-left:3px solid #6fbf73}.cl-hist.desistiu{border-left:3px solid #c9b27a}
+.cl-fala-rival{text-align:center;font-style:italic;margin:4px 0 10px}
+@media (max-width:760px){.cl-hist{grid-template-columns:60px 1fr;}.cl-hist small,.cl-hist span:nth-child(3){grid-column:1/-1}}

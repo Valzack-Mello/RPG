@@ -1,4 +1,14 @@
-# RPG Solo VTT — versão 1.161.0
+# RPG Solo VTT — versão 1.162.0
+
+## Novidades da versão 1.162.0
+
+- **Torcida:** medidor de 0 a 100 no Coliseu. Sobe com vitórias (+15) e luta vencida no torneio (+5), cai com derrota (−10) e desistência (−5), e volta devagar para perto de 30 com os dias. Com 60 ou mais, o dado do evento da arena ganha +1.
+- **Evento da arena com dado à mostra:** no começo de cada luta rola-se 1d6 (1 = chuva de flechas, 2–3 = sem regra, 4–6 = plateia a favor; a plateia só vale com 10+ de fama). O resultado aparece no registro da Batalha.
+- **Narrador:** frases no começo da luta, na vitória e na derrota (só ambiente).
+- **Rivais com personalidade:** na tela "Antes da luta" o rival tem um jeito (Orgulhoso, Brutal, Honrado...) e uma fala. É só ambiente, não muda a luta.
+- **Aba Hall (Hall da fama):** vitórias, derrotas, sequências, maior prêmio, aproveitamento, 7 troféus, a estátua dos campeões (com 70 de fama) e o histórico das últimas 15 lutas.
+- **Bastidores:** Enfermaria (3 de ouro por ponto de Vida que falta, cura o grupo todo, fechada durante torneio), Ferreiro (40 de ouro: +1 de dano na próxima luta, soma com o treino até +2) e Taverna (10 de ouro por dia: +10 de torcida).
+- Ainda não existe a Loja dos bastidores.
 
 ## Novidades da versão 1.161.0
 
