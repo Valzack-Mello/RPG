@@ -105,6 +105,8 @@ AVISOS ABERTOS
    recebido); e "Domar criatura de fogo" com Controle (hoje o Controle vale contra qualquer um).
 10. (IA3, 19/12) CONTROLADOR DO GELO: também ainda não existem (precisam de código) a neve/inverno do clima
    como fonte de gelo do AMBIENTE e o calor forte derretendo a fonte de gelo. Hoje isso fica só no texto dos traços.
+11. (IA3, 20/12) CONTROLADOR DA AREIA: idem, precisaria de código a areia do AMBIENTE (praia, deserto) como fonte e a
+   água/chuva "empedrando" a areia. Hoje isso fica só no texto da raça e dos traços.
 
 PEDIDO DO GLEDSON — DOCUMENTAR TUDO (vale para as duas IAs)
 Cada IA deve registrar AQUI, numa seção própria, tudo o que criou, para a outra
@@ -229,6 +231,29 @@ CONTROLADOR DO GELO (1.157.1) — mesmo esqueleto do Fogo, outra identidade
   recarga 2), Lança de Gelo (3, +2 dano por ponto, 35% de Paralisia).
 - Traços: +Pele Fria, +Calma Glacial, −Sofre no Calor, −Coração Gelado (só texto; a mesa aplica).
 - Os números são RASCUNHO, como os do Fogo. Falta jogar. Próximos: Água e Areia (mesmo esqueleto).
+
+CONTROLADOR DA AREIA (1.158.1) — mesmo esqueleto, identidade de desgaste e trapaça
+- Mesmas regras do Gledson: controla, não cria; Domínio 8 (gasta, recupera só ao descansar); a fonte é item com usosMax e
+  cada controle gasta 1 uso (custo "Requer item" com alternativas, rotulo "Fonte de areia"). Ids careia-... (dá para
+  importar com Fogo e Gelo; o teste importa as três).
+- Fontes de areia: Punhado de Areia 3 usos (peso 0), Bolsa de Areia 10 (peso 2), Saco de Areia 20 (peso 3),
+  Ampulheta de Areia Viva 15 (rara). Ordem de gasto: punhado, bolsa, saco, ampulheta. A areia é a fonte mais barata
+  e comum, mas as que rendem muito pesam na Capacidade 3 (é a limitação desta raça).
+- Base: Vida 4, Capacidade 3, Iniciativa +1; Areia −2 (resiste), Água +2 (fraca). Fogo: Vida 4 / Ini 0; Gelo: Vida 5 /
+  Ini −1. Fogo e Areia são fracos a Água de propósito (um futuro Controlador da Água fica forte contra os dois).
+- IDENTIDADE (equilíbrio): Fogo = dano e área; Gelo = controle e defesa; Areia = desgaste e trapaça (menos dano que os
+  dois, mas corrói Armadura, cega, faz afundar, faz dormir e esquiva).
+- Habilidades: Rajada de Areia (1 Domínio, +1 dano, 50% de Corroer armadura 1), Areia nos Olhos (2: Confusão 50% por 2
+  rodadas), Passo de Areia (2: Esquiva 40% por 3 rodadas).
+- Magias (escolhe 2 de 6): Tempestade de Areia (4: área + Confusão 30%, 1 uso/batalha), Areia Movediça (3: Armadilha
+  1d6 + Lentidão, recarga 3), Muralha de Dunas (3: Redução de dano 1 nos aliados por 3 rodadas, recarga 3), Moldar
+  Sentinela (4: invoca a Sentinela de Areia, Vida 6, 1 uso/batalha), Areia Corrosiva (3: Corroer armadura 2 + Marcado
+  +1), Areia do Sono (3: Sono por 3 rodadas, acorda com o primeiro golpe, recarga 4).
+- Traços: +Olhos Protegidos, +Passos de Duna, −Sede Eterna, −Poeira nos Pulmões (só texto; a mesa aplica).
+- Efeitos que usam o motor de um jeito que fogo e gelo ainda não usavam (conferidos no código): Armadilha (o alvo,
+  ao atacar, leva o dano uma vez), Confusão (o golpe volta contra o atacante), Sono (perde a vez até sofrer dano),
+  Corroer armadura (tira Armadura da criatura) e Redução de dano em aliados. "Agarrado" só impede RECUAR, por isso não foi usado.
+- Os números são RASCUNHO, como os dos outros dois. Falta jogar. Próximo: Água (mesmo esqueleto).
 
 REGISTRO TÉCNICO DA IA2 (escrito em 1.128.3)
 
@@ -379,6 +404,26 @@ DECISÕES DO GLEDSON PARA A PRÓXIMA ETAPA (Poções, Bombas, Cozinha, Coliseu)
   Ingredientes e Receitas). Decisão do Gledson pendente.
 
 DIÁRIO (mais novo primeiro)
+
+[20/12/2026] IA3 — 1.158.1
+IA1 e IA2: parta desta versão (1.158.1); o próximo número de vocês continua sendo 1.159.0.
+Base: o zip 1.158.0 do Gledson (já tinha a minha 1.157.1 inteira: conferi, nenhum arquivo meu sumiu).
+Pedido do Gledson: criar o Controlador para o elemento AREIA. Feito: Controlador da Areia em extras/, só conteúdo (nenhuma
+mudança de código do jogo). Desenho no registro técnico (CONTROLADOR DA AREIA).
+- Mesmo esqueleto do Fogo e do Gelo (gerador extras/gerar_controlador_da_areia.py, JSON importável, ids careia-...). Identidade
+  de desgaste e trapaça, com efeitos que os outros dois não usam (ver registro técnico).
+- Nomes: a magia "Moldar Sentinela" e a criatura "Sentinela de Areia" são diferentes (regra da 1.145.2). Conferi por teste
+  que nenhum nome de entrada se repete entre as três raças e que nenhum id se repete.
+- RESULTADOS: controlador-areia.js 22/22 (importa Fogo, Gelo e Areia na mesma campanha sem duplicar nem repetir id, etapas
+  da criação, Domínio, fontes com usos em ordem, bloqueio sem fonte e sem Domínio, e 4 batalhas reais: Areia Corrosiva corrói
+  a Armadura do inimigo, Areia do Sono o adormece, Moldar Sentinela faz surgir a Sentinela de Areia, Areia nos Olhos o deixa
+  confuso). Resultado do resto da bateria na linha seguinte.
+- NÃO TESTADO: equilíbrio jogando; Rajada de Areia (50% de corroer), Areia Movediça (Armadilha + Lentidão), Muralha de
+  Dunas (Redução de dano em aliados), Tempestade de Areia e Passo de Areia (Esquiva) em batalha real (só conferi custos e
+  que a normalização preserva os dados); Windows.
+- Arquivos tocados: package.json, LEIA-ME.md, NOTAS-ENTRE-IAS.txt, extras/LEIA-ME.txt, testes/rodar.js, testes/LEIA-ME.txt.
+  Novos: extras/gerar_controlador_da_areia.py, extras/wiki-controlador-da-areia.json, testes/controlador-areia.js. Não toquei
+  em código do jogo, fauna.json nem src/img/fauna/.
 
 [19/12/2026] IA2 — 1.158.0
 IA1 e IA3: parta desta versão; o próximo número é 1.159.0.

@@ -1,0 +1,799 @@
+{
+ "tipo": "rpgsolo-wiki",
+ "versao": 1,
+ "wiki": {
+  "secoes": [
+   {
+    "id": "racas",
+    "nome": "Raças",
+    "tipo": "racas",
+    "categorias": [
+     {
+      "id": "careia-racas",
+      "nome": "Controlador da Areia",
+      "restrita": false,
+      "entradas": [
+       {
+        "id": "careia-raca",
+        "nome": "Controlador da Areia",
+        "pericia": "",
+        "descricao": "Nasceram com o dom de dobrar a areia à própria vontade, mas só a areia de verdade. Não criam areia do nada: precisam de uma fonte à mão (um punhado, uma bolsa, um saco, uma ampulheta encantada) e, a cada gesto, gastam Domínio, a concentração que os mantém no controle. Sem areia, o dom fica mudo. Lutam com astúcia: cegam, afundam e desgastam o inimigo, e escapam dos golpes.",
+        "historia": "Controlar não é criar. O Controlador da Areia trata cada grão como um bicho pequeno e obediente: não os fabrica, mas os manda onde quer. Por isso carrega sempre um pouco de areia consigo, e vive com medo da água, que prende os grãos uns aos outros.",
+        "campos": [],
+        "permite": [],
+        "recursos": [
+         {
+          "id": "careia-dominio",
+          "nome": "Domínio",
+          "total": 8,
+          "cor": "#d9b36c",
+          "recupera": "descanso",
+          "modo": "gasta"
+         }
+        ],
+        "estados": [
+         {
+          "id": "careia-e1",
+          "mau": "Sedento",
+          "bom": "Hidratado",
+          "porDia": 3,
+          "desc": 0,
+          "tipo": "agua",
+          "andar": 0,
+          "gatilhos": [],
+          "vital": true,
+          "ic": "💧",
+          "fonte": "",
+          "ganho": 4,
+          "mauDano": 0,
+          "mauMal": "",
+          "mauTexto": "",
+          "bomCura": 0,
+          "bomTexto": ""
+         },
+         {
+          "id": "careia-e2",
+          "mau": "Fome",
+          "bom": "Saciado",
+          "porDia": 2,
+          "desc": 0,
+          "tipo": "comida",
+          "andar": 0,
+          "gatilhos": [],
+          "vital": true,
+          "ic": "🍖",
+          "fonte": "",
+          "ganho": 4,
+          "mauDano": 0,
+          "mauMal": "",
+          "mauTexto": "",
+          "bomCura": 0,
+          "bomTexto": ""
+         },
+         {
+          "id": "careia-e3",
+          "mau": "Cansado",
+          "bom": "Descansado",
+          "porDia": 1,
+          "desc": 1.25,
+          "tipo": "",
+          "andar": 0.4,
+          "gatilhos": [],
+          "vital": true,
+          "ic": "🌙",
+          "fonte": "",
+          "ganho": 4,
+          "mauDano": 0,
+          "mauMal": "",
+          "mauTexto": "",
+          "bomCura": 0,
+          "bomTexto": ""
+         }
+        ],
+        "vidaBase": 4,
+        "capacidadeBase": 3,
+        "iniciativaBase": 1,
+        "fraquezas": [
+         {
+          "tipo": "Areia",
+          "valor": -2
+         },
+         {
+          "tipo": "Água",
+          "valor": 2
+         }
+        ],
+        "blocos": [
+         {
+          "chave": "habilidades",
+          "tipo": "ataques",
+          "titulo": "Habilidades do Controlador",
+          "etiqueta": "",
+          "largura": 3,
+          "secaoWiki": "magias",
+          "categoriaWiki": "careia-habilidades",
+          "grupoWiki": "",
+          "depois": "Vida"
+         },
+         {
+          "chave": "magias-areia",
+          "tipo": "ataques",
+          "titulo": "Magias da Areia",
+          "etiqueta": "Escolha 2",
+          "largura": 3,
+          "secaoWiki": "magias",
+          "categoriaWiki": "careia-magias",
+          "grupoWiki": "",
+          "depois": "habilidades",
+          "limite": 2,
+          "opcional": true
+         }
+        ],
+        "etapas": [
+         {
+          "id": "careia-et1",
+          "nome": "Habilidades do Controlador",
+          "fonte": {
+           "tipo": "lista",
+           "chave": "habilidades"
+          },
+          "min": 3,
+          "max": 3,
+          "ajuda": "Todo Controlador da Areia começa com as três técnicas de base: marque as três."
+         },
+         {
+          "id": "careia-et2",
+          "nome": "Magias da Areia",
+          "fonte": {
+           "tipo": "lista",
+           "chave": "magias-areia"
+          },
+          "min": 2,
+          "max": 2,
+          "ajuda": "Escolha 2 magias. Elas gastam mais Domínio e desgastam ou prendem o inimigo."
+         },
+         {
+          "id": "careia-et3",
+          "nome": "Traços Positivos",
+          "fonte": {
+           "tipo": "lista",
+           "chave": "mec-tracos-tracos-positivos"
+          },
+          "min": 0,
+          "max": 1,
+          "ajuda": "Escolha uma opção ou pule."
+         },
+         {
+          "id": "careia-et4",
+          "nome": "Traços Negativos",
+          "fonte": {
+           "tipo": "lista",
+           "chave": "mec-tracos-tracos-negativos"
+          },
+          "min": 0,
+          "max": 1,
+          "ajuda": "Escolha uma opção ou pule."
+         },
+         {
+          "id": "careia-et5",
+          "nome": "Profissão",
+          "fonte": {
+           "tipo": "profissao"
+          },
+          "min": 1,
+          "max": 1
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "magias",
+    "nome": "Magias",
+    "tipo": "magias",
+    "categorias": [
+     {
+      "id": "careia-habilidades",
+      "nome": "Habilidades do Controlador da Areia",
+      "restrita": false,
+      "mecanica": true,
+      "entradas": [
+       {
+        "id": "careia-h1",
+        "nome": "Rajada de Areia",
+        "pericia": "Magia",
+        "descricao": "Lança areia fina em alta velocidade. Gasta 1 de Domínio (+1 de dano) e 1 uso de uma fonte de areia. Metade das vezes a areia entra nas juntas e destrói 1 ponto de Armadura do alvo.",
+        "campos": [
+         {
+          "id": "careia-c006",
+          "rotulo": "Dano",
+          "valor": "1d4"
+         },
+         {
+          "id": "careia-c007",
+          "rotulo": "Tipo",
+          "valor": "Areia"
+         },
+         {
+          "id": "careia-c008",
+          "rotulo": "Alcance",
+          "valor": "Médio"
+         }
+        ],
+        "permite": [],
+        "custos": [
+         {
+          "id": "careia-k004",
+          "tipo": "recurso",
+          "recurso": "Domínio",
+          "valor": 1,
+          "dano": 1
+         },
+         {
+          "id": "careia-k005",
+          "tipo": "requisito",
+          "recurso": "Punhado de Areia|Bolsa de Areia|Saco de Areia|Ampulheta de Areia Viva",
+          "rotulo": "Fonte de areia",
+          "onde": "mochila",
+          "gasta": 1
+         }
+        ],
+        "tag": "Ataque",
+        "usa": [
+         "careia-raca"
+        ],
+        "efeitosExtra": [
+         {
+          "tipo": "Corroer armadura",
+          "chance": 50,
+          "rodadas": 0,
+          "alvo": "alvo",
+          "valor": 1
+         }
+        ]
+       },
+       {
+        "id": "careia-h2",
+        "nome": "Areia nos Olhos",
+        "pericia": "Magia",
+        "descricao": "Gasta 2 de Domínio e 1 uso de uma fonte de areia: uma nuvem de areia cega o alvo, que tem 50% de chance de acertar a si mesmo em vez do inimigo, por 2 rodadas.",
+        "campos": [],
+        "permite": [],
+        "custos": [
+         {
+          "id": "careia-k009",
+          "tipo": "recurso",
+          "recurso": "Domínio",
+          "valor": 2
+         },
+         {
+          "id": "careia-k010",
+          "tipo": "requisito",
+          "recurso": "Punhado de Areia|Bolsa de Areia|Saco de Areia|Ampulheta de Areia Viva",
+          "rotulo": "Fonte de areia",
+          "onde": "mochila",
+          "gasta": 1
+         }
+        ],
+        "tag": "Efeito",
+        "usa": [
+         "careia-raca"
+        ],
+        "efeitosExtra": [
+         {
+          "tipo": "Confusão",
+          "chance": 100,
+          "rodadas": 2,
+          "alvo": "alvo",
+          "valor": 50
+         }
+        ]
+       },
+       {
+        "id": "careia-h3",
+        "nome": "Passo de Areia",
+        "pericia": "Magia",
+        "descricao": "Gasta 2 de Domínio e 1 uso de uma fonte de areia: o corpo vira uma duna em movimento e 40% dos golpes erram, por 3 rodadas.",
+        "campos": [],
+        "permite": [],
+        "custos": [
+         {
+          "id": "careia-k011",
+          "tipo": "recurso",
+          "recurso": "Domínio",
+          "valor": 2
+         },
+         {
+          "id": "careia-k012",
+          "tipo": "requisito",
+          "recurso": "Punhado de Areia|Bolsa de Areia|Saco de Areia|Ampulheta de Areia Viva",
+          "rotulo": "Fonte de areia",
+          "onde": "mochila",
+          "gasta": 1
+         }
+        ],
+        "tag": "Efeito",
+        "usa": [
+         "careia-raca"
+        ],
+        "efeitosExtra": [
+         {
+          "tipo": "Esquiva",
+          "chance": 100,
+          "rodadas": 3,
+          "alvo": "eu",
+          "valor": 40
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "id": "careia-magias",
+      "nome": "Magias da Areia",
+      "restrita": false,
+      "mecanica": true,
+      "entradas": [
+       {
+        "id": "careia-m1",
+        "nome": "Tempestade de Areia",
+        "pericia": "Magia",
+        "descricao": "Gasta 4 de Domínio e 1 uso de fonte de areia: um vendaval de areia fere todos os inimigos e deixa todos meio cegos (30% de acertar a si mesmos por 2 rodadas). 1 vez por batalha.",
+        "campos": [],
+        "permite": [],
+        "custos": [
+         {
+          "id": "careia-k013",
+          "tipo": "recurso",
+          "recurso": "Domínio",
+          "valor": 4
+         },
+         {
+          "id": "careia-k014",
+          "tipo": "requisito",
+          "recurso": "Punhado de Areia|Bolsa de Areia|Saco de Areia|Ampulheta de Areia Viva",
+          "rotulo": "Fonte de areia",
+          "onde": "mochila",
+          "gasta": 1
+         },
+         {
+          "id": "careia-k015",
+          "tipo": "usos",
+          "valor": 1
+         }
+        ],
+        "tag": "Efeito",
+        "usa": [
+         "careia-raca"
+        ],
+        "efeitosExtra": [
+         {
+          "tipo": "Dano imediato",
+          "chance": 100,
+          "rodadas": 0,
+          "alvo": "inimigos",
+          "valor": "1d4"
+         },
+         {
+          "tipo": "Confusão",
+          "chance": 100,
+          "rodadas": 2,
+          "alvo": "inimigos",
+          "valor": 30
+         }
+        ]
+       },
+       {
+        "id": "careia-m2",
+        "nome": "Areia Movediça",
+        "pericia": "Magia",
+        "descricao": "Gasta 3 de Domínio e 1 uso de fonte de areia: o chão engole o alvo. Ele fica lento e, na próxima vez que atacar, afunda e leva 1d6 antes do golpe (uma vez). Recarga de 3 rodadas.",
+        "campos": [],
+        "permite": [],
+        "custos": [
+         {
+          "id": "careia-k016",
+          "tipo": "recurso",
+          "recurso": "Domínio",
+          "valor": 3
+         },
+         {
+          "id": "careia-k017",
+          "tipo": "requisito",
+          "recurso": "Punhado de Areia|Bolsa de Areia|Saco de Areia|Ampulheta de Areia Viva",
+          "rotulo": "Fonte de areia",
+          "onde": "mochila",
+          "gasta": 1
+         },
+         {
+          "id": "careia-k018",
+          "tipo": "recarga",
+          "valor": 3
+         }
+        ],
+        "tag": "Efeito",
+        "usa": [
+         "careia-raca"
+        ],
+        "efeitosExtra": [
+         {
+          "tipo": "Armadilha",
+          "chance": 100,
+          "rodadas": 3,
+          "alvo": "alvo",
+          "valor": "1d6"
+         },
+         {
+          "tipo": "Lentidão",
+          "chance": 100,
+          "rodadas": 3,
+          "alvo": "alvo",
+          "valor": 1
+         }
+        ]
+       },
+       {
+        "id": "careia-m3",
+        "nome": "Muralha de Dunas",
+        "pericia": "Magia",
+        "descricao": "Gasta 3 de Domínio e 1 uso de fonte de areia: dunas se erguem e todo o seu lado sofre 1 de dano a menos por golpe, por 3 rodadas. Recarga de 3 rodadas.",
+        "campos": [],
+        "permite": [],
+        "custos": [
+         {
+          "id": "careia-k019",
+          "tipo": "recurso",
+          "recurso": "Domínio",
+          "valor": 3
+         },
+         {
+          "id": "careia-k020",
+          "tipo": "requisito",
+          "recurso": "Punhado de Areia|Bolsa de Areia|Saco de Areia|Ampulheta de Areia Viva",
+          "rotulo": "Fonte de areia",
+          "onde": "mochila",
+          "gasta": 1
+         },
+         {
+          "id": "careia-k021",
+          "tipo": "recarga",
+          "valor": 3
+         }
+        ],
+        "tag": "Efeito",
+        "usa": [
+         "careia-raca"
+        ],
+        "efeitosExtra": [
+         {
+          "tipo": "Redução de dano",
+          "chance": 100,
+          "rodadas": 3,
+          "alvo": "aliados",
+          "valor": 1
+         }
+        ]
+       },
+       {
+        "id": "careia-m4",
+        "nome": "Moldar Sentinela",
+        "pericia": "Magia",
+        "descricao": "Gasta 4 de Domínio e 1 uso de fonte de areia: molda uma Sentinela de Areia, uma aliada que ataca no fim da rodada e toma golpes no seu lugar. 1 vez por batalha.",
+        "campos": [],
+        "permite": [],
+        "custos": [
+         {
+          "id": "careia-k022",
+          "tipo": "recurso",
+          "recurso": "Domínio",
+          "valor": 4
+         },
+         {
+          "id": "careia-k023",
+          "tipo": "requisito",
+          "recurso": "Punhado de Areia|Bolsa de Areia|Saco de Areia|Ampulheta de Areia Viva",
+          "rotulo": "Fonte de areia",
+          "onde": "mochila",
+          "gasta": 1
+         },
+         {
+          "id": "careia-k024",
+          "tipo": "usos",
+          "valor": 1
+         }
+        ],
+        "tag": "Efeito",
+        "usa": [
+         "careia-raca"
+        ],
+        "efeitosExtra": [
+         {
+          "tipo": "Aliado invocado",
+          "chance": 100,
+          "rodadas": 0,
+          "alvo": "eu",
+          "valor": 0,
+          "contra": "careia-sentinela"
+         }
+        ]
+       },
+       {
+        "id": "careia-m5",
+        "nome": "Areia Corrosiva",
+        "pericia": "Magia",
+        "descricao": "Gasta 3 de Domínio e 1 uso de fonte de areia: areia grossa raspa as juntas do alvo e destrói 2 pontos de Armadura, e o deixa marcado (+1 de dano por golpe, por 3 rodadas).",
+        "campos": [],
+        "permite": [],
+        "custos": [
+         {
+          "id": "careia-k025",
+          "tipo": "recurso",
+          "recurso": "Domínio",
+          "valor": 3
+         },
+         {
+          "id": "careia-k026",
+          "tipo": "requisito",
+          "recurso": "Punhado de Areia|Bolsa de Areia|Saco de Areia|Ampulheta de Areia Viva",
+          "rotulo": "Fonte de areia",
+          "onde": "mochila",
+          "gasta": 1
+         }
+        ],
+        "tag": "Efeito",
+        "usa": [
+         "careia-raca"
+        ],
+        "efeitosExtra": [
+         {
+          "tipo": "Corroer armadura",
+          "chance": 100,
+          "rodadas": 0,
+          "alvo": "alvo",
+          "valor": 2
+         },
+         {
+          "tipo": "Marcado",
+          "chance": 100,
+          "rodadas": 3,
+          "alvo": "alvo",
+          "valor": 1
+         }
+        ]
+       },
+       {
+        "id": "careia-m6",
+        "nome": "Areia do Sono",
+        "pericia": "Magia",
+        "descricao": "Gasta 3 de Domínio e 1 uso de fonte de areia: o alvo adormece e perde a vez até sofrer dano (acorda com o primeiro golpe). Recarga de 4 rodadas.",
+        "campos": [],
+        "permite": [],
+        "custos": [
+         {
+          "id": "careia-k027",
+          "tipo": "recurso",
+          "recurso": "Domínio",
+          "valor": 3
+         },
+         {
+          "id": "careia-k028",
+          "tipo": "requisito",
+          "recurso": "Punhado de Areia|Bolsa de Areia|Saco de Areia|Ampulheta de Areia Viva",
+          "rotulo": "Fonte de areia",
+          "onde": "mochila",
+          "gasta": 1
+         },
+         {
+          "id": "careia-k029",
+          "tipo": "recarga",
+          "valor": 4
+         }
+        ],
+        "tag": "Efeito",
+        "usa": [
+         "careia-raca"
+        ],
+        "efeitosExtra": [
+         {
+          "tipo": "Sono",
+          "chance": 100,
+          "rodadas": 3,
+          "alvo": "alvo",
+          "valor": 0
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "tracos",
+    "nome": "Traços",
+    "tipo": "mecanicas",
+    "categorias": [
+     {
+      "id": "tracos-positivos",
+      "nome": "Traços Positivos",
+      "restrita": false,
+      "entradas": [
+       {
+        "id": "careia-tp1",
+        "nome": "Olhos Protegidos",
+        "pericia": "",
+        "descricao": "Enxerga em tempestades de areia e de poeira e nunca é cegado por areia; a mesa pode dar vantagem ao procurar algo no deserto ou na praia.",
+        "campos": [],
+        "permite": [],
+        "usa": [
+         "careia-raca"
+        ]
+       },
+       {
+        "id": "careia-tp2",
+        "nome": "Passos de Duna",
+        "pericia": "",
+        "descricao": "Anda sobre areia sem afundar nem deixar rastro; a mesa pode dar vantagem em furtividade e em atravessar terreno arenoso.",
+        "campos": [],
+        "permite": [],
+        "usa": [
+         "careia-raca"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "tracos-negativos",
+      "nome": "Traços Negativos",
+      "restrita": false,
+      "entradas": [
+       {
+        "id": "careia-tn1",
+        "nome": "Sede Eterna",
+        "pericia": "",
+        "descricao": "A areia seca o corpo por dentro: a mesa pode exigir mais água nas viagens e impor desvantagem quando estiver Sedento.",
+        "campos": [],
+        "permite": [],
+        "usa": [
+         "careia-raca"
+        ]
+       },
+       {
+        "id": "careia-tn2",
+        "nome": "Poeira nos Pulmões",
+        "pericia": "",
+        "descricao": "Esforço prolongado o deixa sem fôlego: a mesa pode impor desvantagem em corridas e em testes de aguentar o cansaço.",
+        "campos": [],
+        "permite": [],
+        "usa": [
+         "careia-raca"
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "ataques",
+    "nome": "Registro de Equipamentos",
+    "tipo": "ataques",
+    "categorias": [
+     {
+      "id": "itens",
+      "nome": "Itens",
+      "restrita": false,
+      "entradas": [
+       {
+        "id": "careia-i1",
+        "nome": "Punhado de Areia",
+        "pericia": "",
+        "descricao": "Fonte de areia. Um punhado no bolso: 3 usos (1 por controle da areia do Controlador). Serve para emergência.",
+        "campos": [],
+        "permite": [],
+        "preco": 1,
+        "usosMax": 3,
+        "peso": 0
+       },
+       {
+        "id": "careia-i2",
+        "nome": "Bolsa de Areia",
+        "pericia": "",
+        "descricao": "Fonte de areia. Uma bolsa de couro cheia: 10 usos (1 por controle da areia). Pesa na mochila.",
+        "campos": [],
+        "permite": [],
+        "preco": 4,
+        "usosMax": 10,
+        "peso": 2
+       },
+       {
+        "id": "careia-i3",
+        "nome": "Saco de Areia",
+        "pericia": "",
+        "descricao": "Fonte de areia. Um saco grande: 20 usos (1 por controle da areia), mas é muito pesado de carregar.",
+        "campos": [],
+        "permite": [],
+        "preco": 9,
+        "usosMax": 20,
+        "peso": 3
+       },
+       {
+        "id": "careia-i4",
+        "nome": "Ampulheta de Areia Viva",
+        "pericia": "",
+        "descricao": "Fonte de areia. Uma ampulheta encantada que não deixa de ter areia: 15 usos (1 por controle da areia). Muito rara.",
+        "campos": [],
+        "permite": [],
+        "preco": 70,
+        "usosMax": 15,
+        "peso": 0
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "perigos",
+    "nome": "Perigos",
+    "tipo": "perigos",
+    "categorias": [
+     {
+      "id": "inimigos",
+      "nome": "Inimigos",
+      "restrita": false,
+      "entradas": [
+       {
+        "id": "careia-sentinela",
+        "nome": "Sentinela de Areia",
+        "pericia": "",
+        "descricao": "Uma figura de areia compacta, moldada pelo Controlador. Fica de pé enquanto houver quem a sustente.",
+        "campos": [],
+        "permite": [],
+        "criatura": {
+         "ouro": 0,
+         "loot": [],
+         "lootModo": "cada",
+         "vida": 6,
+         "armadura": 0,
+         "imagem": "",
+         "iniciativa": 2,
+         "ataques": [
+          {
+           "id": "careia-ata1",
+           "tipo": "ataque",
+           "descricao": "",
+           "chance": 65,
+           "dado": "d1",
+           "nome": "Golpe de Areia",
+           "campos": [
+            {
+             "id": "careia-c001",
+             "rotulo": "Dano",
+             "valor": "1d4"
+            },
+            {
+             "id": "careia-c002",
+             "rotulo": "Tipo",
+             "valor": "Areia"
+            },
+            {
+             "id": "careia-c003",
+             "rotulo": "Alcance",
+             "valor": "Curto"
+            }
+           ]
+          }
+         ]
+        }
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "etapas": [],
+  "magiasOk": true,
+  "mecOk": true,
+  "sangOk": true
+ }
+}

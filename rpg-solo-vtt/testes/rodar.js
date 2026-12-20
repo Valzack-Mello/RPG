@@ -9,6 +9,7 @@ const testes = [
   ['bloqueio-windows.js', 'Arquivo bloqueado (EPERM do Windows) e salvar ao fechar'],
   ['controlador.js', 'Raça Controlador do Fogo: importar, criar, custos e batalha real'],
   ['controlador-gelo.js', 'Raça Controlador do Gelo: importar junto com o Fogo, criar, custos e batalha real'],
+  ['controlador-areia.js', 'Raça Controlador da Areia: importar com Fogo e Gelo, criar, custos e batalha real'],
   ['poker-maos.js', 'Poker: centenas de mãos completas com robô'],
 ];
 const semTela = process.platform === 'linux' && !process.env.DISPLAY;

@@ -1,4 +1,9 @@
-# RPG Solo VTT — versão 1.157.1
+# RPG Solo VTT — versão 1.158.1
+
+## Novidades da versão 1.158.1
+
+- **Nova raça: Controlador da Areia** (arquivo `extras/wiki-controlador-da-areia.json`; importe em Wikis > ⋯ > Importar Wiki; pode importar junto com Fogo e Gelo). Mesmas regras dos outros Controladores: controla a areia mas **não a cria**; precisa de uma **fonte de areia** no inventário (Punhado de Areia, Bolsa de Areia, Saco de Areia ou Ampulheta de Areia Viva), cada controle gasta **1 uso** dela e também **Domínio** (8 caixas, só volta ao descansar). Sem fonte de areia com usos, nada funciona. O jeito de lutar é de **desgaste e trapaça**: corrói a Armadura, cega o inimigo (ele pode acertar a si mesmo), faz afundar, faz dormir e esquiva dos golpes; causa pouco dano. Resiste a Areia (−2), é fraco a Água (+2), tem Vida 4 e Iniciativa +1. A areia é a fonte mais barata, mas as que rendem muitos usos são pesadas. Leva 3 habilidades de base e escolhe 2 de 6 magias; no combate cabem 4 ações.
+- Novo teste automático `testes/controlador-areia.js` (importa as três raças juntas e joga combates reais).
 
 ## Novidades da versão 1.158.0
 

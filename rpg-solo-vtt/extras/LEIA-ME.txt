@@ -14,3 +14,9 @@ wiki-controlador-do-gelo.json  (1.157.1)
   as duas raças (Fogo e Gelo) na mesma campanha: os ids são diferentes e nada colide.
 gerar_controlador_do_gelo.py
   Gera o json acima. Rode:  python extras/gerar_controlador_do_gelo.py
+wiki-controlador-da-areia.json  (1.158.1)
+  Raça Controlador da Areia: 3 habilidades, 6 magias, 4 traços, 4 fontes de areia (Punhado de Areia, Bolsa de Areia,
+  Saco de Areia, Ampulheta de Areia Viva) e a criatura Sentinela de Areia. Pode importar as três raças (Fogo, Gelo
+  e Areia) na mesma campanha: os ids são diferentes e nada colide.
+gerar_controlador_da_areia.py
+  Gera o json acima. Rode:  python extras/gerar_controlador_da_areia.py
