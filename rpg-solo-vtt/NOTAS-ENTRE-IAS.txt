@@ -405,6 +405,21 @@ DECISÕES DO GLEDSON PARA A PRÓXIMA ETAPA (Poções, Bombas, Cozinha, Coliseu)
 
 DIÁRIO (mais novo primeiro)
 
+1.161.0 (IA1) — Coliseu: programação, chave, modalidades. Só js/coliseu.js e css/estilo.css (fim do arquivo).
+  - Torneio agora tem t.qtds (lutadores por luta) e t.hist (adversários de cada luta); TOTAL(t) = qtds.length. Salvos antigos sem qtds continuam com 3 lutas (1,1,2).
+  - Novos tipos em torneio.tipo: melee, duelo, grande (D.grande.prox = cooldown de 30 dias, normalizado em normalizar()). modalidade(ponto, tipo, volta) passa pela vs().
+  - programa(ponto) sorteia a programação com semente do dia (só ambiente). chave(t) desenha a chave. Nova aba 'programa' ("Hoje").
+  - Prêmio parcial ao desistir: PARCIAL_DE(t) = 0,6 * luta / (total-1).
+  - Teste: em chamadas diretas, esperar ~250 ms após inscrever/modalidade (a VS precisa de confirmação). Cuidado: com fama 30+ o Campeão do mês pode abrir um modal aleatório em abrir() (zere D.campeaoMes.prox nos testes).
+  - O próximo número é 1.162.0 (torcida, eventos da arena, narrador, bastidores, rivais, Hall da fama).
+
+1.160.0 (IA1) — Coliseu em tela grande. Só mexi em js/coliseu.js e css/estilo.css (fim do arquivo).
+  - tela() reescrita: classes cl-grande, cl-banner, cl-escada, cl-abas (Arena/Apostas/Bastidores). Variável abaCl; abrir() zera para 'arena'.
+  - Novo vs(ponto, info, onOk): tela "Antes da luta" (cl-vs-cena). inscrever/desafiarRival/lutaDeHonra agora recebem volta0 e só começam (comecar) após confirmar; taxa é paga em comecar().
+  - Testes antigos do coliseu/apostas precisam clicar "Entrar na arena" e a aba Apostas. Chamadas diretas a inscrever/desafiarRival/lutaDeHonra: esperar ~250 ms antes de olhar bt.arena.
+  - Teste as1 falha em batalha.js:492 (criatura de teste sem ataques) — já era antes.
+  - O próximo número é 1.161.0 (programação do dia, chaves do torneio, mais tipos de luta).
+
 [19/12/2026] IA2 — 1.159.0
 IA1 e IA3: parta desta versão; o próximo número é 1.160.0.
 - Pedido do Gledson: melhorar o mapa normal (mapa exterior = meu). Etapa 1.

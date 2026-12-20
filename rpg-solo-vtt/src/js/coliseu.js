@@ -26,15 +26,17 @@
     { k: 'ouro', nome: 'Ouro', ic: '🥇', fama: 30, ganho: 8 },
     { k: 'campeao', nome: 'Campeão', ic: '🏆', fama: 70, ganho: 12 },
   ];
-  const PARCIAL = [0, 0.3, 0.6], QTD = [1, 1, 2];
+  const QTD = [1, 1, 2];
+  // prêmio parcial ao desistir: até 60% do prêmio, crescendo a cada luta vencida
+  const PARCIAL_DE = (t) => (TOTAL(t) > 1 ? (0.6 * t.luta) / (TOTAL(t) - 1) : 0);
   const MODS = { nenhum: ['Sem regra especial', '🏟️'], flechas: ['Chuva de flechas: todos levam 1 de dano no fim de cada rodada (nunca mata)', '🏹'], plateia: ['Plateia a favor: +1 de dano dos personagens', '👏'] };
 
   function normalizar(x) {
     x = x && typeof x === 'object' ? x : {};
-    const T = ['torneio', 'promocao', 'honra', 'campeao'];
-    const t = x.torneio && typeof x.torneio === 'object' && RANKS.some((r) => r.k === x.torneio.rank) ? { tipo: T.includes(x.torneio.tipo) ? x.torneio.tipo : 'torneio', ref: String(x.torneio.ref || ''), ganho: inteiro(x.torneio.ganho), pontoId: String(x.torneio.pontoId || ''), pontoNome: String(x.torneio.pontoNome || '').slice(0, 60), rank: x.torneio.rank, luta: Math.max(1, Math.min(3, inteiro(x.torneio.luta) || 1)), taxa: inteiro(x.torneio.taxa), premio: inteiro(x.torneio.premio), mod: MODS[x.torneio.mod] ? x.torneio.mod : 'nenhum' } : null;
+    const T = ['torneio', 'promocao', 'honra', 'campeao', 'melee', 'duelo', 'grande'];
+    const t = x.torneio && typeof x.torneio === 'object' && RANKS.some((r) => r.k === x.torneio.rank) ? { tipo: T.includes(x.torneio.tipo) ? x.torneio.tipo : 'torneio', ref: String(x.torneio.ref || ''), ganho: inteiro(x.torneio.ganho), pontoId: String(x.torneio.pontoId || ''), pontoNome: String(x.torneio.pontoNome || '').slice(0, 60), rank: x.torneio.rank, luta: Math.max(1, Math.min(5, inteiro(x.torneio.luta) || 1)), qtds: Array.isArray(x.torneio.qtds) ? x.torneio.qtds.slice(0, 5).map((q) => Math.max(1, Math.min(3, inteiro(q) || 1))) : null, hist: Array.isArray(x.torneio.hist) ? x.torneio.hist.slice(0, 5).map((l) => (Array.isArray(l) ? l.slice(0, 3).map((o) => ({ nome: String((o && o.nome) || '').slice(0, 60), ref: String((o && o.ref) || '') })) : [])) : [], taxa: inteiro(x.torneio.taxa), premio: inteiro(x.torneio.premio), mod: MODS[x.torneio.mod] ? x.torneio.mod : 'nenhum' } : null;
     const pr = x.promovido || {}, dia = (o, k) => inteiro((o || {})[k]);
-    return { fama: Math.min(9999, inteiro(x.fama)), vitorias: Math.min(99999, inteiro(x.vitorias)), promovido: { prata: pr.prata === true, ouro: pr.ouro === true, campeao: pr.campeao === true }, treino: Math.min(2, inteiro(x.treino)), patroc: { ultimo: dia(x.patroc, 'ultimo') }, honra: { prox: dia(x.honra, 'prox') }, campeaoMes: { prox: dia(x.campeaoMes, 'prox'), chk: dia(x.campeaoMes, 'chk') }, torneio: t };
+    return { fama: Math.min(9999, inteiro(x.fama)), vitorias: Math.min(99999, inteiro(x.vitorias)), promovido: { prata: pr.prata === true, ouro: pr.ouro === true, campeao: pr.campeao === true }, treino: Math.min(2, inteiro(x.treino)), patroc: { ultimo: dia(x.patroc, 'ultimo') }, honra: { prox: dia(x.honra, 'prox') }, campeaoMes: { prox: dia(x.campeaoMes, 'prox'), chk: dia(x.campeaoMes, 'chk') }, torneio: t, grande: { prox: dia(x.grande, 'prox') } };
   }
   function db() { const c = camp(); if (!c.coliseu || typeof c.coliseu.fama !== 'number') c.coliseu = normalizar(c.coliseu); return c.coliseu; }
   const fama = () => db().fama;
@@ -43,8 +45,9 @@
   const achaCr = (id) => { const e = id ? RPG.wiki.achaEntrada(id) : null; return e && e.criatura ? e : null; };
   const cfgDe = (ponto, k) => { const r = (ponto.coliseuRanks || {})[k] || {}; return { taxa: inteiro(r.taxa), premio: inteiro(r.premio), criaturas: (Array.isArray(r.criaturas) ? r.criaturas : []).filter((id) => achaCr(id)), rival: achaCr(r.rival) ? r.rival : '' }; };
   const vidaDe = (f) => f.blocos.find((b) => b.auto === 'vida');
-  const TOTAL = (t) => (t.tipo === 'torneio' ? 3 : 1);
-  const NOME_TIPO = { torneio: 'torneio', promocao: 'luta de promoção', honra: 'luta de honra', campeao: 'luta contra o Campeão do mês' };
+  const TOTAL = (t) => (t.qtds ? t.qtds.length : t.tipo === 'torneio' ? 3 : 1);
+  const CONTA_VITORIA = ['torneio', 'grande', 'melee', 'duelo'];
+  const NOME_TIPO = { torneio: 'torneio', promocao: 'luta de promoção', honra: 'luta de honra', campeao: 'luta contra o Campeão do mês', melee: 'melee (vários contra o grupo)', duelo: 'duelo', grande: 'Grande Torneio' };
   // rank aberto = fama suficiente e (sem rival configurado, ou rival já vencido)
   const aberto = (ponto, r) => fama() >= r.fama && (r.k === 'bronze' || !cfgDe(ponto, r.k).rival || db().promovido[r.k] === true);
 
@@ -55,22 +58,23 @@
   function curar(f, pct) { const v = vidaDe(f); if (v) v.marcados = Math.min(v.total, v.marcados + Math.max(1, Math.ceil(v.total * pct))); }
 
   function iniciarLuta(ponto, t) {
-    const c = camp(), cfg = cfgDe(ponto, t.rank), qtd = t.tipo === 'torneio' ? QTD[t.luta - 1] : 1;
+    const c = camp(), cfg = cfgDe(ponto, t.rank), qtd = t.qtds ? t.qtds[t.luta - 1] : t.tipo === 'torneio' ? QTD[t.luta - 1] : 1;
     const bt = c.batalha || (c.batalha = { inimigos: [], selJog: '', selIni: '', emCombate: false, rodada: 0, log: [], desempate: {} });
     bt.inimigos = [];
     t.mod = sortearMod();
     for (let q = 0; q < qtd; q++) {
-      const ent = RPG.wiki.achaEntrada(t.tipo === 'torneio' ? cfg.criaturas[Math.floor(Math.random() * cfg.criaturas.length)] : t.ref);
+      const ent = RPG.wiki.achaEntrada(t.ref ? t.ref : cfg.criaturas[Math.floor(Math.random() * cfg.criaturas.length)]);
       const mesmos = bt.inimigos.filter((x) => x.ref === ent.id).length;
       const novo = { id: RPG.uid(), ref: ent.id, nome: ent.nome + (mesmos ? ' ' + (mesmos + 1) : ''), vida: ent.criatura.vida, arm: ent.criatura.armadura || 0, saqueado: true };
       bt.inimigos.push(novo);
       if (!bt.selIni) bt.selIni = novo.id;
     }
+    t.hist = Array.isArray(t.hist) ? t.hist : []; t.hist[t.luta - 1] = bt.inimigos.map((i) => ({ nome: i.nome, ref: i.ref }));
     bt.emCombate = false; bt.rodada = 0; bt.caidos = {};
     bt.arena = { pontoId: ponto.id, rank: t.rank, luta: t.luta, mod: t.mod, pendente: '' };
     const D = db();
-    bt.log.push({ k: 'info', t: `🏟️ ${ponto.nome || 'Coliseu'}: ${t.tipo === 'torneio' ? `luta ${t.luta} de 3 (${RANKS.find((r) => r.k === t.rank).nome})` : NOME_TIPO[t.tipo]}. ${MODS[t.mod][1]} ${MODS[t.mod][0]}.${D.treino ? ` 🏋️ Treino: +${D.treino} de dano.` : ''}` });
-    RPG.toast(`🏟️ ${t.tipo === 'torneio' ? `Luta ${t.luta} de 3` : NOME_TIPO[t.tipo]}. ${MODS[t.mod][0]}.`);
+    bt.log.push({ k: 'info', t: `🏟️ ${ponto.nome || 'Coliseu'}: ${TOTAL(t) > 1 ? `luta ${t.luta} de ${TOTAL(t)} (${RANKS.find((r) => r.k === t.rank).nome})` : NOME_TIPO[t.tipo]}. ${MODS[t.mod][1]} ${MODS[t.mod][0]}.${D.treino ? ` 🏋️ Treino: +${D.treino} de dano.` : ''}` });
+    RPG.toast(`🏟️ ${TOTAL(t) > 1 ? `Luta ${t.luta} de ${TOTAL(t)}` : NOME_TIPO[t.tipo]}. ${MODS[t.mod][0]}.`);
     if (RPG.app && RPG.app.mudou) RPG.app.mudou();
     if (RPG.irPara) RPG.irPara('batalha');
   }
@@ -91,26 +95,50 @@
     RPG.diario.registrar(`🏟️ O grupo entrou na arena do ${ponto.nome || 'coliseu'}: ${NOME_TIPO[t.tipo]} ${RANKS.find((r) => r.k === t.rank).nome} (taxa ${t.taxa} ${nl()}, paga por ${quem.nome}).`);
     iniciarLuta(ponto, t);
   }
-  function inscrever(ponto, k) {
+
+  // ---------- 1.160: tela "VS" antes de cada luta ----------
+  const dmgTxt = (a) => { const d = danoDe(a); return d.n ? `${d.n}d${d.d}` : String(d.f); };
+  function cartaoInimigo(id) {
+    const e = achaCr(id); if (!e) return null; const cr = e.criatura;
+    return h('div', { class: 'cl-lutador vermelho' }, retrato(imgDe(id), 'grande', e.nome), h('strong', { class: 'cl-lut-nome' }, e.nome),
+      h('div', { class: 'cl-chips' }, h('span', {}, `❤️ Vida ${inteiro(cr.vida)}`), h('span', {}, `🛡️ Armadura ${inteiro(cr.armadura)}`)),
+      h('small', { class: 'dica' }, (cr.ataques || []).slice(0, 3).map((a) => `${a.nome || 'Ataque'} (${dmgTxt(a)})`).join(' · ') || 'Sem ataques cadastrados'));
+  }
+  function vs(ponto, info, onOk) {
+    const grupo = camp().grupo || [], unicos = [...new Set(info.ids)];
+    const corpo = h('div', { class: 'cl-cena cl-vs-cena sem-img' },
+      h('h2', { class: 'cl-nome' }, info.titulo),
+      h('div', { class: 'cl-vs-grade' },
+        h('div', { class: 'cl-lutador' }, h('div', { class: 'cl-grupo-ret' }, ...grupo.slice(0, 4).map((f) => retrato(f.imagem || '', 'peq', f.nome))), h('strong', { class: 'cl-lut-nome' }, grupo.map((f) => f.nome).join(', ') || 'O grupo'), h('small', { class: 'dica' }, 'Você luta com os seus dados.')),
+        h('div', { class: 'cl-vs' }, 'VS'),
+        h('div', { class: 'cl-inimigos' }, info.possiveis ? h('small', { class: 'dica' }, 'Adversários possíveis (um é sorteado a cada luta):') : null, h('div', { class: 'cl-inimigos-grade' }, ...unicos.slice(0, 4).map(cartaoInimigo)))),
+      h('div', { class: 'cl-chips' }, h('span', {}, `🪙 Taxa ${info.taxa}`), h('span', {}, `🏆 Prêmio ${info.premio}`), h('span', {}, `⭐ +${info.ganho} de fama`), h('span', {}, info.lutas > 1 ? `⚔️ ${info.lutas} lutas seguidas` : '⚔️ 1 luta')),
+      h('p', { class: 'cl-regra-geral' }, 'Chance de vitória: não calculada de propósito. A luta é jogada com os seus dados e escolhas na tela de Batalha, e cada rolagem aparece lá. Quem desmaia na arena perde a taxa, mas não morre.'));
+    RPG.modal({ titulo: '🏟️ Antes da luta', corpo, botoes: [{ texto: 'Desistir', onClick: info.volta }, { texto: '⚔️ Entrar na arena', tipo: 'primario', onClick: onOk }], classe: 'coliseu-modal' });
+  }
+  function inscrever(ponto, k, volta0) {
     const D = db(), r = RANKS.find((x) => x.k === k), cfg = cfgDe(ponto, k);
     if (!cfg.criaturas.length) return RPG.toast('Este rank ainda não tem criaturas lutadoras na Wiki.');
     if (!aberto(ponto, r)) return RPG.toast(fama() < r.fama ? `Precisa de ${r.fama} de fama (você tem ${fama()}).` : 'Vença o rival deste rank primeiro.');
     const quem = podeEntrar(cfg.taxa); if (!quem) return;
-    comecar(ponto, { tipo: 'torneio', ref: '', ganho: r.ganho, pontoId: ponto.id, pontoNome: ponto.nome || 'Coliseu', rank: k, luta: 1, taxa: cfg.taxa, premio: cfg.premio, mod: 'nenhum' }, quem);
+    const t = { tipo: 'torneio', ref: '', ganho: r.ganho, pontoId: ponto.id, pontoNome: ponto.nome || 'Coliseu', rank: k, luta: 1, taxa: cfg.taxa, premio: cfg.premio, mod: 'nenhum' };
+    vs(ponto, { titulo: `Torneio ${r.nome}`, ids: cfg.criaturas, possiveis: true, taxa: cfg.taxa, premio: cfg.premio, ganho: r.ganho, lutas: 3, volta: volta0 }, () => comecar(ponto, t, quem));
   }
-  function desafiarRival(ponto, k) {
+  function desafiarRival(ponto, k, volta0) {
     const r = RANKS.find((x) => x.k === k), cfg = cfgDe(ponto, k);
     if (!cfg.rival) return RPG.toast('Este rank não tem rival na Wiki.');
     if (fama() < r.fama) return RPG.toast(`Precisa de ${r.fama} de fama.`);
     const quem = podeEntrar(cfg.taxa); if (!quem) return;
-    comecar(ponto, { tipo: 'promocao', ref: cfg.rival, ganho: 2, pontoId: ponto.id, pontoNome: ponto.nome || 'Coliseu', rank: k, luta: 1, taxa: cfg.taxa, premio: 0, mod: 'nenhum' }, quem);
+    const t = { tipo: 'promocao', ref: cfg.rival, ganho: 2, pontoId: ponto.id, pontoNome: ponto.nome || 'Coliseu', rank: k, luta: 1, taxa: cfg.taxa, premio: 0, mod: 'nenhum' };
+    vs(ponto, { titulo: `Rival do rank ${r.nome}`, ids: [cfg.rival], taxa: cfg.taxa, premio: 0, ganho: 2, lutas: 1, volta: volta0 }, () => comecar(ponto, t, quem));
   }
-  function lutaDeHonra(ponto) {
+  function lutaDeHonra(ponto, volta0) {
     const H = ponto.coliseuHonra || {}, D = db();
     if (!achaCr(H.criatura)) return RPG.toast('A luta de honra ainda não foi configurada na Wiki.');
     if (D.honra.prox > hoje()) return RPG.toast(`A próxima luta de honra é no dia ${D.honra.prox}.`);
     const quem = podeEntrar(0); if (!quem) return;
-    comecar(ponto, { tipo: 'honra', ref: H.criatura, ganho: inteiro(H.fama) || 5, pontoId: ponto.id, pontoNome: ponto.nome || 'Coliseu', rank: rankAtual().k, luta: 1, taxa: 0, premio: inteiro(H.premio), mod: 'nenhum' }, quem);
+    const t = { tipo: 'honra', ref: H.criatura, ganho: inteiro(H.fama) || 5, pontoId: ponto.id, pontoNome: ponto.nome || 'Coliseu', rank: rankAtual().k, luta: 1, taxa: 0, premio: inteiro(H.premio), mod: 'nenhum' };
+    vs(ponto, { titulo: 'Luta de honra', ids: [H.criatura], taxa: 0, premio: t.premio, ganho: t.ganho, lutas: 1, volta: volta0 }, () => comecar(ponto, t, quem));
   }
   function lutaDoCampeao(ponto) {
     const C = ponto.coliseuCampeao || {};
@@ -162,15 +190,17 @@
       D.fama = Math.max(0, D.fama - 1); fim(D, bt);
       if (t.tipo === 'campeao') D.campeaoMes.prox = hoje() + 30;
       if (t.tipo === 'honra') D.honra.prox = hoje() + 7;
-      RPG.diario.registrar(`🏟️ O grupo desmaiou na ${t.tipo === 'torneio' ? 'luta ' + t.luta + ' do torneio ' + r.nome : NOME_TIPO[t.tipo]}. Perdeu a taxa (${t.taxa} ${nl()}) e 1 de fama.`);
-      return RPG.modal({ titulo: '🏟️ Derrotados', corpo: h('div', {}, h('p', {}, `Todos desmaiaram${t.tipo === 'torneio' ? ` na luta ${t.luta} de 3` : ''}. Os atendentes arrastam o grupo para fora, vivo mas dolorido (1 de Vida).`), h('p', { class: 'dica' }, `Perdeu a taxa de ${t.taxa} ${nl()} e 1 de fama. Fama agora: ${D.fama}.`)), botoes: [{ texto: 'Sair da arena', tipo: 'primario', onClick: fechar }] });
+      if (t.tipo === 'grande') D.grande.prox = hoje() + 30;
+      RPG.diario.registrar(`🏟️ O grupo desmaiou na ${TOTAL(t) > 1 ? 'luta ' + t.luta + ' do ' + NOME_TIPO[t.tipo] + ' ' + r.nome : NOME_TIPO[t.tipo]}. Perdeu a taxa (${t.taxa} ${nl()}) e 1 de fama.`);
+      return RPG.modal({ titulo: '🏟️ Derrotados', corpo: h('div', {}, h('p', {}, `Todos desmaiaram${TOTAL(t) > 1 ? ` na luta ${t.luta} de ${TOTAL(t)}` : ''}. Os atendentes arrastam o grupo para fora, vivo mas dolorido (1 de Vida).`), h('p', { class: 'dica' }, `Perdeu a taxa de ${t.taxa} ${nl()} e 1 de fama. Fama agora: ${D.fama}.`)), botoes: [{ texto: 'Sair da arena', tipo: 'primario', onClick: fechar }] });
     }
     if (t.luta >= tot) {
       const premio = t.premio, q = quem();
       if (q && premio > 0) RPG.diario.darOuro(q, premio, 'prêmio do coliseu');
       D.fama = Math.min(9999, D.fama + t.ganho);
       let extra = '';
-      if (t.tipo === 'torneio') D.vitorias++;
+      if (CONTA_VITORIA.includes(t.tipo)) D.vitorias++;
+      if (t.tipo === 'grande') { D.grande.prox = hoje() + 30; extra = 'O Grande Torneio só acontece de novo daqui a 30 dias.'; }
       if (t.tipo === 'promocao') { D.promovido[t.rank] = true; extra = `Rank ${r.nome} liberado!`; }
       if (t.tipo === 'honra') { D.honra.prox = hoje() + 7; extra = 'Nova luta de honra só daqui a 7 dias.'; }
       if (t.tipo === 'campeao') { D.campeaoMes.prox = hoje() + 30; D.vitorias++; extra = 'O Campeão do mês foi derrotado!'; }
@@ -180,9 +210,9 @@
     }
     const ponto = RPG.wiki.achaEntrada(t.pontoId) || { id: t.pontoId, nome: t.pontoNome, coliseuRanks: {} };
     for (const f of c.grupo) curar(f, 0.25);
-    const parcial = Math.floor(t.premio * PARCIAL[t.luta]);
+    const parcial = Math.floor(t.premio * PARCIAL_DE(t));
     RPG.diario.registrar(`🏟️ Luta ${t.luta} do torneio ${r.nome} vencida.`);
-    RPG.modal({ titulo: `🏟️ Luta ${t.luta} vencida!`, corpo: h('div', {}, h('p', {}, `O grupo respira e recupera 25% da Vida máxima. Próxima: luta ${t.luta + 1} de 3${t.luta + 1 === 3 ? ' (a final, com 2 lutadores)' : ''}.`), h('p', { class: 'dica' }, `Desistir agora leva ${parcial} ${nl()} (${Math.round(PARCIAL[t.luta] * 100)}% do prêmio de ${t.premio}) e custa 1 de fama.`)),
+    RPG.modal({ titulo: `🏟️ Luta ${t.luta} vencida!`, corpo: h('div', {}, h('p', {}, `O grupo respira e recupera 25% da Vida máxima. Próxima: luta ${t.luta + 1} de ${TOTAL(t)}${t.luta + 1 === TOTAL(t) ? ' (a final)' : ''}, com ${t.qtds ? t.qtds[t.luta] : QTD[t.luta]} lutador${(t.qtds ? t.qtds[t.luta] : QTD[t.luta]) > 1 ? 'es' : ''}.`), h('p', { class: 'dica' }, `Desistir agora leva ${parcial} ${nl()} (${Math.round(PARCIAL_DE(t) * 100)}% do prêmio de ${t.premio}) e custa 1 de fama.`)),
       botoes: [{ texto: `Desistir (${parcial})`, tipo: 'perigo', onClick: () => {
         const q = quem();
         if (q && parcial > 0) RPG.diario.darOuro(q, parcial, 'prêmio parcial do coliseu');
@@ -205,7 +235,77 @@
   }
 
   function abrir(ponto, ctx, volta) {
+    abaCl = 'arena';
     campeaoDoMes(ponto, () => tela(ponto, ctx, volta));
+  }
+
+
+  // ---------- 1.161: modalidades extras, programação do dia e chave ----------
+  const MODAL = {
+    melee: { nome: 'Melee', ic: '🗡️', txt: '3 lutadores de uma vez contra o grupo. 1 luta só.', fama: 10 },
+    duelo: { nome: 'Duelo', ic: '🤺', txt: '1 lutador, taxa e prêmio menores. 1 luta só.', fama: 0 },
+    grande: { nome: 'Grande Torneio', ic: '👑', txt: '5 lutas seguidas (a última com 3 lutadores). Taxa dobrada, prêmio triplo. A cada 30 dias.', fama: 30 },
+  };
+  // o rank mais alto que o grupo já pode lutar e que tem criaturas cadastradas
+  function rankDeLuta(ponto) { return [...RANKS].reverse().find((r) => aberto(ponto, r) && cfgDe(ponto, r.k).criaturas.length) || null; }
+  function paramModal(ponto, tipo) {
+    const r = rankDeLuta(ponto); if (!r) return null;
+    const cfg = cfgDe(ponto, r.k);
+    if (tipo === 'melee') return { r, cfg, taxa: cfg.taxa, premio: Math.round(cfg.premio * 1.2), ganho: r.ganho, qtds: [3] };
+    if (tipo === 'duelo') return { r, cfg, taxa: Math.round(cfg.taxa / 2), premio: Math.round(cfg.premio * 0.6), ganho: Math.max(1, Math.round(r.ganho / 2)), qtds: [1] };
+    return { r, cfg, taxa: cfg.taxa * 2, premio: cfg.premio * 3, ganho: r.ganho * 3, qtds: [1, 1, 2, 2, 3] };
+  }
+  function modalidade(ponto, tipo, volta0) {
+    const D = db(), m = MODAL[tipo], p = paramModal(ponto, tipo);
+    if (!p) return RPG.toast('Cadastre criaturas lutadoras na Wiki para este coliseu.');
+    if (fama() < m.fama) return RPG.toast(`Precisa de ${m.fama} de fama (você tem ${fama()}).`);
+    if (tipo === 'grande' && D.grande.prox > hoje()) return RPG.toast(`O próximo Grande Torneio é no dia ${D.grande.prox}.`);
+    const quem = podeEntrar(p.taxa); if (!quem) return;
+    const t = { tipo, ref: '', ganho: p.ganho, pontoId: ponto.id, pontoNome: ponto.nome || 'Coliseu', rank: p.r.k, luta: 1, taxa: p.taxa, premio: p.premio, mod: 'nenhum', qtds: p.qtds, hist: [] };
+    vs(ponto, { titulo: `${m.nome} (${p.r.nome})`, ids: p.cfg.criaturas, possiveis: true, taxa: p.taxa, premio: p.premio, ganho: p.ganho, lutas: p.qtds.length, volta: volta0 }, () => comecar(ponto, t, quem));
+  }
+
+  // programação do dia: sorteio com semente do dia (sempre igual no mesmo dia). Só ambiente: não paga nem muda nada.
+  function semente(n) { let x = (n * 2654435761) >>> 0; return () => { x = (x + 0x6d2b79f5) >>> 0; let y = x; y = Math.imul(y ^ (y >>> 15), y | 1); y ^= y + Math.imul(y ^ (y >>> 7), y | 61); return ((y ^ (y >>> 14)) >>> 0) / 4294967296; }; }
+  function programa(ponto) {
+    const dia = hoje(), rnd = semente(dia * 97 + 13), ids = [];
+    for (const r of RANKS) { const c = cfgDe(ponto, r.k); for (const id of [...c.criaturas, c.rival]) if (id && achaCr(id) && !ids.includes(id)) ids.push(id); }
+    if (ids.length < 2) return [];
+    const pega = () => ids[Math.floor(rnd() * ids.length)];
+    const tipos = [['Duelo', '🤺'], ['Duelo', '🤺'], ['Melee', '🗡️'], ['Combate de feras', '🐺'], ['Duelo de equipes', '🛡️'], ['Duelo', '🤺']];
+    const qtd = 5 + Math.floor(rnd() * 4), lista = [];
+    for (let k = 0; k < qtd; k++) {
+      const [tipo, ic] = k === qtd - 1 ? ['Luta principal', '🏆'] : tipos[Math.floor(rnd() * tipos.length)];
+      let a = pega(), b = pega(), g = 0; while (b === a && g++ < 12) b = pega();
+      const lados = tipo === 'Melee' ? [a, b, pega()] : [a, b];
+      lista.push({ min: 10 * 60 + k * 90, tipo, ic, ids: lados });
+    }
+    return lista;
+  }
+  const nomeDe = (id) => { const e = achaCr(id); return e ? e.nome : '?'; };
+  const hh = (m) => `${String(Math.floor(m / 60) % 24).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
+  function paineProg(ponto) {
+    const lista = programa(ponto), agora = (camp().relogio && camp().relogio.min) || 0, mind = agora % 1440;
+    if (!lista.length) return h('div', { class: 'cl-vazio' }, h('p', { class: 'dica' }, 'Cadastre ao menos 2 lutadores na Wiki para a arena ter programação.'));
+    const prox = lista.findIndex((l) => l.min + 60 > mind);
+    return h('div', { class: 'cl-prog-dia' }, h('p', { class: 'cl-regra-geral' }, `Programação do dia ${hoje()}. São lutas de outros competidores, só para ambientar. As suas lutas vêm na aba Arena.`),
+      ...lista.map((l, k) => h('div', { class: 'cl-prog-item' + (k < prox || prox < 0 ? ' passou' : k === prox ? ' agora' : '') },
+        h('span', { class: 'cl-hora' }, hh(l.min)), h('span', { class: 'cl-prog-ic', 'aria-hidden': 'true' }, l.ic),
+        h('div', { class: 'cl-prog-t' }, h('strong', {}, l.tipo), h('small', {}, l.ids.map(nomeDe).join(l.ids.length > 2 ? ' × ' : ' × '))),
+        h('div', { class: 'cl-prog-ret' }, ...l.ids.slice(0, 3).map((id) => retrato(imgDe(id), 'peq', nomeDe(id)))),
+        h('span', { class: 'cl-prog-st' }, k < prox || prox < 0 ? 'Encerrada' : k === prox ? (mind >= l.min ? 'Acontecendo' : 'Próxima') : 'Em breve'))));
+  }
+  // chave do torneio: colunas por luta, com os adversários já enfrentados
+  function chave(t) {
+    const total = TOTAL(t), qtds = t.qtds || QTD;
+    return h('div', { class: 'cl-bracket', role: 'img', 'aria-label': `Chave: luta ${t.luta} de ${total}` }, ...Array.from({ length: total }, (_, k) => {
+      const feita = k + 1 < t.luta, atual = k + 1 === t.luta, h_ = (t.hist && t.hist[k]) || [];
+      const ult = k + 1 === total;
+      return h('div', { class: 'cl-col' + (feita ? ' feita' : atual ? ' atual' : '') },
+        h('small', { class: 'cl-col-t' }, ult ? (total > 1 ? 'Final' : 'Luta') : `Luta ${k + 1}`),
+        h('div', { class: 'cl-col-c' }, ...(feita || atual ? h_ : Array.from({ length: qtds[k] || 1 }, () => null)).map((o) => h('div', { class: 'cl-adv' }, o ? retrato(imgDe(o.ref), 'peq', o.nome) : h('span', { class: 'cl-interr' }, '?'), h('small', {}, o ? o.nome : 'a sortear')))),
+        feita ? h('b', { class: 'cl-sel ok' }, '✔') : atual ? h('b', { class: 'cl-sel' }, '⚔️') : null);
+    }).flatMap((c, k) => (k ? [h('i', { class: 'cl-lig' + (k < t.luta ? ' ok' : '') }), c] : [c])));
   }
 
   // ---------- 1.149: APOSTAS ----------
@@ -358,30 +458,44 @@
       h('div', { class: 'cl-aposta-linha' }, h('label', { class: 'we-linha' }, 'Valor ', entrada, ' ' + nl()), h('span', { class: 'dica' }, `Empate: ${pct(par.ch.empate)} (devolve a aposta) · ${par.ch.n} duelos simulados · casa fica com ${Math.round(margem * 100)}%`)),
       logBox,
       h('details', { class: 'cl-regras' }, h('summary', {}, 'Como é o duelo'), h('p', { class: 'dica' }, `Iniciativa maior ataca primeiro; golpe 2d6 (2–3 erra, 11–12 crítico +1); dano do ataque menos a armadura; 30 rodadas sem vencedor = empate. Pagamento = ${(1 - margem).toFixed(2).replace('.', ',')} ÷ chance. Cada duelo leva 15 min.`)));
-    RPG.modal({ titulo: '🎲 Apostas do coliseu', corpo, botoes: [{ texto: '‹ Voltar', tipo: 'primario', onClick: volta }], classe: 'coliseu-modal' });
+    RPG.modal({ titulo: '🎲 Apostas do coliseu', corpo, botoes: [{ texto: '‹ Voltar', tipo: 'primario', onClick: volta }], classe: 'coliseu-modal coliseu-medio' });
   }
 
+  let abaCl = 'arena';
   function tela(ponto, ctx, volta) {
-    const D = db(), corpo = h('div', { class: 'cl-cena' + (ponto.imagem ? '' : ' sem-img'), style: ponto.imagem ? urlCss(ponto.imagem) : '' });
+    const D = db(), corpo = h('div', { class: 'cl-cena cl-grande' + (ponto.imagem ? '' : ' sem-img'), style: ponto.imagem ? urlCss(ponto.imagem) : '' });
     const t = D.torneio, ra = rankAtual();
     const aqui = () => tela(ponto, ctx, volta);
     const pat = patrocinar(ponto);
     const tira = () => { const m = corpo.closest('.modal-fundo'); if (m) m.remove(); };
-    const marco = (n) => h('span', { class: 'cl-marco' + (D.fama >= n ? ' ok' : ''), style: `left:${(n / 70) * 100}%` }, h('i', {}), h('small', {}, n));
-    add(corpo, h('div', { class: 'cl-topo' },
-      h('h2', { class: 'cl-nome' }, ponto.nome || 'Coliseu'),
-      h('span', { class: 'cl-rank ' + ra.k }, `${ra.ic} ${ra.nome}`)),
-      h('div', { class: 'cl-fama' },
-        h('div', { class: 'cl-fama-txt' }, h('strong', {}, `Fama ${D.fama}`), h('span', {}, `${D.vitorias} vitória${D.vitorias === 1 ? '' : 's'}`), D.treino ? h('span', { class: 'cl-treinado' }, `🏋️ treinado (+${D.treino} de dano)`) : null),
-        h('div', { class: 'cl-barra', role: 'img', 'aria-label': `Fama ${D.fama} de 70` }, h('div', { class: 'cl-barra-cheia', style: `width:${Math.min(100, (D.fama / 70) * 100)}%` }), marco(10), marco(30), marco(70))),
+    const prox = RANKS.find((r) => r.fama > D.fama);
+    const escada = h('div', { class: 'cl-escada', role: 'img', 'aria-label': `Fama ${D.fama}. Rank atual ${ra.nome}` }, ...RANKS.map((r, k) => {
+      const nx = RANKS[k + 1], atingido = D.fama >= r.fama, atual = ra.k === r.k;
+      const pc = atual && nx ? Math.round(((D.fama - r.fama) / (nx.fama - r.fama)) * 100) : atingido ? 100 : 0;
+      return h('div', { class: `cl-degrau ${r.k}${atingido ? ' ok' : ''}${atual ? ' atual' : ''}`, style: `--alt:${46 + k * 28}px` },
+        atual ? h('span', { class: 'cl-voce' }, '🧍 Você') : null,
+        h('div', { class: 'cl-degrau-corpo' }, h('strong', {}, `${r.ic} ${r.nome}`), h('small', {}, r.fama ? `${r.fama} de fama` : 'começo'), h('i', { class: 'cl-prog' }, h('b', { style: `width:${pc}%` }))));
+    }));
+    add(corpo,
+      h('div', { class: 'cl-banner' },
+        h('div', { class: 'cl-banner-t' }, h('span', { class: 'cl-sub' }, 'Arena de combate'), h('h2', { class: 'cl-nome' }, ponto.nome || 'Coliseu')),
+        h('div', { class: 'cl-banner-d' }, h('span', { class: 'cl-rank ' + ra.k }, `${ra.ic} ${ra.nome}`),
+          h('span', { class: 'cl-stat' }, h('b', {}, D.fama), h('small', {}, 'fama')), h('span', { class: 'cl-stat' }, h('b', {}, D.vitorias), h('small', {}, D.vitorias === 1 ? 'vitória' : 'vitórias')),
+          D.treino ? h('span', { class: 'cl-treinado' }, `🏋️ treinado (+${D.treino} de dano)`) : null)),
+      h('div', { class: 'cl-fama' }, escada, h('p', { class: 'cl-fala' }, prox ? `Faltam ${prox.fama - D.fama} de fama para o rank ${prox.nome}.` : 'Você chegou ao topo: é o maior campeão desta arena.')),
       pat ? h('p', { class: 'cl-aviso' }, pat) : null);
-    if (t) {
+    const abas = [['arena', '⚔️ Arena'], ['programa', '📅 Hoje'], ['apostas', '🎲 Apostas'], ['bastidores', '🛠️ Bastidores']];
+    add(corpo, h('div', { class: 'cl-abas', role: 'tablist' }, ...abas.map(([k, rot]) => h('button', { type: 'button', role: 'tab', class: 'cl-aba' + (abaCl === k ? ' on' : ''), 'aria-selected': abaCl === k ? 'true' : 'false', onClick: () => { abaCl = k; tira(); aqui(); } }, rot))));
+    const placa = (ic, tit, txt, botao) => h('div', { class: 'cl-placa' }, h('span', { class: 'cl-placa-ic', 'aria-hidden': 'true' }, ic), h('div', { class: 'cl-placa-t' }, h('strong', {}, tit), h('small', {}, txt)), botao || null);
+    const H = ponto.coliseuHonra || {}, hon = achaCr(H.criatura), custo = ponto.coliseuTreino != null ? inteiro(ponto.coliseuTreino) : 20;
+    const camp_ = achaCr((ponto.coliseuCampeao || {}).criatura), patro = (ponto.coliseuPatrocinio != null ? inteiro(ponto.coliseuPatrocinio) : 20) * (fama() >= 70 ? 2 : 1);
+    if (t && abaCl !== 'apostas') {
       const total = TOTAL(t);
       add(corpo, h('div', { class: 'cl-andamento' },
         h('p', { class: 'cl-andamento-t' }, `${NOME_TIPO[t.tipo][0].toUpperCase() + NOME_TIPO[t.tipo].slice(1)} em andamento`),
-        total > 1 ? h('div', { class: 'cl-chave', role: 'img', 'aria-label': `Luta ${t.luta} de ${total}` }, ...Array.from({ length: total }, (_, k) => [k ? h('b', { class: 'liga' + (k < t.luta ? ' ok' : '') }) : null, h('i', { class: k + 1 < t.luta ? 'feita' : k + 1 === t.luta ? 'atual' : '' }, k + 1)]).flat()) : null,
+        total > 1 ? chave(t) : null,
         h('button', { type: 'button', class: 'btn', onClick: () => { tira(); if (RPG.irPara) RPG.irPara('batalha'); } }, '⚔️ Ir à arena')));
-    } else {
+    } else if (abaCl === 'arena') {
       const grade = h('div', { class: 'cl-ranks' });
       for (const r of RANKS) {
         const cfg = cfgDe(ponto, r.k), tem = cfg.criaturas.length > 0, livre = aberto(ponto, r) && tem, rival = cfg.rival ? achaCr(cfg.rival) : null;
@@ -390,27 +504,36 @@
         const estado = fama() < r.fama ? 'tranc' : precisaRival ? 'rival' : !tem ? 'vazio' : 'livre';
         add(grade, h('div', { class: `cl-carta ${r.k} ${estado}` },
           h('div', { class: 'cl-carta-topo' }, h('strong', {}, `${r.ic} ${r.nome}`), h('span', { class: 'cl-ganho' }, `+${r.ganho} fama`)),
-          tem ? h('div', { class: 'cl-retratos' }, ...unicos.slice(0, 4).map((id) => h('div', { class: 'cl-lut' }, retrato(imgDe(id), '', RPG.wiki.achaEntrada(id).nome), h('small', {}, RPG.wiki.achaEntrada(id).nome)))) : h('p', { class: 'dica' }, 'Sem lutadores na Wiki.'),
+          tem ? h('div', { class: 'cl-elenco' }, retrato(imgDe(unicos[0]), 'grande', RPG.wiki.achaEntrada(unicos[0]).nome),
+              h('div', { class: 'cl-retratos' }, ...unicos.slice(1, 5).map((id) => h('div', { class: 'cl-lut' }, retrato(imgDe(id), '', RPG.wiki.achaEntrada(id).nome)))),
+              h('small', { class: 'cl-nomes' }, unicos.slice(0, 5).map((id) => RPG.wiki.achaEntrada(id).nome).join(' · ')))
+            : h('div', { class: 'cl-vazio' }, h('p', { class: 'dica' }, 'Nenhum lutador cadastrado neste rank.'), h('button', { type: 'button', class: 'btn-mini', onClick: () => { tira(); if (RPG.irPara) RPG.irPara('wikis'); } }, 'Cadastrar na Wiki')),
           h('div', { class: 'cl-valores' }, h('span', {}, `🪙 Taxa ${cfg.taxa}`), h('span', {}, `🏆 Prêmio ${cfg.premio}`)),
           fama() < r.fama ? h('p', { class: 'cl-trava' }, `🔒 Precisa de ${r.fama} de fama`) : null,
           precisaRival ? h('div', { class: 'cl-rival' }, retrato(imgDe(cfg.rival), 'peq', rival.nome), h('span', { class: 'cl-vs-peq' }, 'VS'), h('div', {}, h('small', {}, 'Rival do rank'), h('strong', {}, rival.nome))) : null,
           rival && D.promovido[r.k] === true ? h('p', { class: 'cl-ok' }, `✅ Rival ${rival.nome} derrotado`) : null,
-          precisaRival ? h('button', { type: 'button', class: 'btn pequeno', onClick: () => { tira(); desafiarRival(ponto, r.k); } }, `Desafiar o rival (${cfg.taxa})`)
-            : h('button', { type: 'button', class: 'btn pequeno', disabled: !livre, onClick: () => { tira(); inscrever(ponto, r.k); } }, `Inscrever (${cfg.taxa})`)));
+          precisaRival ? h('button', { type: 'button', class: 'btn pequeno', onClick: () => { tira(); desafiarRival(ponto, r.k, aqui); } }, `Desafiar o rival (${cfg.taxa})`)
+            : h('button', { type: 'button', class: 'btn pequeno', disabled: !livre, onClick: () => { tira(); inscrever(ponto, r.k, aqui); } }, `Inscrever (${cfg.taxa})`)));
       }
       add(corpo, grade, h('p', { class: 'cl-regra-geral' }, 'Torneio de 3 lutas seguidas (a última com 2 lutadores). Quem desmaia perde a taxa, mas não morre. Sem fuga, sem saque e sem butim.'));
-      const H = ponto.coliseuHonra || {}, hon = achaCr(H.criatura), custo = ponto.coliseuTreino != null ? inteiro(ponto.coliseuTreino) : 20;
-      const camp_ = achaCr((ponto.coliseuCampeao || {}).criatura), patro = (ponto.coliseuPatrocinio != null ? inteiro(ponto.coliseuPatrocinio) : 20) * (fama() >= 70 ? 2 : 1);
-      const placa = (ic, tit, txt, botao) => h('div', { class: 'cl-placa' }, h('span', { class: 'cl-placa-ic', 'aria-hidden': 'true' }, ic), h('div', { class: 'cl-placa-t' }, h('strong', {}, tit), h('small', {}, txt)), botao || null);
+      const mods = ['duelo', 'melee', 'grande'].map((k) => { const m = MODAL[k], p = paramModal(ponto, k), trava = fama() < m.fama ? `🔒 Precisa de ${m.fama} de fama.` : k === 'grande' && D.grande.prox > hoje() ? `De novo no dia ${D.grande.prox}.` : null;
+        return placa(m.ic, m.nome, p ? `${m.txt} Taxa ${p.taxa}, prêmio ${p.premio}, +${p.ganho} de fama (rank ${p.r.nome}).${trava ? ' ' + trava : ''}` : `${m.txt} Cadastre lutadores na Wiki.`, h('button', { type: 'button', class: 'btn pequeno', disabled: !p || !!trava, onClick: () => { tira(); modalidade(ponto, k, aqui); } }, 'Inscrever')); });
+      add(corpo, h('h3', { class: 'cl-sec' }, 'Outras modalidades'), h('div', { class: 'cl-placas' }, ...mods));
+      if (hon || camp_) add(corpo, h('div', { class: 'cl-placas' },
+        hon ? placa('⚔️', 'Luta de honra', D.honra.prox > hoje() ? `De novo no dia ${D.honra.prox}.` : `Duelo contra ${hon.nome}: +${inteiro(H.fama) || 5} de fama${inteiro(H.premio) ? ` e ${inteiro(H.premio)} ${nl()}` : ''}.`, h('button', { type: 'button', class: 'btn pequeno', disabled: D.honra.prox > hoje(), onClick: () => { tira(); lutaDeHonra(ponto, aqui); } }, 'Lutar')) : null,
+        camp_ ? placa('🏆', 'Campeão do mês', fama() < 30 ? 'Aparece de vez em quando, a partir de 30 de fama.' : D.campeaoMes.prox > hoje() ? `Só volta depois do dia ${D.campeaoMes.prox}.` : `${camp_.nome} pode aparecer a qualquer visita.`) : null));
+    } else if (abaCl === 'programa') {
+      add(corpo, paineProg(ponto));
+    } else if (abaCl === 'apostas') {
+      const tem = !ponto.coliseuSemApostas && poolApostas(ponto).length;
+      add(corpo, h('div', { class: 'cl-placas' }, placa('🎲', 'Mesa de apostas', tem ? `Duelo entre duas criaturas, chances à vista. A casa fica com ${Math.round(margemDe(ponto) * 100)}%. O duelo é sorteado de verdade, com os dados na tela.` : 'Este coliseu não aceita apostas (ou não há criaturas suficientes na Wiki).', h('button', { type: 'button', class: 'btn pequeno', disabled: !tem, onClick: () => { tira(); apostas(ponto, ctx, aqui); } }, 'Apostar'))));
+    } else {
       add(corpo, h('div', { class: 'cl-placas' },
-        hon ? placa('⚔️', 'Luta de honra', D.honra.prox > hoje() ? `De novo no dia ${D.honra.prox}.` : `Duelo contra ${hon.nome}: +${inteiro(H.fama) || 5} de fama${inteiro(H.premio) ? ` e ${inteiro(H.premio)} ${nl()}` : ''}.`, h('button', { type: 'button', class: 'btn pequeno', disabled: D.honra.prox > hoje(), onClick: () => { tira(); lutaDeHonra(ponto); } }, 'Lutar')) : null,
         placa('🏋️', 'Treino', `${custo} ${nl()} e 2 h. 2d6: 7+ = +1 de dano, 11+ = +2 na próxima luta.`, h('button', { type: 'button', class: 'btn pequeno', disabled: D.treino > 0, onClick: () => { tira(); treinar(ponto, aqui); } }, D.treino ? 'Já treinado' : 'Treinar')),
-        !ponto.coliseuSemApostas && poolApostas(ponto).length ? placa('🎲', 'Apostas', `Duelo entre duas criaturas, chances à vista. A casa fica com ${Math.round(margemDe(ponto) * 100)}%.`, h('button', { type: 'button', class: 'btn pequeno', onClick: () => { tira(); apostas(ponto, ctx, aqui); } }, 'Apostar')) : null,
-        camp_ ? placa('🏆', 'Campeão do mês', fama() < 30 ? 'Aparece de vez em quando, a partir de 30 de fama.' : D.campeaoMes.prox > hoje() ? `Só volta depois do dia ${D.campeaoMes.prox}.` : `${camp_.nome} pode aparecer a qualquer visita.`) : null,
         placa('💸', 'Patrocínio', fama() >= 30 ? `Um cheque de ${patro} ${nl()} por semana (até 4 semanas acumuladas).` : 'Com 30 de fama você ganha um patrocinador.')));
     }
-    RPG.modal({ titulo: '🏟️ Coliseu', corpo, botoes: [{ texto: '‹ Voltar', tipo: 'primario', onClick: volta }], classe: 'coliseu-modal' });
+    RPG.modal({ titulo: '🏟️ Coliseu', corpo, botoes: [{ texto: '‹ Voltar', tipo: 'primario', onClick: volta }], classe: 'coliseu-modal coliseu-grande' });
   }
 
-  RPG.coliseu = { apostas, duelo, chances, lutador, pagamento, resolverAposta, novoPar, abrir, inscrever, desafiarRival, lutaDeHonra, lutaDoCampeao, treinar, patrocinar, campeaoDoMes, resolver, bonusDano, normalizar, db, fama, RANKS, MODS, cfgDe, aberto };
+  RPG.coliseu = { apostas, duelo, chances, lutador, pagamento, resolverAposta, novoPar, abrir, inscrever, desafiarRival, lutaDeHonra, lutaDoCampeao, modalidade, programa, treinar, patrocinar, campeaoDoMes, resolver, bonusDano, normalizar, db, fama, RANKS, MODS, cfgDe, aberto };
 })();

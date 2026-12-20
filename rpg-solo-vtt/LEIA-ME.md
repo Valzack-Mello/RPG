@@ -1,4 +1,23 @@
-# RPG Solo VTT — versão 1.158.1
+# RPG Solo VTT — versão 1.161.0
+
+## Novidades da versão 1.161.0
+
+- **Aba "Hoje" no Coliseu:** programação do dia com 5 a 8 lutas e horários (duelos, melee, feras, equipes e a luta principal). É igual durante o mesmo dia e serve só de ambiente: não paga nada e não muda nada.
+- **Chave do torneio desenhada:** durante um torneio, a aba Arena mostra uma coluna por luta, com os retratos dos adversários já enfrentados, "?" nos que ainda serão sorteados e o marcador da luta atual.
+- **Novas modalidades (aba Arena, "Outras modalidades"):**
+  - **Duelo:** 1 lutador, taxa e prêmio menores.
+  - **Melee:** 3 lutadores de uma vez.
+  - **Grande Torneio:** 5 lutas seguidas (1, 1, 2, 2 e 3 lutadores), taxa dobrada, prêmio triplo, a partir de 30 de fama e a cada 30 dias. Desistir no meio paga até 60% do prêmio.
+  - Todas usam os lutadores do seu rank mais alto liberado e passam pela tela "Antes da luta".
+- Os dados antigos continuam valendo; o jogo salvo ganha o campo `grande` sozinho.
+
+## Novidades da versão 1.160.0
+
+- **Coliseu em tela grande.** A janelinha virou uma arena: faixa de título com o rank e a fama, e uma **escada de fama** (Bronze, Prata, Ouro, Campeão) que mostra onde o grupo está e quanto falta para o próximo rank.
+- **Abas:** Arena (os 4 ranks), Apostas e Bastidores (treino e patrocínio).
+- **Cartões dos ranks maiores**, com o retrato do lutador. Rank sem criatura cadastrada mostra um aviso e o botão **Cadastrar na Wiki**.
+- **Tela "Antes da luta" (VS):** antes de entrar, o grupo e o inimigo aparecem lado a lado (vida, armadura, ataques), com taxa e prêmio. Dá para **Desistir** sem pagar nada; a taxa só é cobrada em "Entrar na arena". Não mostra chance de vitória de propósito: a luta é jogada com os dados na tela, e um número calculado seria falso.
+- A Luta do Campeão do mês continua entrando direto.
 
 ## Novidades da versão 1.159.0
 

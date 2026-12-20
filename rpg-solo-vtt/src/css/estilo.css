@@ -5593,3 +5593,66 @@ svg[data-tok="1"] .grupo-mini .grupo-tk { display: inline; }
 .bk-ext.entrada .bk-seta { color: #7fd48a; } .bk-ext.saida .bk-seta { color: #ff8f7a; }
 .bk-seta { font-weight: 700; text-align: center; }
 @media (max-width: 560px) { .bk-cab { flex-wrap: wrap; } .bk-aba { padding: 6px 9px; font-size: .8rem; } }
+
+/* Coliseu: tela grande (1.160) */
+.modal.coliseu-modal.coliseu-grande { width: min(1320px, 98vw); max-height: 96vh; }
+.cl-grande { gap: 14px; padding: 18px 22px 22px; min-height: 60vh; }
+.cl-banner { display: flex; align-items: flex-end; justify-content: space-between; gap: 14px; flex-wrap: wrap; padding: 36px 6px 6px; }
+.cl-sub { display: block; font-size: .8rem; letter-spacing: .3em; color: #d9b36b; text-transform: uppercase; }
+.cl-grande .cl-nome { font-size: clamp(2rem, 5vw, 3.4rem); line-height: 1.05; }
+.cl-banner-d { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.cl-stat { display: flex; flex-direction: column; align-items: center; padding: 4px 14px; border-radius: 10px; background: rgba(0,0,0,.5); border: 1px solid rgba(255,226,163,.35); }
+.cl-stat b { font-size: 1.5rem; color: #ffe2a3; line-height: 1.1; } .cl-stat small { font-size: .7rem; opacity: .8; }
+.cl-escada { display: grid; grid-template-columns: repeat(4, 1fr); align-items: end; gap: 6px; min-height: 150px; padding-top: 22px; }
+.cl-degrau { --metal: #c07a44; position: relative; height: var(--alt); display: flex; align-items: flex-end; border-radius: 8px 8px 0 0; background: linear-gradient(180deg, rgba(60,44,30,.92), rgba(30,22,15,.95)); border: 1px solid rgba(255,226,163,.2); border-bottom: 3px solid #5b4630; opacity: .65; }
+.cl-degrau.bronze { --metal: #c07a44; } .cl-degrau.prata { --metal: #c3ccd8; } .cl-degrau.ouro { --metal: #e8c14a; } .cl-degrau.campeao { --metal: #ff7a8a; }
+.cl-degrau.ok { opacity: 1; border-color: var(--metal); }
+.cl-degrau.atual { box-shadow: 0 0 16px color-mix(in srgb, var(--metal) 55%, transparent); }
+.cl-degrau-corpo { width: 100%; padding: 6px 10px 8px; display: flex; flex-direction: column; gap: 2px; }
+.cl-degrau-corpo strong { color: var(--metal); font-family: Georgia, serif; font-size: 1.05rem; }
+.cl-degrau-corpo small { opacity: .75; font-size: .72rem; }
+.cl-prog { display: block; height: 6px; border-radius: 6px; background: rgba(0,0,0,.6); overflow: hidden; margin-top: 3px; }
+.cl-prog b { display: block; height: 100%; background: var(--metal); }
+.cl-voce { position: absolute; top: -26px; left: 50%; transform: translateX(-50%); white-space: nowrap; padding: 1px 10px; border-radius: 999px; background: #ffe2a3; color: #3a2a17; font-weight: 800; font-size: .78rem; }
+.cl-fala { margin: 0; text-align: center; font-size: .9rem; color: #f3e9d6; }
+.cl-abas { display: flex; gap: 6px; border-bottom: 1px solid rgba(255,226,163,.35); }
+.cl-aba { padding: 8px 18px; border-radius: 10px 10px 0 0; border: 1px solid rgba(255,226,163,.3); border-bottom: none; background: rgba(24,17,11,.85); color: #d9c9a0; font: inherit; font-weight: 700; cursor: pointer; }
+.cl-aba.on { background: #6a4a26; color: #fff3d6; }
+.cl-grande .cl-ranks { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
+.cl-elenco { display: flex; flex-direction: column; gap: 6px; }
+.cl-grande .cl-ret.grande { aspect-ratio: 4 / 3; max-height: 230px; width: 100%; }
+.cl-elenco .cl-retratos { grid-template-columns: repeat(auto-fill, 52px); justify-content: start; }
+.cl-nomes { opacity: .85; line-height: 1.3; }
+.cl-vazio { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; min-height: 120px; justify-content: center; }
+.cl-vs-cena { gap: 16px; padding: 18px; }
+.cl-vs-cena .cl-vs-grade { grid-template-columns: 1fr auto 1.6fr; }
+.cl-grupo-ret { display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; }
+.cl-inimigos-grade { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 8px; }
+.cl-vs-cena .cl-ret.grande { max-height: 190px; }
+@media (max-width: 760px) { .cl-escada { grid-template-columns: repeat(2, 1fr); } .cl-vs-cena .cl-vs-grade { grid-template-columns: 1fr; } .cl-banner { padding-top: 12px; } }
+.modal.coliseu-modal.coliseu-medio { width: min(1000px, 98vw); }
+
+/* ===== Coliseu 1.161: programação, chave, modalidades ===== */
+.cl-sec{margin:14px 0 6px;font-size:1.05rem}
+.cl-prog-dia{display:flex;flex-direction:column;gap:6px}
+.cl-prog-item{display:grid;grid-template-columns:56px 28px 1fr auto auto;gap:10px;align-items:center;padding:8px 12px;border:1px solid var(--borda,#5a4a30);border-radius:8px;background:rgba(0,0,0,.18)}
+.cl-prog-item.passou{opacity:.55}
+.cl-prog-item.agora{border-color:#d9a441;box-shadow:0 0 0 1px #d9a441 inset}
+.cl-hora{font-weight:700;font-variant-numeric:tabular-nums}
+.cl-prog-t{display:flex;flex-direction:column;min-width:0}
+.cl-prog-t small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cl-prog-ret{display:flex;gap:4px}
+.cl-prog-ret .cl-ret{width:34px;height:34px}
+.cl-prog-st{font-size:.8rem;opacity:.85;min-width:84px;text-align:right}
+.cl-bracket{display:flex;align-items:center;justify-content:center;gap:0;flex-wrap:wrap;margin:10px 0}
+.cl-col{display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px 10px;border:1px solid var(--borda,#5a4a30);border-radius:8px;min-width:96px;background:rgba(0,0,0,.18)}
+.cl-col.atual{border-color:#d9a441}
+.cl-col.feita{opacity:.8}
+.cl-col-t{font-weight:700}
+.cl-col-c{display:flex;flex-direction:column;gap:6px;align-items:center}
+.cl-adv{display:flex;flex-direction:column;align-items:center;gap:2px;max-width:92px;text-align:center}
+.cl-adv .cl-ret{width:40px;height:40px}
+.cl-interr{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;border:1px dashed currentColor;opacity:.6}
+.cl-sel{font-size:.95rem}.cl-sel.ok{color:#6fbf73}
+.cl-lig{width:22px;height:3px;background:#5a4a30;flex:0 0 auto}.cl-lig.ok{background:#6fbf73}
+@media (max-width:760px){.cl-prog-item{grid-template-columns:48px 24px 1fr}.cl-prog-ret,.cl-prog-st{display:none}.cl-lig{width:3px;height:14px}.cl-bracket{flex-direction:column}}
