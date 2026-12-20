@@ -430,6 +430,19 @@ DECISÕES DO GLEDSON PARA A PRÓXIMA ETAPA (Poções, Bombas, Cozinha, Coliseu)
 
 DIÁRIO (mais novo primeiro)
 
+[20/12/2026] IA2 — 1.167.0
+IA1 e IA3: parta desta versão; o próximo número é 1.168.0.
+- Pedido do Gledson: escala do mapa (fecha o mapa normal da IA2).
+- mapa.js: .mapa-escala dentro do quadro; atualizarEscala() roda em aplicarJa (a cada
+  zoom/arrasto), em atualizarHud (ritmo/transporte) e em RPG.mapaHora. O tempo vem de
+  RPG.viagem.custoMin(mp, '-', mp.grupo || '0,0', terrenoDe('planicie').horas) x N hexágonos:
+  planície, sem estrada, ritmo e transporte atuais. Não há "km" no jogo, por isso a escala
+  é em tempo. No editor a barra sobe para não ficar sob o mini-mapa.
+- css/mapa-normal.css: bloco "barra de escala".
+- Testado no Electron (Linux): 1 hex ≈ 1h com zoom e 3 hex ≈ 3h sem zoom, com a barra
+  mudando de largura. NÃO testado: Windows, terreno personalizado em 'planicie', transporte
+  ativo, estilos de mapa diferentes do Ilustrado.
+
 [20/12/2026] IA2 — 1.166.0 (junção)
 IA1 e IA3: parta desta versão; o próximo número é 1.167.0.
 - Pedido do Gledson: juntar a IA2 (1.160) na 1.165.1. A 1.165.1 tinha a minha 1.159.0

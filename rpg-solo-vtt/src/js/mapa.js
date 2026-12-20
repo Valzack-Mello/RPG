@@ -212,6 +212,7 @@
     const largura = COLS * W + W + 2 * R;
     const altura = LINHAS * R * 1.5 + R * 2;
     let miniEl = null, miniBase = null; // mini-mapa do editor (IA2 1.158)
+    let escalaEl = null; // barra de escala do mapa (IA2 1.167)
     const vb = { x: 0, y: 0, w: Math.min(largura, 1400), h: 0 };
     vb.h = vb.w * 0.62;
     vb.x = (largura - vb.w) / 2;
@@ -416,6 +417,7 @@
       if (z !== zoomAtual) { zoomAtual = z; svg.dataset.zoom = z; }
       if (editor) agendarArte();
       if (editor && miniEl) miniRect();
+      atualizarEscala();
       ilus.redesenharViva();
     };
     let quadroVB = 0;
@@ -2162,6 +2164,23 @@
 
     painelTempo.prepend(selClima); // o seletor de clima mora agora dentro do mapa
     quadro.append(painelTempo);
+    // barra de escala: quantos hexágonos cabem e quanto tempo levam a pé (planície, no ritmo e transporte atuais, sem estrada)
+    escalaEl = h('div', { class: 'mapa-escala', 'aria-hidden': 'true' }, h('span', { class: 'esc-txt' }), h('i', { class: 'esc-barra' }));
+    quadro.append(escalaEl);
+    function atualizarEscala() {
+      if (!escalaEl || !quadro.isConnected) return;
+      const rect = svg.getBoundingClientRect();
+      if (!rect.width || !vb.w) return;
+      const px = rect.width / vb.w; // pixels da tela por unidade do mapa
+      const alvo = 110 / (px * W); // hexágonos que cabem em ~110 px
+      const N = [1, 2, 3, 5, 10, 20, 50].reduce((a, n) => (Math.abs(n - alvo) < Math.abs(a - alvo) ? n : a), 1);
+      const min = RPG.viagem.custoMin(mp, '-', mp.grupo || '0,0', terrenoDe('planicie').horas) * N;
+      escalaEl.querySelector('.esc-txt').textContent = `${N} hex ≈ ${RPG.relogio.duracao(min)}`;
+      escalaEl.querySelector('.esc-barra').style.width = Math.round(N * W * px) + 'px';
+      escalaEl.title = `${N} hexágono(s) em linha reta, em terreno de planície, sem estrada, no ritmo ${RPG.viagem.RITMOS[RPG.viagem.cfg(mp).ritmo].nome}. Montanha, pântano e outros terrenos levam mais.`;
+    }
+    requestAnimationFrame(atualizarEscala);
+    addEventListener('resize', () => { if (quadro.isConnected) atualizarEscala(); });
     function atualizarPainelTempo() {
       const rel = camp.relogio, pe = RPG.relogio.periodo(rel.min);
       horaPainel.textContent = `${pe.icone || '🕐'} ${pe.nome} · Dia ${rel.dia} · ${String(Math.floor(rel.min / 60)).padStart(2, '0')}:${String(rel.min % 60).padStart(2, '0')}`;
@@ -2370,6 +2389,7 @@
     const duplo = (tag, a, b) => h(tag, { class: 'hud-duplo' }, h('span', { class: 'hud-alt-a' }, a), h('span', { class: 'hud-alt-b' }, b));
     const barraAlt = (a, b, max, ca, cb) => h('span', { class: 'hud-barra' }, h('i', { class: 'hud-alt', style: `--wa:${Math.max(0, Math.min(100, (a / max) * 100))}%;--wb:${Math.max(0, Math.min(100, (b / max) * 100))}%;--ca:${ca};--cb:${cb}` }));
     function atualizarHud() {
+      atualizarEscala(); // o ritmo e o transporte mudam o tempo por hexágono
       if (!hudEl.isConnected && !hudEl.dataset.pronto) hudEl.dataset.pronto = '1';
       const V = RPG.viagem;
       const v = V.cfg(mp);
@@ -2450,7 +2470,7 @@
     RPG.mapaProv = () => quadro.isConnected && (atualizarProv(), atualizarHud());
     {
       const velho = RPG.mapaHora;
-      RPG.mapaHora = () => { if (!quadro.isConnected) return false; velho && velho(); atualizarHud(); atualizarPainelTempo(); return true; };
+      RPG.mapaHora = () => { if (!quadro.isConnected) return false; velho && velho(); atualizarHud(); atualizarPainelTempo(); atualizarEscala(); return true; };
     }
     hudOk = true;
     atualizarHud();

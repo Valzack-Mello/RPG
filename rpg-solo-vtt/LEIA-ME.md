@@ -1,5 +1,9 @@
 # RPG Solo VTT — versão 1.165.1
 
+## Novidades da versão 1.167.0
+
+- **Barra de escala no mapa:** mostra quantos hexágonos cabem e quanto tempo levam a pé ("3 hex ≈ 3h"), acompanha o zoom e muda com o ritmo e o transporte. Fica ao lado da rosa dos ventos.
+
 ## Novidades da versão 1.166.0
 
 - **Mapa normal (IA2):** o **card do hexágono** ganhou uma faixa com o relevo do terreno, e o **clima** foi para um **painel de hora e clima** no canto do mapa (clima, período do dia, dia e hora). Junta com tudo da IA1 e da IA3 até a 1.165.1.
