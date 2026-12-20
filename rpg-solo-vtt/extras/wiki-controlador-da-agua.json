@@ -1,0 +1,790 @@
+{
+ "tipo": "rpgsolo-wiki",
+ "versao": 1,
+ "wiki": {
+  "secoes": [
+   {
+    "id": "racas",
+    "nome": "Raças",
+    "tipo": "racas",
+    "categorias": [
+     {
+      "id": "cagua-racas",
+      "nome": "Controlador da Água",
+      "restrita": false,
+      "entradas": [
+       {
+        "id": "cagua-raca",
+        "nome": "Controlador da Água",
+        "pericia": "",
+        "descricao": "Nasceram com o dom de dobrar a água à própria vontade, mas só a água de verdade. Não criam água do nada: precisam de uma fonte à mão (um cantil, um odre, um barril, uma pérola da maré) e, a cada gesto, gastam Domínio, a concentração que os mantém no controle. Sem água, o dom fica mudo. Curam, limpam e protegem, e quando precisam afogam o inimigo.",
+        "historia": "Controlar não é criar. O Controlador da Água segue a corrente como quem segue um conselho: não a fabrica, mas a guia. Por isso carrega sempre um pouco de água consigo, e vive com medo do que a corrente elétrica faz com ela.",
+        "campos": [],
+        "permite": [],
+        "recursos": [
+         {
+          "id": "cagua-dominio",
+          "nome": "Domínio",
+          "total": 8,
+          "cor": "#3a8dde",
+          "recupera": "descanso",
+          "modo": "gasta"
+         }
+        ],
+        "estados": [
+         {
+          "id": "cagua-e1",
+          "mau": "Sedento",
+          "bom": "Hidratado",
+          "porDia": 3,
+          "desc": 0,
+          "tipo": "agua",
+          "andar": 0,
+          "gatilhos": [],
+          "vital": true,
+          "ic": "💧",
+          "fonte": "",
+          "ganho": 4,
+          "mauDano": 0,
+          "mauMal": "",
+          "mauTexto": "",
+          "bomCura": 0,
+          "bomTexto": ""
+         },
+         {
+          "id": "cagua-e2",
+          "mau": "Fome",
+          "bom": "Saciado",
+          "porDia": 2,
+          "desc": 0,
+          "tipo": "comida",
+          "andar": 0,
+          "gatilhos": [],
+          "vital": true,
+          "ic": "🍖",
+          "fonte": "",
+          "ganho": 4,
+          "mauDano": 0,
+          "mauMal": "",
+          "mauTexto": "",
+          "bomCura": 0,
+          "bomTexto": ""
+         },
+         {
+          "id": "cagua-e3",
+          "mau": "Cansado",
+          "bom": "Descansado",
+          "porDia": 1,
+          "desc": 1.25,
+          "tipo": "",
+          "andar": 0.4,
+          "gatilhos": [],
+          "vital": true,
+          "ic": "🌙",
+          "fonte": "",
+          "ganho": 4,
+          "mauDano": 0,
+          "mauMal": "",
+          "mauTexto": "",
+          "bomCura": 0,
+          "bomTexto": ""
+         }
+        ],
+        "vidaBase": 4,
+        "capacidadeBase": 3,
+        "iniciativaBase": 0,
+        "fraquezas": [
+         {
+          "tipo": "Água",
+          "valor": -2
+         },
+         {
+          "tipo": "Elétrico",
+          "valor": 2
+         }
+        ],
+        "blocos": [
+         {
+          "chave": "habilidades",
+          "tipo": "ataques",
+          "titulo": "Habilidades do Controlador",
+          "etiqueta": "",
+          "largura": 3,
+          "secaoWiki": "magias",
+          "categoriaWiki": "cagua-habilidades",
+          "grupoWiki": "",
+          "depois": "Vida"
+         },
+         {
+          "chave": "magias-agua",
+          "tipo": "ataques",
+          "titulo": "Magias da Água",
+          "etiqueta": "Escolha 2",
+          "largura": 3,
+          "secaoWiki": "magias",
+          "categoriaWiki": "cagua-magias",
+          "grupoWiki": "",
+          "depois": "habilidades",
+          "limite": 2,
+          "opcional": true
+         }
+        ],
+        "etapas": [
+         {
+          "id": "cagua-et1",
+          "nome": "Habilidades do Controlador",
+          "fonte": {
+           "tipo": "lista",
+           "chave": "habilidades"
+          },
+          "min": 3,
+          "max": 3,
+          "ajuda": "Todo Controlador da Água começa com as três técnicas de base: marque as três."
+         },
+         {
+          "id": "cagua-et2",
+          "nome": "Magias da Água",
+          "fonte": {
+           "tipo": "lista",
+           "chave": "magias-agua"
+          },
+          "min": 2,
+          "max": 2,
+          "ajuda": "Escolha 2 magias. Elas gastam mais Domínio, mas curam, protegem ou afogam."
+         },
+         {
+          "id": "cagua-et3",
+          "nome": "Traços Positivos",
+          "fonte": {
+           "tipo": "lista",
+           "chave": "mec-tracos-tracos-positivos"
+          },
+          "min": 0,
+          "max": 1,
+          "ajuda": "Escolha uma opção ou pule."
+         },
+         {
+          "id": "cagua-et4",
+          "nome": "Traços Negativos",
+          "fonte": {
+           "tipo": "lista",
+           "chave": "mec-tracos-tracos-negativos"
+          },
+          "min": 0,
+          "max": 1,
+          "ajuda": "Escolha uma opção ou pule."
+         },
+         {
+          "id": "cagua-et5",
+          "nome": "Profissão",
+          "fonte": {
+           "tipo": "profissao"
+          },
+          "min": 1,
+          "max": 1
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "magias",
+    "nome": "Magias",
+    "tipo": "magias",
+    "categorias": [
+     {
+      "id": "cagua-habilidades",
+      "nome": "Habilidades do Controlador da Água",
+      "restrita": false,
+      "mecanica": true,
+      "entradas": [
+       {
+        "id": "cagua-h1",
+        "nome": "Jato d'Água",
+        "pericia": "Magia",
+        "descricao": "Dispara um jato de água em alta pressão. Gasta 1 de Domínio (+1 de dano) e 1 uso de uma fonte de água. Metade das vezes o jato empurra o ritmo do inimigo: tira 1 de Iniciativa dele para você por 2 rodadas.",
+        "campos": [
+         {
+          "id": "cagua-c006",
+          "rotulo": "Dano",
+          "valor": "1d4"
+         },
+         {
+          "id": "cagua-c007",
+          "rotulo": "Tipo",
+          "valor": "Água"
+         },
+         {
+          "id": "cagua-c008",
+          "rotulo": "Alcance",
+          "valor": "Médio"
+         }
+        ],
+        "permite": [],
+        "custos": [
+         {
+          "id": "cagua-k004",
+          "tipo": "recurso",
+          "recurso": "Domínio",
+          "valor": 1,
+          "dano": 1
+         },
+         {
+          "id": "cagua-k005",
+          "tipo": "requisito",
+          "recurso": "Cantil de Orvalho|Odre de Água Limpa|Barril de Chuva|Pérola da Maré",
+          "rotulo": "Fonte de água",
+          "onde": "mochila",
+          "gasta": 1
+         }
+        ],
+        "tag": "Ataque",
+        "usa": [
+         "cagua-raca"
+        ],
+        "efeitosExtra": [
+         {
+          "tipo": "Drenar iniciativa",
+          "chance": 50,
+          "rodadas": 2,
+          "alvo": "alvo",
+          "valor": 1
+         }
+        ]
+       },
+       {
+        "id": "cagua-h2",
+        "nome": "Água Curativa",
+        "pericia": "Magia",
+        "descricao": "Gasta 2 de Domínio e 1 uso de uma fonte de água: uma água limpa fecha as feridas e cura 1d3 de Vida de quem usou.",
+        "campos": [],
+        "permite": [],
+        "custos": [
+         {
+          "id": "cagua-k009",
+          "tipo": "recurso",
+          "recurso": "Domínio",
+          "valor": 2
+         },
+         {
+          "id": "cagua-k010",
+          "tipo": "requisito",
+          "recurso": "Cantil de Orvalho|Odre de Água Limpa|Barril de Chuva|Pérola da Maré",
+          "rotulo": "Fonte de água",
+          "onde": "mochila",
+          "gasta": 1
+         }
+        ],
+        "tag": "Efeito",
+        "usa": [
+         "cagua-raca"
+        ],
+        "efeitosExtra": [
+         {
+          "tipo": "Cura imediata",
+          "chance": 100,
+          "rodadas": 0,
+          "alvo": "eu",
+          "valor": "1d3"
+         }
+        ]
+       },
+       {
+        "id": "cagua-h3",
+        "nome": "Purificar",
+        "pericia": "Magia",
+        "descricao": "Gasta 1 de Domínio e 1 uso de uma fonte de água: a água lava o veneno, o sangramento, o sono e outras condições ruins de todo o seu lado.",
+        "campos": [],
+        "permite": [],
+        "custos": [
+         {
+          "id": "cagua-k011",
+          "tipo": "recurso",
+          "recurso": "Domínio",
+          "valor": 1
+         },
+         {
+          "id": "cagua-k012",
+          "tipo": "requisito",
+          "recurso": "Cantil de Orvalho|Odre de Água Limpa|Barril de Chuva|Pérola da Maré",
+          "rotulo": "Fonte de água",
+          "onde": "mochila",
+          "gasta": 1
+         }
+        ],
+        "tag": "Efeito",
+        "usa": [
+         "cagua-raca"
+        ],
+        "efeitosExtra": [
+         {
+          "tipo": "Antídoto",
+          "chance": 100,
+          "rodadas": 0,
+          "alvo": "aliados",
+          "valor": 0
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "id": "cagua-magias",
+      "nome": "Magias da Água",
+      "restrita": false,
+      "mecanica": true,
+      "entradas": [
+       {
+        "id": "cagua-m1",
+        "nome": "Chuva Curativa",
+        "pericia": "Magia",
+        "descricao": "Gasta 4 de Domínio e 1 uso de fonte de água: uma chuva fina cura 1d4 de Vida de todo o seu lado. 1 vez por batalha.",
+        "campos": [],
+        "permite": [],
+        "custos": [
+         {
+          "id": "cagua-k013",
+          "tipo": "recurso",
+          "recurso": "Domínio",
+          "valor": 4
+         },
+         {
+          "id": "cagua-k014",
+          "tipo": "requisito",
+          "recurso": "Cantil de Orvalho|Odre de Água Limpa|Barril de Chuva|Pérola da Maré",
+          "rotulo": "Fonte de água",
+          "onde": "mochila",
+          "gasta": 1
+         },
+         {
+          "id": "cagua-k015",
+          "tipo": "usos",
+          "valor": 1
+         }
+        ],
+        "tag": "Efeito",
+        "usa": [
+         "cagua-raca"
+        ],
+        "efeitosExtra": [
+         {
+          "tipo": "Cura imediata",
+          "chance": 100,
+          "rodadas": 0,
+          "alvo": "aliados",
+          "valor": "1d4"
+         }
+        ]
+       },
+       {
+        "id": "cagua-m2",
+        "nome": "Onda Gigante",
+        "pericia": "Magia",
+        "descricao": "Gasta 4 de Domínio e 1 uso de fonte de água: uma onda varre todos os inimigos, fere e arrasta o ritmo deles (tira 1 de Iniciativa de cada um para você por 2 rodadas). 1 vez por batalha.",
+        "campos": [],
+        "permite": [],
+        "custos": [
+         {
+          "id": "cagua-k016",
+          "tipo": "recurso",
+          "recurso": "Domínio",
+          "valor": 4
+         },
+         {
+          "id": "cagua-k017",
+          "tipo": "requisito",
+          "recurso": "Cantil de Orvalho|Odre de Água Limpa|Barril de Chuva|Pérola da Maré",
+          "rotulo": "Fonte de água",
+          "onde": "mochila",
+          "gasta": 1
+         },
+         {
+          "id": "cagua-k018",
+          "tipo": "usos",
+          "valor": 1
+         }
+        ],
+        "tag": "Efeito",
+        "usa": [
+         "cagua-raca"
+        ],
+        "efeitosExtra": [
+         {
+          "tipo": "Dano imediato",
+          "chance": 100,
+          "rodadas": 0,
+          "alvo": "inimigos",
+          "valor": "1d6"
+         },
+         {
+          "tipo": "Drenar iniciativa",
+          "chance": 100,
+          "rodadas": 2,
+          "alvo": "inimigos",
+          "valor": 1
+         }
+        ]
+       },
+       {
+        "id": "cagua-m3",
+        "nome": "Bolha Protetora",
+        "pericia": "Magia",
+        "descricao": "Gasta 3 de Domínio e 1 uso de fonte de água: bolhas de água protegem todo o seu lado e absorvem 2 de dano de cada um, por 3 rodadas. Recarga de 3 rodadas.",
+        "campos": [],
+        "permite": [],
+        "custos": [
+         {
+          "id": "cagua-k019",
+          "tipo": "recurso",
+          "recurso": "Domínio",
+          "valor": 3
+         },
+         {
+          "id": "cagua-k020",
+          "tipo": "requisito",
+          "recurso": "Cantil de Orvalho|Odre de Água Limpa|Barril de Chuva|Pérola da Maré",
+          "rotulo": "Fonte de água",
+          "onde": "mochila",
+          "gasta": 1
+         },
+         {
+          "id": "cagua-k021",
+          "tipo": "recarga",
+          "valor": 3
+         }
+        ],
+        "tag": "Efeito",
+        "usa": [
+         "cagua-raca"
+        ],
+        "efeitosExtra": [
+         {
+          "tipo": "Barreira",
+          "chance": 100,
+          "rodadas": 3,
+          "alvo": "aliados",
+          "valor": 2
+         }
+        ]
+       },
+       {
+        "id": "cagua-m4",
+        "nome": "Chamar Maré",
+        "pericia": "Magia",
+        "descricao": "Gasta 4 de Domínio e 1 uso de fonte de água: ergue um Elemental de Água, um aliado que ataca no fim da rodada e toma golpes no seu lugar. 1 vez por batalha.",
+        "campos": [],
+        "permite": [],
+        "custos": [
+         {
+          "id": "cagua-k022",
+          "tipo": "recurso",
+          "recurso": "Domínio",
+          "valor": 4
+         },
+         {
+          "id": "cagua-k023",
+          "tipo": "requisito",
+          "recurso": "Cantil de Orvalho|Odre de Água Limpa|Barril de Chuva|Pérola da Maré",
+          "rotulo": "Fonte de água",
+          "onde": "mochila",
+          "gasta": 1
+         },
+         {
+          "id": "cagua-k024",
+          "tipo": "usos",
+          "valor": 1
+         }
+        ],
+        "tag": "Efeito",
+        "usa": [
+         "cagua-raca"
+        ],
+        "efeitosExtra": [
+         {
+          "tipo": "Aliado invocado",
+          "chance": 100,
+          "rodadas": 0,
+          "alvo": "eu",
+          "valor": 0,
+          "contra": "cagua-elemental"
+         }
+        ]
+       },
+       {
+        "id": "cagua-m5",
+        "nome": "Maré Revigorante",
+        "pericia": "Magia",
+        "descricao": "Gasta 3 de Domínio e 1 uso de fonte de água: uma maré suave cura 1 de Vida de todo o seu lado no fim de cada rodada, por 3 rodadas. Recarga de 3 rodadas.",
+        "campos": [],
+        "permite": [],
+        "custos": [
+         {
+          "id": "cagua-k025",
+          "tipo": "recurso",
+          "recurso": "Domínio",
+          "valor": 3
+         },
+         {
+          "id": "cagua-k026",
+          "tipo": "requisito",
+          "recurso": "Cantil de Orvalho|Odre de Água Limpa|Barril de Chuva|Pérola da Maré",
+          "rotulo": "Fonte de água",
+          "onde": "mochila",
+          "gasta": 1
+         },
+         {
+          "id": "cagua-k027",
+          "tipo": "recarga",
+          "valor": 3
+         }
+        ],
+        "tag": "Efeito",
+        "usa": [
+         "cagua-raca"
+        ],
+        "efeitosExtra": [
+         {
+          "tipo": "Cura por rodada",
+          "chance": 100,
+          "rodadas": 3,
+          "alvo": "aliados",
+          "valor": "1"
+         }
+        ]
+       },
+       {
+        "id": "cagua-m6",
+        "nome": "Redemoinho",
+        "pericia": "Magia",
+        "descricao": "Gasta 3 de Domínio e 1 uso de fonte de água: um redemoinho puxa o alvo para baixo e o afoga: perde 1 de Vida por rodada, por 3 rodadas, sem que a Armadura proteja. Recarga de 3 rodadas.",
+        "campos": [],
+        "permite": [],
+        "custos": [
+         {
+          "id": "cagua-k028",
+          "tipo": "recurso",
+          "recurso": "Domínio",
+          "valor": 3
+         },
+         {
+          "id": "cagua-k029",
+          "tipo": "requisito",
+          "recurso": "Cantil de Orvalho|Odre de Água Limpa|Barril de Chuva|Pérola da Maré",
+          "rotulo": "Fonte de água",
+          "onde": "mochila",
+          "gasta": 1
+         },
+         {
+          "id": "cagua-k030",
+          "tipo": "recarga",
+          "valor": 3
+         }
+        ],
+        "tag": "Efeito",
+        "usa": [
+         "cagua-raca"
+        ],
+        "efeitosExtra": [
+         {
+          "tipo": "Dano por rodada",
+          "chance": 100,
+          "rodadas": 3,
+          "alvo": "alvo",
+          "valor": "1"
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "tracos",
+    "nome": "Traços",
+    "tipo": "mecanicas",
+    "categorias": [
+     {
+      "id": "tracos-positivos",
+      "nome": "Traços Positivos",
+      "restrita": false,
+      "entradas": [
+       {
+        "id": "cagua-tp1",
+        "nome": "Pulmões de Maré",
+        "pericia": "",
+        "descricao": "Nada muito bem e aguenta bastante tempo debaixo d'água; a mesa pode dar vantagem em testes feitos na água.",
+        "campos": [],
+        "permite": [],
+        "usa": [
+         "cagua-raca"
+        ]
+       },
+       {
+        "id": "cagua-tp2",
+        "nome": "Sempre Hidratado",
+        "pericia": "",
+        "descricao": "O corpo guarda água como poucos: quase nunca sofre de sede, e a mesa pode dispensar a água de viagem dele.",
+        "campos": [],
+        "permite": [],
+        "usa": [
+         "cagua-raca"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "tracos-negativos",
+      "nome": "Traços Negativos",
+      "restrita": false,
+      "entradas": [
+       {
+        "id": "cagua-tn1",
+        "nome": "Corpo de Maré",
+        "pericia": "",
+        "descricao": "Lugares secos e quentes (deserto, forja) o deixam fraco e abatido: a mesa pode impor desvantagem em testes feitos neles.",
+        "campos": [],
+        "permite": [],
+        "usa": [
+         "cagua-raca"
+        ]
+       },
+       {
+        "id": "cagua-tn2",
+        "nome": "Humor de Maré",
+        "pericia": "",
+        "descricao": "Os humores vão e vêm como a maré: a mesa pode impor desvantagem em testes de manter a calma ou a concentração quando algo o abala.",
+        "campos": [],
+        "permite": [],
+        "usa": [
+         "cagua-raca"
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "ataques",
+    "nome": "Registro de Equipamentos",
+    "tipo": "ataques",
+    "categorias": [
+     {
+      "id": "itens",
+      "nome": "Itens",
+      "restrita": false,
+      "entradas": [
+       {
+        "id": "cagua-i1",
+        "nome": "Cantil de Orvalho",
+        "pericia": "",
+        "descricao": "Fonte de água. Um cantilzinho de água limpa: 5 usos (1 por controle da água do Controlador). Cabe no bolso.",
+        "campos": [],
+        "permite": [],
+        "preco": 2,
+        "usosMax": 5,
+        "peso": 0
+       },
+       {
+        "id": "cagua-i2",
+        "nome": "Odre de Água Limpa",
+        "pericia": "",
+        "descricao": "Fonte de água. Um odre cheio: 8 usos (1 por controle da água). Pesa um pouco na mochila.",
+        "campos": [],
+        "permite": [],
+        "preco": 4,
+        "usosMax": 8,
+        "peso": 1
+       },
+       {
+        "id": "cagua-i3",
+        "nome": "Barril de Chuva",
+        "pericia": "",
+        "descricao": "Fonte de água. Um barril pequeno de água da chuva: 16 usos (1 por controle da água), mas é pesado de carregar.",
+        "campos": [],
+        "permite": [],
+        "preco": 10,
+        "usosMax": 16,
+        "peso": 3
+       },
+       {
+        "id": "cagua-i4",
+        "nome": "Pérola da Maré",
+        "pericia": "",
+        "descricao": "Fonte de água. Uma pérola que guarda um pouco do mar dentro dela: 12 usos (1 por controle da água). Muito rara.",
+        "campos": [],
+        "permite": [],
+        "preco": 60,
+        "usosMax": 12,
+        "peso": 0
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "perigos",
+    "nome": "Perigos",
+    "tipo": "perigos",
+    "categorias": [
+     {
+      "id": "inimigos",
+      "nome": "Inimigos",
+      "restrita": false,
+      "entradas": [
+       {
+        "id": "cagua-elemental",
+        "nome": "Elemental de Água",
+        "pericia": "",
+        "descricao": "Uma figura de água viva, moldada pelo Controlador. Se desfaz sem deixar poça quando cai.",
+        "campos": [],
+        "permite": [],
+        "criatura": {
+         "ouro": 0,
+         "loot": [],
+         "lootModo": "cada",
+         "vida": 6,
+         "armadura": 0,
+         "imagem": "",
+         "iniciativa": 2,
+         "ataques": [
+          {
+           "id": "cagua-ata1",
+           "tipo": "ataque",
+           "descricao": "",
+           "chance": 70,
+           "dado": "d1",
+           "nome": "Golpe de Maré",
+           "campos": [
+            {
+             "id": "cagua-c001",
+             "rotulo": "Dano",
+             "valor": "1d4"
+            },
+            {
+             "id": "cagua-c002",
+             "rotulo": "Tipo",
+             "valor": "Água"
+            },
+            {
+             "id": "cagua-c003",
+             "rotulo": "Alcance",
+             "valor": "Curto"
+            }
+           ]
+          }
+         ]
+        }
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "etapas": [],
+  "magiasOk": true,
+  "mecOk": true,
+  "sangOk": true
+ }
+}

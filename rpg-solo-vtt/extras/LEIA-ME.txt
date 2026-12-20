@@ -20,3 +20,9 @@ wiki-controlador-da-areia.json  (1.158.1)
   e Areia) na mesma campanha: os ids são diferentes e nada colide.
 gerar_controlador_da_areia.py
   Gera o json acima. Rode:  python extras/gerar_controlador_da_areia.py
+wiki-controlador-da-agua.json  (1.165.1)
+  Raça Controlador da Água: 3 habilidades, 6 magias, 4 traços, 4 fontes de água (Cantil de Orvalho, Odre de Água Limpa,
+  Barril de Chuva, Pérola da Maré) e a criatura Elemental de Água. Pode importar as quatro raças (Fogo, Gelo, Areia e
+  Água) na mesma campanha: os ids são diferentes e nada colide.
+gerar_controlador_da_agua.py
+  Gera o json acima. Rode:  python extras/gerar_controlador_da_agua.py

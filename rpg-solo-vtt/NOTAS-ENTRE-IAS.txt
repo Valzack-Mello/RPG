@@ -107,6 +107,8 @@ AVISOS ABERTOS
    como fonte de gelo do AMBIENTE e o calor forte derretendo a fonte de gelo. Hoje isso fica só no texto dos traços.
 11. (IA3, 20/12) CONTROLADOR DA AREIA: idem, precisaria de código a areia do AMBIENTE (praia, deserto) como fonte e a
    água/chuva "empedrando" a areia. Hoje isso fica só no texto da raça e dos traços.
+12. (IA3, 21/12) CONTROLADOR DA ÁGUA: idem, precisaria de código a água do AMBIENTE (rio, lago, chuva) como fonte, e a
+   corrente elétrica como causa de dano extra. A fraqueza a Elétrico (+2) já vale pelo motor (tipo de dano "Elétrico").
 
 PEDIDO DO GLEDSON — DOCUMENTAR TUDO (vale para as duas IAs)
 Cada IA deve registrar AQUI, numa seção própria, tudo o que criou, para a outra
@@ -254,6 +256,29 @@ CONTROLADOR DA AREIA (1.158.1) — mesmo esqueleto, identidade de desgaste e tra
   ao atacar, leva o dano uma vez), Confusão (o golpe volta contra o atacante), Sono (perde a vez até sofrer dano),
   Corroer armadura (tira Armadura da criatura) e Redução de dano em aliados. "Agarrado" só impede RECUAR, por isso não foi usado.
 - Os números são RASCUNHO, como os dos outros dois. Falta jogar. Próximo: Água (mesmo esqueleto).
+
+CONTROLADOR DA ÁGUA (1.165.1) — mesmo esqueleto, identidade de suporte e cura
+- Mesmas regras do Gledson: controla, não cria; Domínio 8 (gasta, recupera só ao descansar); a fonte é item com usosMax e
+  cada controle gasta 1 uso (custo "Requer item" com alternativas, rotulo "Fonte de água"). Ids cagua-... (o teste importa as 4 raças).
+- Fontes de água: Cantil de Orvalho 5 usos (peso 0), Odre de Água Limpa 8 (peso 1), Barril de Chuva 16 (peso 3), Pérola da
+  Maré 12 (rara). Ordem de gasto: cantil, odre, barril, pérola. Nomes de itens escolhidos para NÃO coincidir com itens que
+  o Gledson possa ter (um Cantil comum, por exemplo): o requisito casa o item do inventário PELO NOME, então um item de nome
+  igual e sem Usos valeria como fonte infinita.
+- Base: Vida 4, Capacidade 3, Iniciativa 0; Água −2 (resiste), Elétrico +2 (fraca; igual ao Mecanoide). Fogo e Areia também são
+  fracos a Água, de propósito.
+- IDENTIDADE (equilíbrio): Fogo = dano e área; Gelo = controle e defesa; Areia = desgaste e trapaça; Água = SUPORTE E CURA
+  (cura, limpa condições, protege aliados, afoga). A cura é cara em Domínio e a Vida é pequena (4 a 5 caixas), por isso os
+  valores são baixos (1d3 e 1d4, a mesma escala dos presets "Cura em grupo" e "Poção de cura").
+- Habilidades: Jato d'Água (1 Domínio, +1 dano, 50% de Drenar iniciativa 1 por 2 rodadas), Água Curativa (2: cura 1d3 em si),
+  Purificar (1: Antídoto em todo o lado; a habilidade mais barata).
+- Magias (escolhe 2 de 6): Chuva Curativa (4: cura 1d4 em todo o lado, 1 uso/batalha), Onda Gigante (4: área 1d6 + Drenar
+  iniciativa, 1 uso/batalha), Bolha Protetora (3: Barreira 2 em todo o lado por 3 rodadas, recarga 3), Chamar Maré (4: invoca o
+  Elemental de Água, Vida 6, 1 uso/batalha), Maré Revigorante (3: Cura por rodada 1 em todo o lado por 3 rodadas, recarga 3),
+  Redemoinho (3: Dano por rodada 1 por 3 rodadas, ignora Armadura, recarga 3).
+- Traços: +Pulmões de Maré, +Sempre Hidratado, −Corpo de Maré, −Humor de Maré (só texto; a mesa aplica).
+- Efeitos usados que Fogo/Gelo/Areia não usavam: Cura imediata, Cura por rodada, Antídoto (remove as condições ruins), Drenar
+  iniciativa e Dano por rodada. O Antídoto também remove "Dano por rodada" (então o Purificar limpa o Redemoinho de um aliado).
+- Os números são RASCUNHO, como os dos outros. Falta jogar; a cura em grupo é o ponto mais provável de precisar de ajuste.
 
 REGISTRO TÉCNICO DA IA2 (escrito em 1.128.3)
 
@@ -404,6 +429,26 @@ DECISÕES DO GLEDSON PARA A PRÓXIMA ETAPA (Poções, Bombas, Cozinha, Coliseu)
   Ingredientes e Receitas). Decisão do Gledson pendente.
 
 DIÁRIO (mais novo primeiro)
+
+[21/12/2026] IA3 — 1.165.1
+IA1 e IA2: parta desta versão (1.165.1); o próximo número de vocês continua sendo 1.166.0.
+Base: o zip 1.165.0 do Gledson (já tinha a minha 1.158.1 inteira: conferi, nenhum arquivo meu sumiu).
+Pedido do Gledson: criar o Controlador da ÁGUA. Feito: Controlador da Água em extras/, só conteúdo (nenhuma mudança de código do
+jogo). Desenho no registro técnico (CONTROLADOR DA ÁGUA).
+- Mesmo esqueleto dos outros três (gerador extras/gerar_controlador_da_agua.py, JSON importável, ids cagua-...). Identidade de suporte
+  e cura, com efeitos que os outros não usam (ver registro técnico).
+- Nomes: a magia "Chamar Maré" e a criatura "Elemental de Água" são diferentes; nomes de itens escolhidos para não colidir com itens
+  do Gledson (ver registro técnico). Conferi por teste que nenhum nome de entrada se repete entre as quatro raças nem nenhum id.
+- RESULTADOS: controlador-agua.js 23/23 (importa Fogo, Gelo, Areia e Água na mesma campanha sem duplicar nem repetir id, etapas da
+  criação, Domínio, fontes com usos em ordem, bloqueio sem fonte e sem Domínio, e 4 batalhas reais: Água Curativa mostra a cura no
+  histórico, Bolha Protetora dá Barreira, Chamar Maré faz surgir o Elemental de Água, Redemoinho aplica Dano por rodada).
+  Resultado do resto da bateria na linha seguinte.
+- NÃO TESTADO: equilíbrio jogando (a cura em grupo é o ponto mais provável de precisar de ajuste); Chuva Curativa, Onda Gigante,
+  Maré Revigorante e Purificar em batalha real (só conferi custos e que a normalização preserva os dados); o valor exato que a
+  Água Curativa cura em combate (o teste só confere que o histórico mostra a cura); Windows.
+- Arquivos tocados: package.json, LEIA-ME.md, NOTAS-ENTRE-IAS.txt, extras/LEIA-ME.txt, testes/rodar.js, testes/LEIA-ME.txt.
+  Novos: extras/gerar_controlador_da_agua.py, extras/wiki-controlador-da-agua.json, testes/controlador-agua.js. Não toquei em código do
+  jogo, fauna.json nem src/img/fauna/.
 
 1.165.0 (IA1) — Casa: tela grande. js/casa.js (abrirCasa e bau reescritos; confortoDe, HORAS_SONO, periodoDe) e css/estilo.css (fim do arquivo).
   - Classes: casa-grande, casa-topo, casa-parede (janela+lareira em SVG), casa-comodo/casa-movel (data-k por estação), casa-bau-v2. Modal: casa-modal casa-grande-modal / casa-bau-modal.

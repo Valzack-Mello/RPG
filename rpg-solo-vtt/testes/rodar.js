@@ -10,6 +10,7 @@ const testes = [
   ['controlador.js', 'Raça Controlador do Fogo: importar, criar, custos e batalha real'],
   ['controlador-gelo.js', 'Raça Controlador do Gelo: importar junto com o Fogo, criar, custos e batalha real'],
   ['controlador-areia.js', 'Raça Controlador da Areia: importar com Fogo e Gelo, criar, custos e batalha real'],
+  ['controlador-agua.js', 'Raça Controlador da Água: importar com as outras três, criar, custos e batalha real'],
   ['poker-maos.js', 'Poker: centenas de mãos completas com robô'],
 ];
 const semTela = process.platform === 'linux' && !process.env.DISPLAY;

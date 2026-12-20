@@ -23,6 +23,8 @@ Arquivos
                       Domínio e fontes de gelo com usos e joga combates reais (atordoar, invocar, armadura).
 - controlador-areia.js raça Controlador da Areia: importa junto com Fogo e Gelo sem colidir, cria o personagem, confere
                       Domínio e fontes de areia com usos e joga combates reais (corroer, adormecer, invocar, confundir).
+- controlador-agua.js raça Controlador da Água: importa junto com Fogo, Gelo e Areia sem colidir, cria o personagem, confere
+                      Domínio e fontes de água com usos e joga combates reais (curar, proteger, invocar, afogar).
 - poker-sinuca.js ... ranking de mãos contra avaliador independente, potes laterais (fuzz com
                       referência ficha a ficha) e sinuca (regras e partidas NPC x NPC). Só Node.
 - poker-maos.js ..... centenas de mãos completas no Electron, robô aleatório; procura travamento,
