@@ -2486,12 +2486,15 @@
       const s = document.createElementNS(NS, 'svg');
       s.setAttribute('viewBox', '-56 -30 112 60'); s.setAttribute('class', 'info-banner'); s.setAttribute('aria-hidden', 'true'); s.setAttribute('preserveAspectRatio', 'xMidYMid slice');
       [[-31.5, 9], [0, -9], [31.5, 9], [-63, -9], [63, -9]].forEach(([x, y], i) => {
-        const g = document.createElementNS(NS, 'g'); g.setAttribute('class', 'hex revelada t-' + tid); g.setAttribute('transform', `translate(${x},${y})`);
+        // o deslocamento fica num <g> de fora: a classe .hex tem CSS próprio (zoom no hover) que sobrescreveria o transform
+        const pos = document.createElementNS(NS, 'g'); pos.setAttribute('transform', `translate(${x},${y})`);
+        const g = document.createElementNS(NS, 'g'); g.setAttribute('class', 'hex revelada t-' + tid);
         const p = document.createElementNS(NS, 'polygon'); p.setAttribute('class', 'hex-forma'); p.setAttribute('points', '21,0 10.5,18.2 -10.5,18.2 -21,0 -10.5,-18.2 10.5,-18.2');
         g.append(p);
         const rv = RPG.mapaArte && RPG.mapaArte.relevo(tid, i, 0);
         if (rv) { const ic = document.createElementNS(NS, 'g'); ic.setAttribute('class', 'hex-ico hex-ico-r'); ic.append(rv); g.append(ic); }
-        s.append(g);
+        pos.append(g);
+        s.append(pos);
       });
       return s;
     }

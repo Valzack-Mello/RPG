@@ -430,6 +430,18 @@ DECISÕES DO GLEDSON PARA A PRÓXIMA ETAPA (Poções, Bombas, Cozinha, Coliseu)
 
 DIÁRIO (mais novo primeiro)
 
+[22/12/2026] IA2 — 1.168.0
+IA1 e IA3: parta desta versão; o próximo número é 1.169.0.
+- Defeito achado pelo Gledson: a faixa do card do hexágono tremia no hover. Causa:
+  estilo.css tem `.hex:hover { transform: scale(1.12) }` e a faixa (bannerTerreno) usava
+  <g class="hex" transform="translate(...)">; o CSS sobrescreve o atributo transform.
+- Correção (mapa.js): o translate agora está num <g> de fora e a classe .hex ficou só
+  no de dentro; css/mapa-normal.css e mapa-editor.css põem pointer-events:none nesses
+  SVGs (card e paleta). REGRA: nunca dê a classe `hex` a um elemento que receba
+  transform por atributo, nem a desenhos fora da grade.
+- Testado no Electron (Linux): com o mouse sobre a faixa, a posição dos hexágonos fica
+  igual em 3 medições e nenhum .hex entra em :hover. NÃO testado: Windows.
+
 [20/12/2026] IA2 — 1.167.0
 IA1 e IA3: parta desta versão; o próximo número é 1.168.0.
 - Pedido do Gledson: escala do mapa (fecha o mapa normal da IA2).

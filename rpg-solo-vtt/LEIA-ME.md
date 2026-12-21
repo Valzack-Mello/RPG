@@ -1,5 +1,9 @@
 # RPG Solo VTT — versão 1.165.1
 
+## Novidades da versão 1.168.0
+
+- **Correção:** a faixa de arte do card do hexágono (e as miniaturas da paleta do editor) tremiam quando o mouse passava por cima, porque usavam a classe `.hex`, que no mapa dá zoom no hover. Agora são só imagem.
+
 ## Novidades da versão 1.167.0
 
 - **Barra de escala no mapa:** mostra quantos hexágonos cabem e quanto tempo levam a pé ("3 hex ≈ 3h"), acompanha o zoom e muda com o ritmo e o transporte. Fica ao lado da rosa dos ventos.

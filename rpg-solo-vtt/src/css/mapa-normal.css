@@ -30,3 +30,7 @@
 .mapa-escala { position: absolute; right: 124px; bottom: 16px; z-index: 5; display: flex; flex-direction: column; align-items: flex-start; gap: 3px; padding: 4px 8px 6px; border-radius: 8px; background: rgba(20, 16, 10, 0.72); color: #f3e7cf; font-size: 12px; font-weight: 700; text-shadow: 0 1px 2px #000; max-width: 260px; }
 .mapa-escala .esc-barra { display: block; height: 6px; border: 2px solid #f3e7cf; border-top: 0; box-sizing: border-box; }
 .mapa-quadro.modo-editor .mapa-escala { right: 12px; bottom: 120px; }
+
+/* os hexágonos desenhados dentro de cards e da paleta são só imagem: sem o zoom do hover do mapa (1.168) */
+.info-banner, .info-banner * { pointer-events: none; }
+.info-banner .hex { transform: none; }
