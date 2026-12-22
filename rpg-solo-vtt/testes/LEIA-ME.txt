@@ -25,6 +25,8 @@ Arquivos
                       Domínio e fontes de areia com usos e joga combates reais (corroer, adormecer, invocar, confundir).
 - controlador-agua.js raça Controlador da Água: importa junto com Fogo, Gelo e Areia sem colidir, cria o personagem, confere
                       Domínio e fontes de água com usos e joga combates reais (curar, proteger, invocar, afogar).
+- umbral.js ......... raça Umbral (sombras e clones): importa junto com as 4 raças Controlador, confere Sombra, o Estado
+                      Consumido (gatilhos ao usar e extremo) e joga combates reais (clone, Elo, Duplo de Pano, Legião).
 - poker-sinuca.js ... ranking de mãos contra avaliador independente, potes laterais (fuzz com
                       referência ficha a ficha) e sinuca (regras e partidas NPC x NPC). Só Node.
 - poker-maos.js ..... centenas de mãos completas no Electron, robô aleatório; procura travamento,

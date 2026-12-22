@@ -1,0 +1,753 @@
+{
+ "tipo": "rpgsolo-wiki",
+ "versao": 1,
+ "wiki": {
+  "secoes": [
+   {
+    "id": "racas",
+    "nome": "Raças",
+    "tipo": "racas",
+    "categorias": [
+     {
+      "id": "umb-racas",
+      "nome": "Umbral",
+      "restrita": false,
+      "entradas": [
+       {
+        "id": "umb-raca",
+        "nome": "Umbral",
+        "pericia": "",
+        "descricao": "Gente que a sombra não deixou ir embora. O corpo projeta uma segunda figura escura que pode se soltar do chão, copiar o dono e lutar por ele. Lutam com um bando de si mesmos: soltam clones, trocam de lugar com eles e escondem a própria carne atrás das cópias. Cada vez que chamam a sombra, ela leva um pedaço. Luz forte os fere e os incomoda.",
+        "historia": "Todo corpo tem uma sombra, mas a do Umbral tem vontade própria. Ela já foi só um desenho no chão; hoje é uma mão extra, um escudo, um irmão que nunca fala. E cobra por isso: quanto mais a chama, menos sobra do dono.",
+        "campos": [],
+        "permite": [],
+        "recursos": [
+         {
+          "id": "umb-sombra",
+          "nome": "Sombra",
+          "total": 6,
+          "cor": "#7b5cc4",
+          "recupera": "descanso",
+          "modo": "gasta"
+         }
+        ],
+        "estados": [
+         {
+          "id": "umb-e1",
+          "mau": "Sedento",
+          "bom": "Hidratado",
+          "porDia": 3,
+          "desc": 0,
+          "tipo": "agua",
+          "andar": 0,
+          "gatilhos": [],
+          "vital": true,
+          "ic": "💧",
+          "fonte": "",
+          "ganho": 4,
+          "mauDano": 0,
+          "mauMal": "",
+          "mauTexto": "",
+          "bomCura": 0,
+          "bomTexto": ""
+         },
+         {
+          "id": "umb-e2",
+          "mau": "Fome",
+          "bom": "Saciado",
+          "porDia": 2,
+          "desc": 0,
+          "tipo": "comida",
+          "andar": 0,
+          "gatilhos": [],
+          "vital": true,
+          "ic": "🍖",
+          "fonte": "",
+          "ganho": 4,
+          "mauDano": 0,
+          "mauMal": "",
+          "mauTexto": "",
+          "bomCura": 0,
+          "bomTexto": ""
+         },
+         {
+          "id": "umb-e3",
+          "mau": "Cansado",
+          "bom": "Descansado",
+          "porDia": 1,
+          "desc": 1.25,
+          "tipo": "",
+          "andar": 0.4,
+          "gatilhos": [],
+          "vital": true,
+          "ic": "🌙",
+          "fonte": "",
+          "ganho": 4,
+          "mauDano": 0,
+          "mauMal": "",
+          "mauTexto": "",
+          "bomCura": 0,
+          "bomTexto": ""
+         },
+         {
+          "id": "umb-e4",
+          "mau": "Consumido",
+          "bom": "Inteiro",
+          "porDia": 0,
+          "desc": 0.5,
+          "tipo": "",
+          "andar": 0,
+          "vital": false,
+          "ic": "🌑",
+          "fonte": "",
+          "ganho": 4,
+          "gatilhos": [
+           {
+            "id": "umb-g1",
+            "quando": "usar",
+            "nome": "Sombra",
+            "v": -1
+           },
+           {
+            "id": "umb-g2",
+            "quando": "usar",
+            "nome": "Legião",
+            "v": -1
+           },
+           {
+            "id": "umb-g3",
+            "quando": "usar",
+            "nome": "Possessão",
+            "v": -2
+           }
+          ],
+          "mauDano": 1,
+          "mauMal": "",
+          "mauTexto": "A sombra tomou conta do corpo: perde 1 de Vida por dia (nunca chega a matar sozinha). Descansar devolve aos poucos.",
+          "bomCura": 0,
+          "bomTexto": ""
+         }
+        ],
+        "vidaBase": 4,
+        "capacidadeBase": 3,
+        "iniciativaBase": 1,
+        "fraquezas": [
+         {
+          "tipo": "Sombra",
+          "valor": -2
+         },
+         {
+          "tipo": "Luz",
+          "valor": 2
+         }
+        ],
+        "blocos": [
+         {
+          "chave": "habilidades",
+          "tipo": "ataques",
+          "titulo": "Habilidades do Umbral",
+          "etiqueta": "",
+          "largura": 3,
+          "secaoWiki": "magias",
+          "categoriaWiki": "umb-habilidades",
+          "grupoWiki": "",
+          "depois": "Vida"
+         },
+         {
+          "chave": "magias-sombras",
+          "tipo": "ataques",
+          "titulo": "Magias das Sombras",
+          "etiqueta": "Escolha 2",
+          "largura": 3,
+          "secaoWiki": "magias",
+          "categoriaWiki": "umb-magias",
+          "grupoWiki": "",
+          "depois": "habilidades",
+          "limite": 2,
+          "opcional": true
+         }
+        ],
+        "etapas": [
+         {
+          "id": "umb-et1",
+          "nome": "Habilidades do Umbral",
+          "fonte": {
+           "tipo": "lista",
+           "chave": "habilidades"
+          },
+          "min": 3,
+          "max": 3,
+          "ajuda": "Todo Umbral começa com as três técnicas de base: marque as três."
+         },
+         {
+          "id": "umb-et2",
+          "nome": "Magias das Sombras",
+          "fonte": {
+           "tipo": "lista",
+           "chave": "magias-sombras"
+          },
+          "min": 2,
+          "max": 2,
+          "ajuda": "Escolha 2 magias. Elas gastam mais Sombra e chamam mais cópias ou tomam o lugar do inimigo."
+         },
+         {
+          "id": "umb-et3",
+          "nome": "Traços Positivos",
+          "fonte": {
+           "tipo": "lista",
+           "chave": "mec-tracos-tracos-positivos"
+          },
+          "min": 0,
+          "max": 1,
+          "ajuda": "Escolha uma opção ou pule."
+         },
+         {
+          "id": "umb-et4",
+          "nome": "Traços Negativos",
+          "fonte": {
+           "tipo": "lista",
+           "chave": "mec-tracos-tracos-negativos"
+          },
+          "min": 0,
+          "max": 1,
+          "ajuda": "Escolha uma opção ou pule."
+         },
+         {
+          "id": "umb-et5",
+          "nome": "Profissão",
+          "fonte": {
+           "tipo": "profissao"
+          },
+          "min": 1,
+          "max": 1
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "magias",
+    "nome": "Magias",
+    "tipo": "magias",
+    "categorias": [
+     {
+      "id": "umb-habilidades",
+      "nome": "Habilidades do Umbral",
+      "restrita": false,
+      "mecanica": true,
+      "entradas": [
+       {
+        "id": "umb-h1",
+        "nome": "Clone de Sombra",
+        "pericia": "Magia",
+        "descricao": "Gasta 2 de Sombra: solta um Duplo Sombrio, uma cópia frágil que ataca no fim de cada rodada e pode tomar golpes no seu lugar. Dura 3 rodadas. Recarga de 2 rodadas.",
+        "campos": [],
+        "permite": [],
+        "custos": [
+         {
+          "id": "umb-k007",
+          "tipo": "recurso",
+          "recurso": "Sombra",
+          "valor": 2
+         },
+         {
+          "id": "umb-k008",
+          "tipo": "recarga",
+          "valor": 2
+         }
+        ],
+        "tag": "Efeito",
+        "usa": [
+         "umb-raca"
+        ],
+        "efeitosExtra": [
+         {
+          "tipo": "Aliado invocado",
+          "chance": 100,
+          "rodadas": 0,
+          "alvo": "eu",
+          "valor": 3,
+          "contra": "umb-duplo"
+         }
+        ]
+       },
+       {
+        "id": "umb-h2",
+        "nome": "Elo de Sombra",
+        "pericia": "Magia",
+        "descricao": "Gasta 2 de Sombra: liga o seu corpo aos clones. Metade do dano que você sofrer passa para um clone vivo, por 3 rodadas.",
+        "campos": [],
+        "permite": [],
+        "custos": [
+         {
+          "id": "umb-k009",
+          "tipo": "recurso",
+          "recurso": "Sombra",
+          "valor": 2
+         }
+        ],
+        "tag": "Efeito",
+        "usa": [
+         "umb-raca"
+        ],
+        "efeitosExtra": [
+         {
+          "tipo": "Elo protetor",
+          "chance": 100,
+          "rodadas": 3,
+          "alvo": "eu",
+          "valor": 50
+         }
+        ]
+       },
+       {
+        "id": "umb-h3",
+        "nome": "Dardo de Sombra",
+        "pericia": "Magia",
+        "descricao": "Arremessa uma lâmina feita de escuridão. Gasta 1 de Sombra (+1 de dano). 40% das vezes a sombra rouba 1 ponto de Armadura do alvo e passa para você.",
+        "campos": [
+         {
+          "id": "umb-c011",
+          "rotulo": "Dano",
+          "valor": "1d4"
+         },
+         {
+          "id": "umb-c012",
+          "rotulo": "Tipo",
+          "valor": "Sombra"
+         },
+         {
+          "id": "umb-c013",
+          "rotulo": "Alcance",
+          "valor": "Médio"
+         }
+        ],
+        "permite": [],
+        "custos": [
+         {
+          "id": "umb-k010",
+          "tipo": "recurso",
+          "recurso": "Sombra",
+          "valor": 1,
+          "dano": 1
+         }
+        ],
+        "tag": "Ataque",
+        "usa": [
+         "umb-raca"
+        ],
+        "efeitosExtra": [
+         {
+          "tipo": "Drenar armadura",
+          "chance": 40,
+          "rodadas": 0,
+          "alvo": "alvo",
+          "valor": 1
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "id": "umb-magias",
+      "nome": "Magias das Sombras",
+      "restrita": false,
+      "mecanica": true,
+      "entradas": [
+       {
+        "id": "umb-m1",
+        "nome": "Passo de Sombra",
+        "pericia": "Magia",
+        "descricao": "Gasta 2 de Sombra: o corpo vira sombra e 50% dos golpes passam direto, por 2 rodadas. Recarga de 2 rodadas.",
+        "campos": [],
+        "permite": [],
+        "custos": [
+         {
+          "id": "umb-k014",
+          "tipo": "recurso",
+          "recurso": "Sombra",
+          "valor": 2
+         },
+         {
+          "id": "umb-k015",
+          "tipo": "recarga",
+          "valor": 2
+         }
+        ],
+        "tag": "Efeito",
+        "usa": [
+         "umb-raca"
+        ],
+        "efeitosExtra": [
+         {
+          "tipo": "Esquiva",
+          "chance": 100,
+          "rodadas": 2,
+          "alvo": "eu",
+          "valor": 50
+         }
+        ]
+       },
+       {
+        "id": "umb-m2",
+        "nome": "Troca de Sombra",
+        "pericia": "Magia",
+        "descricao": "Gasta 3 de Sombra: um clone toma o seu lugar. O primeiro golpe que derrubaria você é tomado de graça pelo duplo (que se desfaz). Dura 4 rodadas. 1 vez por batalha.",
+        "campos": [],
+        "permite": [],
+        "custos": [
+         {
+          "id": "umb-k016",
+          "tipo": "recurso",
+          "recurso": "Sombra",
+          "valor": 3
+         },
+         {
+          "id": "umb-k017",
+          "tipo": "usos",
+          "valor": 1
+         }
+        ],
+        "tag": "Efeito",
+        "usa": [
+         "umb-raca"
+        ],
+        "efeitosExtra": [
+         {
+          "tipo": "Duplo de Pano",
+          "chance": 100,
+          "rodadas": 4,
+          "alvo": "eu",
+          "valor": 0
+         }
+        ]
+       },
+       {
+        "id": "umb-m3",
+        "nome": "Presa de Sombras",
+        "pericia": "Magia",
+        "descricao": "Gasta 2 de Sombra: marca o alvo com a sua sombra. Todo golpe que ele sofrer causa +2 de dano, inclusive o dos seus clones, por 3 rodadas. Quanto mais clones, mais vale.",
+        "campos": [],
+        "permite": [],
+        "custos": [
+         {
+          "id": "umb-k018",
+          "tipo": "recurso",
+          "recurso": "Sombra",
+          "valor": 2
+         }
+        ],
+        "tag": "Efeito",
+        "usa": [
+         "umb-raca"
+        ],
+        "efeitosExtra": [
+         {
+          "tipo": "Marcado",
+          "chance": 100,
+          "rodadas": 3,
+          "alvo": "alvo",
+          "valor": 2
+         }
+        ]
+       },
+       {
+        "id": "umb-m4",
+        "nome": "Sombra Gêmea",
+        "pericia": "Magia",
+        "descricao": "Gasta 4 de Sombra: solta a sua sombra inteira, um Gêmeo Sombrio, mais firme que um duplo. Dura até cair. 1 vez por batalha.",
+        "campos": [],
+        "permite": [],
+        "custos": [
+         {
+          "id": "umb-k019",
+          "tipo": "recurso",
+          "recurso": "Sombra",
+          "valor": 4
+         },
+         {
+          "id": "umb-k020",
+          "tipo": "usos",
+          "valor": 1
+         }
+        ],
+        "tag": "Efeito",
+        "usa": [
+         "umb-raca"
+        ],
+        "efeitosExtra": [
+         {
+          "tipo": "Aliado invocado",
+          "chance": 100,
+          "rodadas": 0,
+          "alvo": "eu",
+          "valor": 0,
+          "contra": "umb-gemeo"
+         }
+        ]
+       },
+       {
+        "id": "umb-m5",
+        "nome": "Legião de Sombras",
+        "pericia": "Magia",
+        "descricao": "Gasta 5 de Sombra: o chão se enche de cópias, três Duplos Sombrios de uma vez, cada um por 2 rodadas (cabem no máximo 4 aliados). 1 vez por batalha.",
+        "campos": [],
+        "permite": [],
+        "custos": [
+         {
+          "id": "umb-k021",
+          "tipo": "recurso",
+          "recurso": "Sombra",
+          "valor": 5
+         },
+         {
+          "id": "umb-k022",
+          "tipo": "usos",
+          "valor": 1
+         }
+        ],
+        "tag": "Efeito",
+        "usa": [
+         "umb-raca"
+        ],
+        "efeitosExtra": [
+         {
+          "tipo": "Aliado invocado",
+          "chance": 100,
+          "rodadas": 0,
+          "alvo": "eu",
+          "valor": 2,
+          "contra": "umb-duplo"
+         },
+         {
+          "tipo": "Aliado invocado",
+          "chance": 100,
+          "rodadas": 0,
+          "alvo": "eu",
+          "valor": 2,
+          "contra": "umb-duplo"
+         },
+         {
+          "tipo": "Aliado invocado",
+          "chance": 100,
+          "rodadas": 0,
+          "alvo": "eu",
+          "valor": 2,
+          "contra": "umb-duplo"
+         }
+        ]
+       },
+       {
+        "id": "umb-m6",
+        "nome": "Possessão da Sombra",
+        "pericia": "Magia",
+        "descricao": "Gasta 5 de Sombra: prende a sombra do inimigo e passa a mexer nela. Por 1 rodada você escolhe a ação dele. 1 vez por batalha.",
+        "campos": [],
+        "permite": [],
+        "custos": [
+         {
+          "id": "umb-k023",
+          "tipo": "recurso",
+          "recurso": "Sombra",
+          "valor": 5
+         },
+         {
+          "id": "umb-k024",
+          "tipo": "usos",
+          "valor": 1
+         }
+        ],
+        "tag": "Efeito",
+        "usa": [
+         "umb-raca"
+        ],
+        "efeitosExtra": [
+         {
+          "tipo": "Controle",
+          "chance": 100,
+          "rodadas": 1,
+          "alvo": "alvo",
+          "valor": 0
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "tracos",
+    "nome": "Traços",
+    "tipo": "mecanicas",
+    "categorias": [
+     {
+      "id": "tracos-positivos",
+      "nome": "Traços Positivos",
+      "restrita": false,
+      "entradas": [
+       {
+        "id": "umb-tp1",
+        "nome": "Olhos de Treva",
+        "pericia": "",
+        "descricao": "Enxerga no escuro como se fosse dia e não se perde em lugares sem luz; a mesa pode dar vantagem em testes feitos no escuro.",
+        "campos": [],
+        "permite": [],
+        "usa": [
+         "umb-raca"
+        ]
+       },
+       {
+        "id": "umb-tp2",
+        "nome": "Passos Silenciosos",
+        "pericia": "",
+        "descricao": "Quase não faz barulho e some na penumbra; a mesa pode dar vantagem em furtividade onde houver sombra.",
+        "campos": [],
+        "permite": [],
+        "usa": [
+         "umb-raca"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "tracos-negativos",
+      "nome": "Traços Negativos",
+      "restrita": false,
+      "entradas": [
+       {
+        "id": "umb-tn1",
+        "nome": "Sem Reflexo",
+        "pericia": "",
+        "descricao": "Espelhos e água parada não mostram o seu reflexo, e as pessoas estranham: a mesa pode impor desvantagem ao lidar com quem notar isso.",
+        "campos": [],
+        "permite": [],
+        "usa": [
+         "umb-raca"
+        ]
+       },
+       {
+        "id": "umb-tn2",
+        "nome": "Aversão à Luz",
+        "pericia": "",
+        "descricao": "Luz forte o incomoda e o deixa lento: a mesa pode impor desvantagem em testes feitos sob o sol a pino ou junto a muitas tochas.",
+        "campos": [],
+        "permite": [],
+        "usa": [
+         "umb-raca"
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "perigos",
+    "nome": "Perigos",
+    "tipo": "perigos",
+    "categorias": [
+     {
+      "id": "inimigos",
+      "nome": "Inimigos",
+      "restrita": false,
+      "entradas": [
+       {
+        "id": "umb-duplo",
+        "nome": "Duplo Sombrio",
+        "pericia": "",
+        "descricao": "Uma cópia escura do Umbral, rasa e frágil. Some quando acaba o tempo ou quando apanha.",
+        "campos": [],
+        "permite": [],
+        "criatura": {
+         "ouro": 0,
+         "loot": [],
+         "lootModo": "cada",
+         "vida": 2,
+         "armadura": 0,
+         "imagem": "",
+         "iniciativa": 3,
+         "ataques": [
+          {
+           "id": "umb-duplo-a1",
+           "tipo": "ataque",
+           "descricao": "",
+           "chance": 100,
+           "dado": "d1",
+           "nome": "Golpe Sombrio",
+           "campos": [
+            {
+             "id": "umb-c001",
+             "rotulo": "Dano",
+             "valor": "1d3"
+            },
+            {
+             "id": "umb-c002",
+             "rotulo": "Tipo",
+             "valor": "Sombra"
+            },
+            {
+             "id": "umb-c003",
+             "rotulo": "Alcance",
+             "valor": "Curto"
+            }
+           ]
+          }
+         ]
+        }
+       },
+       {
+        "id": "umb-gemeo",
+        "nome": "Gêmeo Sombrio",
+        "pericia": "",
+        "descricao": "A sombra inteira do Umbral, solta do chão: mais firme e mais teimosa que um duplo. Dura até cair.",
+        "campos": [],
+        "permite": [],
+        "criatura": {
+         "ouro": 0,
+         "loot": [],
+         "lootModo": "cada",
+         "vida": 6,
+         "armadura": 1,
+         "imagem": "",
+         "iniciativa": 2,
+         "ataques": [
+          {
+           "id": "umb-gemeo-a1",
+           "tipo": "ataque",
+           "descricao": "",
+           "chance": 100,
+           "dado": "d1",
+           "nome": "Golpe Gêmeo",
+           "campos": [
+            {
+             "id": "umb-c004",
+             "rotulo": "Dano",
+             "valor": "1d4"
+            },
+            {
+             "id": "umb-c005",
+             "rotulo": "Tipo",
+             "valor": "Sombra"
+            },
+            {
+             "id": "umb-c006",
+             "rotulo": "Alcance",
+             "valor": "Curto"
+            }
+           ]
+          }
+         ]
+        }
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "etapas": [],
+  "magiasOk": true,
+  "mecOk": true,
+  "sangOk": true
+ }
+}

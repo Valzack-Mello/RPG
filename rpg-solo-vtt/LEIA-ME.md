@@ -1,4 +1,8 @@
-# RPG Solo VTT — versão 1.165.1
+# RPG Solo VTT — versão 1.168.1
+
+## Novidades da versão 1.168.1
+
+Esta versão **junta a raça Umbral (versão 1.165.2 da IA3) na 1.168.0**. Nada do mapa nem do resto da IA1/IA2 foi alterado. Entra a raça **Umbral** (sombras e clones, `extras/wiki-raca-umbral.json`) e o teste `testes/umbral.js`; os detalhes estão na "Novidades" 1.165.2 mais abaixo.
 
 ## Novidades da versão 1.168.0
 
@@ -11,6 +15,11 @@
 ## Novidades da versão 1.166.0
 
 - **Mapa normal (IA2):** o **card do hexágono** ganhou uma faixa com o relevo do terreno, e o **clima** foi para um **painel de hora e clima** no canto do mapa (clima, período do dia, dia e hora). Junta com tudo da IA1 e da IA3 até a 1.165.1.
+
+## Novidades da versão 1.165.2
+
+- **Nova raça: Umbral** (arquivo `extras/wiki-raca-umbral.json`; importe em Wikis > ⋯ > Importar Wiki; pode importar junto com os Controladores). É a raça das **sombras e do clone**: o corpo projeta uma segunda figura escura que se solta do chão, copia o dono e luta por ele. Lutam com um bando de si mesmos. Usa o recurso **Sombra** (6 caixas, só volta ao descansar) e **não precisa de item-fonte**. O preço é o Estado **Consumido ↔ Inteiro**: cada habilidade de sombra usada sobe o "Consumido" (a Legião e a Possessão sobem mais), descansar devolve aos poucos e, no extremo, perde 1 de Vida por dia (nunca mata sozinho). Resiste a Sombra (−2), é fraco a Luz (+2), tem Vida 4 e Iniciativa +1. **Habilidades de base:** Clone de Sombra (solta um Duplo Sombrio por 3 rodadas), Elo de Sombra (metade do dano que sofrer vai para um clone) e Dardo de Sombra. **Escolhe 2 de 6 magias:** Passo de Sombra, Troca de Sombra (um duplo toma o golpe que derrubaria), Presa de Sombras (os clones também causam +2), Sombra Gêmea, Legião de Sombras (3 clones de uma vez) e Possessão da Sombra (você escolhe a ação do inimigo por 1 rodada). Cabem no máximo 4 aliados ao mesmo tempo.
+- Novo teste automático `testes/umbral.js` (importa as cinco raças juntas e joga combates reais com clones).
 
 ## Novidades da versão 1.165.1
 

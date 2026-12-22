@@ -26,3 +26,9 @@ wiki-controlador-da-agua.json  (1.165.1)
   Água) na mesma campanha: os ids são diferentes e nada colide.
 gerar_controlador_da_agua.py
   Gera o json acima. Rode:  python extras/gerar_controlador_da_agua.py
+wiki-raca-umbral.json  (1.165.2)
+  Raça Umbral (a raça das sombras e do clone): 3 habilidades, 6 magias, 4 traços e 2 criaturas (Duplo Sombrio e Gêmeo
+  Sombrio). Sem fonte de item: o recurso é Sombra e o preço é o Estado "Consumido". Pode importar junto com as quatro raças
+  Controlador (ids diferentes, nada colide).
+gerar_raca_umbral.py
+  Gera o json acima. Rode:  python extras/gerar_raca_umbral.py
